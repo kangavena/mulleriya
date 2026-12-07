@@ -69,6 +69,8 @@ var blocked_players: Array[String] = []
 
 func _ready() -> void:
 	load_config()
+	if OS.has_feature("web"):
+		vps_api_url = "https://kangavena.com/mulleriya-api"
 	if player_uid.is_empty():
 		randomize()
 		player_uid = "LK-%06X%04X" % [randi() % 0xFFFFFF, randi() % 0xFFFF]
