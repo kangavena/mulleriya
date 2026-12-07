@@ -107,6 +107,9 @@ func start_dedicated_server(port: int = DEFAULT_GAME_PORT) -> void:
 
 
 func start_vps_client() -> bool:
+	if OS.has_feature("web"):
+		connection_failed.emit("Browser plays Solo/AI War cleanly! Use Android APK for UDP VPS War.")
+		return false
 	stop_network()
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_client(GameConfig.vps_host, GameConfig.vps_udp_port)
@@ -122,6 +125,9 @@ func start_vps_client() -> bool:
 
 
 func start_lan_host(room_name: String = "", port: int = DEFAULT_GAME_PORT) -> bool:
+	if OS.has_feature("web"):
+		connection_failed.emit("LAN Wi-Fi Hotspot requires the Android APK.")
+		return false
 	stop_network()
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(port, 16)
@@ -147,6 +153,9 @@ func start_lan_host(room_name: String = "", port: int = DEFAULT_GAME_PORT) -> bo
 
 
 func join_direct_ip(ip: String, port: int = DEFAULT_GAME_PORT) -> bool:
+	if OS.has_feature("web"):
+		connection_failed.emit("LAN direct IP requires the Android APK.")
+		return false
 	stop_network()
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_client(ip, port)
@@ -199,6 +208,8 @@ func get_local_ipv4() -> String:
 
 func start_lan_discovery() -> void:
 	stop_lan_discovery()
+	if OS.has_feature("web"):
+		return
 	_discovered_rooms.clear()
 	_lan_listener = PacketPeerUDP.new()
 	var err := _lan_listener.bind(LAN_DISCOVERY_PORT, "*")

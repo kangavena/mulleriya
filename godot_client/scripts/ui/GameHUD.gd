@@ -796,11 +796,15 @@ func _input(event: InputEvent) -> void:
 
 	elif event is InputEventMouseMotion and _mouse_captured:
 		player.add_look_delta(event.relative.x, event.relative.y)
-	elif event is InputEventMouseButton and _mouse_captured:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			player.touch_firing = event.pressed
-		elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-			player.is_ads = not player.is_ads
+	elif event is InputEventMouseButton and not DisplayServer.is_touchscreen_available():
+		if not _mouse_captured and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not _is_over_protected_ui(event.position):
+			_mouse_captured = true
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		elif _mouse_captured:
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				player.touch_firing = event.pressed
+			elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+				player.is_ads = not player.is_ads
 	elif event is InputEventKey and event.pressed:
 		match event.keycode:
 			KEY_1: player.select_weapon(0)
