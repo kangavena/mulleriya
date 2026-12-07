@@ -106,6 +106,7 @@ func _build_visual_rig() -> void:
 	if s_scene:
 		_soldier_model = s_scene.instantiate()
 		_visual_root.add_child(_soldier_model)
+		CharacterCustomizer.apply_character_look(_soldier_model, GameConfig.char_preset, GameConfig.char_headgear, GameConfig.char_vest, GameConfig.char_tint)
 		for ln in ["Torso", "Head", "ArmL", "ArmR", "LegL", "LegR"]:
 			var found := _soldier_model.find_child(ln, true, false)
 			if found:

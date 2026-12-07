@@ -3,6 +3,7 @@ extends Node3D
 ## 9-Province Selector, My Location Pin, War Map Standings, VPS Online, & LAN Wi-Fi Play.
 
 var _showcase_pivot: Node3D
+var _showcase_soldier: Node3D
 var _lobby_time: float = 0.0
 var _ui_root: Control
 var _title_lbl: Label
@@ -167,6 +168,7 @@ func _build_3d_lobby_showcase() -> void:
 	var soldier_s := load("res://assets/models/henry_soldier/scene.gltf") as PackedScene
 	if soldier_s:
 		var sol := soldier_s.instantiate()
+		_showcase_soldier = sol
 		sol.position = Vector3(1.05, 0.0, 1.55)
 		sol.rotation.y = 2.65
 		_showcase_pivot.add_child(sol)
@@ -175,6 +177,11 @@ func _build_3d_lobby_showcase() -> void:
 			var anim := ap.get_animation("rifle_idle_aiming")
 			if anim: anim.loop_mode = Animation.LOOP_LINEAR
 			ap.play("rifle_idle_aiming")
+		CharacterCustomizer.apply_character_look(sol, GameConfig.char_preset, GameConfig.char_headgear, GameConfig.char_vest, GameConfig.char_tint)
+		GameConfig.settings_changed.connect(func():
+			if is_instance_valid(_showcase_soldier):
+				CharacterCustomizer.apply_character_look(_showcase_soldier, GameConfig.char_preset, GameConfig.char_headgear, GameConfig.char_vest, GameConfig.char_tint)
+		)
 		var skel := sol.find_child("Skeleton3D", true, false) as Skeleton3D
 		var rifle_s := load("res://assets/models/t56_rifle.gltf") as PackedScene
 		if skel and rifle_s:
@@ -261,6 +268,17 @@ func _build_lobby_ui() -> void:
 			Localization.set_language(code)
 		)
 		thb.add_child(lb)
+
+	var char_btn := Button.new()
+	char_btn.text = "🧑 CHARACTERS"
+	char_btn.modulate = Color(1.0, 0.88, 0.35)
+	char_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui_click", 0.5)
+		var cm := CanvasLayer.new()
+		cm.set_script(load("res://scripts/ui/CharacterCustomizeModal.gd"))
+		get_tree().current_scene.add_child(cm)
+	)
+	thb.add_child(char_btn)
 
 	var wm_btn := Button.new()
 	wm_btn.text = "🏆 WAR MAP"

@@ -39,6 +39,7 @@ func _ready() -> void:
 		if sc:
 			_soldier_vis = sc.instantiate()
 			add_child(_soldier_vis)
+			CharacterCustomizer.apply_character_look(_soldier_vis, absi(peer_id) % 6)
 			_anim_player = _soldier_vis.find_child("AnimationPlayer", true, false) as AnimationPlayer
 			if _anim_player:
 				for aname in ["rifle_idle", "rifle_run_forward", "rifle_idle_crouching"]:

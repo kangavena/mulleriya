@@ -1,6 +1,6 @@
 {
   "season": 1,
-  "updated_at": "2026-12-07T15:07:18.924Z",
+  "updated_at": "2026-12-07T18:24:23.437Z",
   "provinces": [
     {
       "id": "basnahira",
@@ -26,7 +26,7 @@
       "faction": "Uthura Chargers",
       "color": "#F97316",
       "underdog_mult": 1.45,
-      "raw_points": 680,
+      "raw_points": 780,
       "active_players": 10
     },
     {

@@ -66,6 +66,12 @@ var voice_vol: float = 0.85
 var terms_accepted: bool = false
 var blocked_players: Array[String] = []
 
+# Character Skin & Gear Customization (0..5 Presets + Modular Overrides)
+var char_preset: int = 0
+var char_headgear: int = -1
+var char_vest: int = -1
+var char_tint: int = 0
+
 
 func _ready() -> void:
 	load_config()
@@ -152,6 +158,10 @@ func load_config() -> void:
 	ambience_vol = float(cfg.get_value("audio", "ambience", ambience_vol))
 	voice_vol = float(cfg.get_value("audio", "voice", voice_vol))
 	terms_accepted = bool(cfg.get_value("legal", "terms_accepted", terms_accepted))
+	char_preset = int(cfg.get_value("char", "preset", char_preset))
+	char_headgear = int(cfg.get_value("char", "headgear", char_headgear))
+	char_vest = int(cfg.get_value("char", "vest", char_vest))
+	char_tint = int(cfg.get_value("char", "tint", char_tint))
 
 
 func save_config() -> void:
@@ -195,6 +205,10 @@ func save_config() -> void:
 	cfg.set_value("audio", "ambience", ambience_vol)
 	cfg.set_value("audio", "voice", voice_vol)
 	cfg.set_value("legal", "terms_accepted", terms_accepted)
+	cfg.set_value("char", "preset", char_preset)
+	cfg.set_value("char", "headgear", char_headgear)
+	cfg.set_value("char", "vest", char_vest)
+	cfg.set_value("char", "tint", char_tint)
 	cfg.save(CFG_PATH)
 
 
