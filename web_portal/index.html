@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>මුල්ලේරියා | Mulleriya — Sri Lanka 9-Province 3D Battleground</title>
+  <style>
+    @layer base, layout, components;
+
+    :root {
+      --bg-deep: #09101a;
+      --bg-panel: #111b2b;
+      --bg-card: #162336;
+      --gold: #eab308;
+      --gold-bright: #fde047;
+      --crimson: #dc2626;
+      --emerald: #22c55e;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(234, 179, 8, 0.35);
+      color-scheme: dark;
+    }
+
+    @layer base {
+      body {
+        margin: 0;
+        min-block-size: 100dvb;
+        font-family: system-ui, -apple-system, "Noto Sans", "Noto Sans Sinhala", "Noto Sans Tamil", sans-serif;
+        background: radial-gradient(circle at top center, #13253c 0%, var(--bg-deep) 65%);
+        color: var(--text-main);
+        line-height: 1.55;
+      }
+
+      img {
+        display: block;
+        max-inline-size: 100%;
+        block-size: auto;
+      }
+    }
+
+    @layer layout {
+      .shell {
+        max-inline-size: 1160px;
+        margin-inline: auto;
+        padding-inline: 1.25rem;
+        padding-block: 1.75rem 3rem;
+        display: grid;
+        gap: 2rem;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 1.5rem;
+        align-items: center;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 1.5rem;
+      }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+      }
+
+      .features {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 1rem;
+      }
+    }
+
+    @layer components {
+      .brand-row {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+      }
+
+      .brand-icon {
+        inline-size: 64px;
+        block-size: 64px;
+        border-radius: 14px;
+        border: 2px solid var(--gold);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.5rem, 3vw, 2.3rem);
+        color: var(--gold-bright);
+        letter-spacing: 0.02em;
+      }
+
+      .trilingual {
+        color: var(--text-muted);
+        margin-block: 0.25rem 0.9rem;
+        font-size: 0.95rem;
+      }
+
+      .cta-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-block: 1rem;
+      }
+
+      .btn-download {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding-block: 0.9rem;
+        padding-inline: 1.4rem;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #d97706, #eab308);
+        color: #0b111c;
+        font-weight: 800;
+        text-decoration: none;
+        font-size: 1.05rem;
+        border: 1px solid var(--gold-bright);
+      }
+
+      .btn-download:hover {
+        filter: brightness(1.08);
+      }
+
+      .meta-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      .pill {
+        background: var(--bg-card);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        padding-block: 0.28rem;
+        padding-inline: 0.65rem;
+        border-radius: 999px;
+      }
+
+      .shot-card {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        overflow: clip;
+      }
+
+      .shot-card img {
+        aspect-ratio: 16 / 9;
+        inline-size: 100%;
+        object-fit: cover;
+      }
+
+      .shot-card figcaption {
+        padding: 0.65rem 0.9rem;
+        font-size: 0.9rem;
+        color: var(--gold-bright);
+        font-weight: 600;
+      }
+
+      .card {
+        background: var(--bg-panel);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 12px;
+        padding: 1.1rem;
+      }
+
+      .card h3 {
+        margin-block: 0 0.45rem;
+        color: var(--gold);
+        font-size: 1.05rem;
+      }
+
+      .table-wrapper {
+        overflow: auto;
+        max-inline-size: 100%;
+        max-block-size: 460px;
+        container-type: inline-size;
+        background: var(--bg-panel);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+      }
+
+      table {
+        inline-size: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        text-align: start;
+      }
+
+      thead th {
+        position: sticky;
+        inset-block-start: 0;
+        background: #0d1624;
+        color: var(--gold);
+        padding: 0.8rem 1rem;
+        border-block-end: 1px solid var(--border-subtle);
+        z-index: 2;
+      }
+
+      tbody td, tbody th {
+        padding: 0.72rem 1rem;
+        border-block-end: 1px solid rgba(148, 163, 184, 0.14);
+      }
+
+      .swatch {
+        display: inline-block;
+        inline-size: 11px;
+        block-size: 11px;
+        border-radius: 3px;
+        margin-inline-end: 0.45rem;
+      }
+
+      @container (width < 560px) {
+        table, thead, tbody, tr, th, td { display: block; }
+        thead { display: none; }
+        tr { padding-block: 0.65rem; border-block-end: 1px solid var(--border-subtle); }
+        td::before {
+          content: attr(data-label) ": ";
+          color: var(--text-muted);
+          font-weight: 600;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div>
+        <div class="brand-row">
+          <img class="brand-icon" src="media/app_crest.png" alt="Mulleriya emblem" width="64" height="64" />
+          <div>
+            <h1>මුල්ලේරියා | MULLERIYA</h1>
+            <div class="trilingual">ලංකාවේ පළාත් 9 ත්‍රිමාණ සටන් බිම • முல்லேரியா • Lanka 9 Battleground</div>
+          </div>
+        </div>
+        <p>
+          Full 3D open-world Sri Lanka tactical battleground built for Android (16:9 Landscape).
+          Pick your home province, pin <strong>My Location</strong>, drop from a C-130 over enemy turf,
+          drive Tuk-Tuks &amp; Express Buses, capture iconic landmarks, or battle zero-data over Wi-Fi Hotspot LAN!
+        </p>
+        <div class="cta-group">
+          <a class="btn-download" href="Mulleriya-v1.14.apk" download="Mulleriya-v1.14.apk">
+            ⬇ DOWNLOAD ANDROID APK (v1.0)
+          </a>
+        </div>
+        <div class="meta-pills">
+          <span class="pill" id="apk-size">APK: Android 7.0+ (arm64-v8a)</span>
+          <span class="pill">VPS Live: 157.173.110.248:27777 (UDP)</span>
+          <span class="pill">Wi-Fi LAN / Hotspot: 0 MB Data</span>
+          <span class="pill">EN / සිංහල / தமிழ்</span>
+        </div>
+      </div>
+      <figure class="shot-card">
+        <img src="media/splash_art.png" alt="Mulleriya Sri Lanka 9-Province Battleground Key Art" />
+        <figcaption>C-130 Air Raid Drop &amp; Tuk-Tuk Combat across 3D Sri Lanka</figcaption>
+      </figure>
+    </section>
+
+    <section class="gallery" aria-label="In-Game 3D Screenshots">
+      <figure class="shot-card">
+        <img src="media/shot_colombo.png" alt="Colombo Kotuwa 3D Landmark and Combat HUD" />
+        <figcaption>Colombo Kotuwa &amp; Port — Basnahira Province</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <img src="media/shot_ratnapura.png" alt="Ratnapura Clock Tower 3D Landmark" />
+        <figcaption>Ratnapura Clock Tower — Sabaragamuwa Province</figcaption>
+      </figure>
+      <figure class="shot-card">
+        <img src="media/shot_lobby.png" alt="16:9 Tactical Lobby Showcase" />
+        <figcaption>16:9 Lobby, 9 Provinces &amp; My Location Pin</figcaption>
+      </figure>
+    </section>
+
+    <section class="features">
+      <article class="card">
+        <h3>✈ Plane Raid vs My Location Defense</h3>
+        <p>Raiders fly across Sri Lanka in a C-130 and parachute into enemy provinces. Defenders spawn directly at their pinned <strong>My Location</strong> base!</p>
+      </article>
+      <article class="card">
+        <h3>🏛 32 Real 3D Sri Lankan Landmarks</h3>
+        <p>Battle inside Colombo Kotuwa, Galle Face, Lotus Tower, Galle Dutch Fort, Jaffna Fort, Nallur, Kandy Maligawa, Ruwanwelisaya, Nine Arch Bridge, and Ratnapura Clock Tower.</p>
+      </article>
+      <article class="card">
+        <h3>🛺 Sri Lankan Vehicles &amp; Sounds</h3>
+        <p>Drive Tuk-Tuks (with Sri Lankan air-horn!), CTB Express Buses, and Trail Bikes with full ballistic gunfire, footsteps, plane engines, and tropical audio.</p>
+      </article>
+      <article class="card">
+        <h3>📡 VPS Online + Zero-Data LAN</h3>
+        <p>Play online on the live VPS dedicated server OR host a Wi-Fi / Mobile Hotspot LAN room with 4-digit Room Code for 0 MB campus/hostel matches.</p>
+      </article>
+    </section>
+
+    <section>
+      <h2 style="color: var(--gold-bright); margin-block: 0 0.75rem;">Live 9-Province War Standings</h2>
+      <div class="table-wrapper" role="region" aria-label="9 Province War Standings" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th>Province &amp; Faction</th>
+              <th>Underdog Bonus</th>
+              <th>Raw Score</th>
+              <th>Active Players</th>
+              <th>Balanced War Score</th>
+            </tr>
+          </thead>
+          <tbody id="war-rows">
+            <tr><td colspan="5">Loading live standings from VPS Control Plane...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    fetch('/mulleriya-api/war/standings')
+      .then((r) => r.json())
+      .then((data) => {
+        const tbody = document.getElementById('war-rows');
+        if (!data || !Array.isArray(data.standings)) return;
+        tbody.innerHTML = data.standings.map((p) => `
+          <tr>
+            <th data-label="Province"><span class="swatch" style="background:${p.color}"></span>${p.name}</th>
+            <td data-label="Underdog Bonus">${Number(p.underdog_mult).toFixed(2)}×</td>
+            <td data-label="Raw Score">${p.raw_points}</td>
+            <td data-label="Active Players">${p.active_players}</td>
+            <td data-label="War Score"><strong>${p.war_score}</strong></td>
+          </tr>
+        `).join('');
+      })
+      .catch(() => {
+        document.getElementById('war-rows').innerHTML = '<tr><td colspan="5">Offline mode / API unavailable</td></tr>';
+      });
+  </script>
+</body>
+</html>

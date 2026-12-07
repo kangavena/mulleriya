@@ -1,0 +1,87 @@
+{
+  "season": 1,
+  "updated_at": "2026-12-07T15:07:18.924Z",
+  "provinces": [
+    {
+      "id": "basnahira",
+      "name": "Western (Metro Vipers)",
+      "faction": "Metro Vipers",
+      "color": "#1E90FF",
+      "underdog_mult": 1,
+      "raw_points": 580,
+      "active_players": 28
+    },
+    {
+      "id": "dakuna",
+      "name": "Southern (Ruhuna Raiders)",
+      "faction": "Ruhuna Raiders",
+      "color": "#DC2626",
+      "underdog_mult": 1.08,
+      "raw_points": 485,
+      "active_players": 20
+    },
+    {
+      "id": "uthura",
+      "name": "Northern (Uthura Chargers)",
+      "faction": "Uthura Chargers",
+      "color": "#F97316",
+      "underdog_mult": 1.45,
+      "raw_points": 680,
+      "active_players": 10
+    },
+    {
+      "id": "madhyama",
+      "name": "Central (Kandurata Tuskers)",
+      "faction": "Kandurata Tuskers",
+      "color": "#9333EA",
+      "underdog_mult": 1.05,
+      "raw_points": 340,
+      "active_players": 18
+    },
+    {
+      "id": "wayamba",
+      "name": "North Western (Wayamba Hawks)",
+      "faction": "Wayamba Hawks",
+      "color": "#14B8A6",
+      "underdog_mult": 1.12,
+      "raw_points": 260,
+      "active_players": 14
+    },
+    {
+      "id": "uthuru_mada",
+      "name": "North Central (Rajarata Sentinels)",
+      "faction": "Rajarata Sentinels",
+      "color": "#D97706",
+      "underdog_mult": 1.31,
+      "raw_points": 245,
+      "active_players": 11
+    },
+    {
+      "id": "nagenahira",
+      "name": "Eastern (Trinco Sharks)",
+      "faction": "Trinco Sharks",
+      "color": "#06B6D4",
+      "underdog_mult": 1.16,
+      "raw_points": 255,
+      "active_players": 13
+    },
+    {
+      "id": "uva",
+      "name": "Uva (Uva Falcons)",
+      "faction": "Uva Falcons",
+      "color": "#16A34A",
+      "underdog_mult": 1.31,
+      "raw_points": 230,
+      "active_players": 10
+    },
+    {
+      "id": "sabaragamuwa",
+      "name": "Sabaragamuwa (Ratna Wolves)",
+      "faction": "Ratna Wolves",
+      "color": "#2563EB",
+      "underdog_mult": 1.1,
+      "raw_points": 275,
+      "active_players": 15
+    }
+  ]
+}

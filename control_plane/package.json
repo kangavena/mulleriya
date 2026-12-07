@@ -1,0 +1,9 @@
+{
+  "name": "mulleriya-control-plane",
+  "version": "1.0.0",
+  "description": "Mulleriya Lanka 9 War Map & Matchmaking Control Plane",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

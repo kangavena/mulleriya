@@ -1,0 +1,18 @@
+# Build outputs & large binaries
+dist/
+server_bin/
+*.apk
+*.apk.idsig
+*.x86_64
+*.pck
+
+# Godot 4 imported cache
+godot_client/.godot/
+.godot/
+
+# Logs & temporary files
+*.log
+*.tmp
+__pycache__/
+*.pyc
+.DS_Store

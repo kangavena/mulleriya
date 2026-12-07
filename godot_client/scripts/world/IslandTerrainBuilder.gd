@@ -1,0 +1,394 @@
+extends Node3D
+## High-performance Chunked Sri Lanka 3D World Builder:
+## - 8x12 frustum-culled terrain chunks with baked slope/biome AO + chunked physics colliders
+## - 6x10 sector-culled MultiMesh foliage batches with quality-driven draw distance
+## - 32 landmarks, 27 capture outposts, and interactive Ground Loot Pickups
+
+var outpost_nodes: Dictionary = {}
+var _terrain_chunks: Array[MeshInstance3D] = []
+var _landmark_nodes: Array[Node3D] = []
+var _foliage_batches: Array[MultiMeshInstance3D] = []
+
+
+func build_island() -> void:
+	_build_chunked_terrain()
+	_build_ocean_and_lakes()
+	_spawn_landmarks_outposts_and_loot()
+	_spawn_chunked_foliage()
+	apply_quality_settings()
+	GameConfig.settings_changed.connect(apply_quality_settings)
+
+
+func _build_chunked_terrain() -> void:
+	var nx: int = SriLankaGeo.grid_nx  # 241
+	var nz: int = SriLankaGeo.grid_nz  # 401
+	var ww: float = SriLankaGeo.world_w
+	var wh: float = SriLankaGeo.world_h
+	var hs: PackedFloat32Array = SriLankaGeo.heights
+	if hs.is_empty():
+		return
+
+	var shared_mat: ShaderMaterial = null
+	if DisplayServer.get_name() != "headless":
+		var sh := load("res://assets/shaders/srilanka_terrain.gdshader") as Shader
+		shared_mat = ShaderMaterial.new()
+		shared_mat.shader = sh
+		shared_mat.set_shader_parameter("splat_tex", load("res://assets/data/srilanka_splatmap.png"))
+		shared_mat.set_shader_parameter("tex_grass", load("res://assets/textures/terrain_grass_albedo.png"))
+		shared_mat.set_shader_parameter("tex_sand", load("res://assets/textures/terrain_sand_albedo.png"))
+		shared_mat.set_shader_parameter("tex_rock", load("res://assets/textures/terrain_rock_albedo.png"))
+		shared_mat.set_shader_parameter("tex_asphalt", load("res://assets/textures/terrain_asphalt_albedo.png"))
+		shared_mat.set_shader_parameter("norm_detail", load("res://assets/textures/terrain_grass_normal.png"))
+
+	# Split 240x400 quads into 8 x 12 = 96 frustum-culled terrain chunks (30x33 quads each)
+	var chunks_x := 8
+	var chunks_z := 12
+	var step_x := (nx - 1) / chunks_x  # 30
+	var step_z := (nz - 1) / chunks_z  # 33 (last row takes remainder)
+
+	var physics_parent := StaticBody3D.new()
+	physics_parent.name = "TerrainBody"
+	physics_parent.collision_layer = 1
+	physics_parent.collision_mask = 0
+	add_child(physics_parent)
+
+	for cz in range(chunks_z):
+		var z0 := cz * step_z
+		var z1 := (nz - 1) if cz == chunks_z - 1 else (cz + 1) * step_z
+		for cx in range(chunks_x):
+			var x0 := cx * step_x
+			var x1 := (nx - 1) if cx == chunks_x - 1 else (cx + 1) * step_x
+			var cw := x1 - x0 + 1
+			var cd := z1 - z0 + 1
+
+			var verts := PackedVector3Array()
+			var uvs := PackedVector2Array()
+			var cols := PackedColorArray()
+			var norms := PackedVector3Array()
+			verts.resize(cw * cd)
+			uvs.resize(cw * cd)
+			cols.resize(cw * cd)
+			norms.resize(cw * cd)
+
+			for lz in range(cd):
+				var gz := z0 + lz
+				var v := float(gz) / float(nz - 1)
+				var wz := v * wh - wh * 0.5
+				for lx in range(cw):
+					var gx := x0 + lx
+					var u := float(gx) / float(nx - 1)
+					var wx := u * ww - ww * 0.5
+					var h := hs[gz * nx + gx]
+					var idx := lz * cw + lx
+					verts[idx] = Vector3(wx, h, wz)
+					uvs[idx] = Vector2(u, v)
+
+					# Compute exact central-difference normal & sun-baked biome tint!
+					var hl := hs[gz * nx + maxi(0, gx - 1)]
+					var hr := hs[gz * nx + mini(nx - 1, gx + 1)]
+					var hu := hs[maxi(0, gz - 1) * nx + gx]
+					var hd := hs[mini(nz - 1, gz + 1) * nx + gx]
+					var n := Vector3(hl - hr, 20.0, hu - hd).normalized()
+					norms[idx] = n
+					var sun_dot := clampf(n.dot(Vector3(0.45, 0.80, -0.38).normalized()) * 0.45 + 0.65, 0.55, 1.15)
+					var alt_tint := clampf(1.0 - (h - 60.0) * 0.0018, 0.85, 1.06)
+					cols[idx] = Color(sun_dot * alt_tint, sun_dot, sun_dot * (1.03 if h > 55.0 else 0.98), 1.0)
+
+			var indices := PackedInt32Array()
+			indices.resize((cw - 1) * (cd - 1) * 6)
+			var p := 0
+			for lz in range(cd - 1):
+				for lx in range(cw - 1):
+					var i00 := lz * cw + lx
+					var i10 := i00 + 1
+					var i01 := (lz + 1) * cw + lx
+					var i11 := i01 + 1
+					indices[p] = i00
+					indices[p + 1] = i10
+					indices[p + 2] = i11
+					indices[p + 3] = i00
+					indices[p + 4] = i11
+					indices[p + 5] = i01
+					p += 6
+
+			var arrays := []
+			arrays.resize(Mesh.ARRAY_MAX)
+			arrays[Mesh.ARRAY_VERTEX] = verts
+			arrays[Mesh.ARRAY_NORMAL] = norms
+			arrays[Mesh.ARRAY_TEX_UV] = uvs
+			arrays[Mesh.ARRAY_COLOR] = cols
+			arrays[Mesh.ARRAY_INDEX] = indices
+
+			var chunk_mesh := ArrayMesh.new()
+			chunk_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+
+			var cmi := MeshInstance3D.new()
+			cmi.name = "TerrainChunk_%d_%d" % [cx, cz]
+			cmi.mesh = chunk_mesh
+			cmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			if shared_mat:
+				cmi.material_override = shared_mat
+			add_child(cmi)
+			_terrain_chunks.append(cmi)
+
+			var col_shape := CollisionShape3D.new()
+			col_shape.shape = chunk_mesh.create_trimesh_shape()
+			physics_parent.add_child(col_shape)
+
+
+func _build_ocean_and_lakes() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(7000.0, 8000.0)
+	plane.subdivide_width = 8
+	plane.subdivide_depth = 8
+
+	var ocean := MeshInstance3D.new()
+	ocean.name = "IndianOcean"
+	ocean.mesh = plane
+	ocean.position = Vector3(0.0, 0.25, 0.0)
+	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var sh := load("res://assets/shaders/tropical_ocean.gdshader") as Shader
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	sm.set_shader_parameter("water_normal", load("res://assets/textures/water_normal.png"))
+	ocean.material_override = sm
+	add_child(ocean)
+
+	for lake in [
+		{"pos": Vector3(-115.0, 39.2, 558.0), "size": Vector2(46.0, 26.0)},
+		{"pos": Vector3(-410.0, 6.2, -485.0), "size": Vector2(75.0, 75.0)},
+	]:
+		var lm := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = lake["size"]
+		lm.mesh = pm
+		lm.position = lake["pos"]
+		lm.material_override = sm
+		add_child(lm)
+
+
+func _spawn_landmarks_outposts_and_loot() -> void:
+	var OutpostScript := load("res://scripts/world/OutpostBeacon.gd")
+	var LootScript := load("res://scripts/world/LootPickup.gd")
+	var loot_scene := load("res://assets/models/loot_crate.gltf") as PackedScene
+	var sandbag_scene := load("res://assets/models/sandbag_wall.gltf") as PackedScene
+	var flag_scene := load("res://assets/models/outpost_flag.gltf") as PackedScene
+	var skyline_scene := load("res://assets/models/colombo_skyline.gltf") as PackedScene
+	var rock_scene := load("res://assets/models/cc0_rock/rock_boulder_dry.gltf") as PackedScene
+	var rail_scene := load("res://assets/models/road_guardrail.gltf") as PackedScene
+
+	var pickup_cycle := ["ammo", "medkit", "armor"]
+
+	for idx in range(SriLankaGeo.landmarks.size()):
+		var lm: Dictionary = SriLankaGeo.landmarks[idx]
+		var lx := float(lm["x"])
+		var lz := float(lm["z"])
+		var ly := SriLankaGeo.get_height_at(lx, lz)
+		var model_name := str(lm.get("model", "clock_tower_plaza"))
+		var path := "res://assets/models/%s.gltf" % model_name
+		if ResourceLoader.exists(path):
+			var pscene := load(path) as PackedScene
+			if pscene:
+				var inst := pscene.instantiate()
+				inst.name = "LM_" + str(lm["id"])
+				inst.position = Vector3(lx, ly - 1.2, lz)
+				add_child(inst)
+				_add_trimesh_colliders(inst)
+				_landmark_nodes.append(inst)
+
+		# Tactical sandbags & crates
+		if loot_scene:
+			var crate := loot_scene.instantiate()
+			var cx := lx + 12.0
+			var cz := lz + 10.0
+			crate.position = Vector3(cx, SriLankaGeo.get_height_at(cx, cz), cz)
+			add_child(crate)
+			_landmark_nodes.append(crate)
+
+		if sandbag_scene:
+			var sb := sandbag_scene.instantiate()
+			var sx := lx + 16.0
+			var sz := lz - 10.0
+			sb.position = Vector3(sx, SriLankaGeo.get_height_at(sx, sz), sz)
+			sb.rotation.y = 0.6
+			add_child(sb)
+			_add_trimesh_colliders(sb)
+			_landmark_nodes.append(sb)
+
+		# 3 Interactive Pickups around each landmark (Medkit, Armor, Ammo!)
+		for k in range(3):
+			var pk := Area3D.new()
+			pk.set_script(LootScript)
+			pk.pickup_type = pickup_cycle[(idx + k) % pickup_cycle.size()]
+			var ang := float(k) * 2.1
+			var px := lx + cos(ang) * 19.0
+			var pz := lz + sin(ang) * 19.0
+			pk.position = Vector3(px, SriLankaGeo.get_height_at(px, pz) + 0.1, pz)
+			add_child(pk)
+
+		if bool(lm.get("is_outpost", false)) and flag_scene:
+			var op := Area3D.new()
+			op.set_script(OutpostScript)
+			op.name = "OP_" + str(lm["id"])
+			var fx := lx + 20.0
+			var fz := lz + 16.0
+			op.position = Vector3(fx, SriLankaGeo.get_height_at(fx, fz), fz)
+			op.outpost_id = str(lm["id"])
+			op.outpost_name = SriLankaGeo.get_landmark_display_name(lm)
+			op.owner_province = str(lm["province"])
+			var flag_vis := flag_scene.instantiate()
+			op.add_child(flag_vis)
+			add_child(op)
+			outpost_nodes[op.outpost_id] = op
+
+		var lm_id := str(lm["id"])
+		# Colombo glass skyscrapers flanking Lotus Tower & Kotuwa
+		if lm_id == "lotus_tower" and skyline_scene:
+			for sky_spec in [
+				{"dx": -56.0, "dz": -34.0, "ry": 0.35, "sc": 0.95},
+				{"dx": 52.0, "dz": -18.0, "ry": -0.45, "sc": 1.05},
+				{"dx": -48.0, "dz": 54.0, "ry": 1.25, "sc": 0.85},
+			]:
+				var sx := lx + float(sky_spec["dx"])
+				var sz := lz + float(sky_spec["dz"])
+				var sy := SriLankaGeo.get_height_at(sx, sz)
+				if sy > 0.2:
+					var sk := skyline_scene.instantiate()
+					sk.position = Vector3(sx, sy - 0.5, sz)
+					sk.rotation.y = float(sky_spec["ry"])
+					sk.scale = Vector3.ONE * float(sky_spec["sc"])
+					add_child(sk)
+					_add_trimesh_colliders(sk)
+					_landmark_nodes.append(sk)
+
+		# Coastal granite boulder clusters around shorelines
+		if lm_id in ["galle_face", "galle_fort", "galle_lighthouse", "fort_frederick", "jaffna_fort", "matara_pier", "colombo_port"] and rock_scene:
+			for r_idx in range(3):
+				var ang := float(r_idx) * 1.45 - 0.8
+				var rx := lx + cos(ang) * 26.0
+				var rz := lz + sin(ang) * 26.0
+				var ry := SriLankaGeo.get_height_at(rx, rz)
+				if ry >= -1.2 and ry <= 5.5:
+					var rk := rock_scene.instantiate()
+					rk.position = Vector3(rx, ry - 0.2, rz)
+					rk.rotation.y = ang * 1.3
+					rk.scale = Vector3.ONE * (0.95 + float(r_idx) * 0.22)
+					add_child(rk)
+					_add_trimesh_colliders(rk)
+					_landmark_nodes.append(rk)
+
+		# Coastal highway guardrails + warm golden street lamps
+		if lm_id in ["colombo_kotuwa", "galle_face", "galle_fort", "ratnapura_clock", "kandy_maligawa", "kurunegala_clock"] and rail_scene:
+			for g_idx in range(2):
+				var gx := lx + (18.0 if g_idx == 0 else -18.0)
+				var gz := lz + (14.0 if g_idx == 0 else -16.0)
+				var gy := SriLankaGeo.get_height_at(gx, gz)
+				if gy > 0.4:
+					var rl := rail_scene.instantiate()
+					rl.position = Vector3(gx, gy - 0.08, gz)
+					rl.rotation.y = 0.25 if g_idx == 0 else -0.6
+					add_child(rl)
+					_add_trimesh_colliders(rl)
+					_landmark_nodes.append(rl)
+
+
+func _add_trimesh_colliders(node: Node) -> void:
+	for ch in node.get_children():
+		if ch is MeshInstance3D and ch.mesh:
+			ch.create_trimesh_collision()
+		_add_trimesh_colliders(ch)
+
+
+func _spawn_chunked_foliage() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var model_paths := {
+		"coconut": "res://assets/models/coconut_palm.gltf",
+		"palmyra": "res://assets/models/palmyra_palm.gltf",
+		"tropical_tree": "res://assets/models/tropical_tree.gltf",
+		"tea_bush": "res://assets/models/tea_bush.gltf",
+	}
+	var sample_meshes: Dictionary = {}
+	for k in model_paths.keys():
+		var pscene := load(model_paths[k]) as PackedScene
+		if pscene:
+			var sample := pscene.instantiate()
+			var mi := _find_first_mesh_instance(sample)
+			if mi and mi.mesh:
+				sample_meshes[k] = mi.mesh
+			sample.queue_free()
+
+	# Partition trees into 6 x 10 spatial grid sectors for aggressive frustum & distance culling!
+	var sectors: Dictionary = {}
+	for t in SriLankaGeo.trees:
+		var tx := float(t["x"])
+		var tz := float(t["z"])
+		var k := str(t.get("k", "tropical_tree"))
+		if not sample_meshes.has(k):
+			continue
+		var sx := clampi(int((tx + 1200.0) / 400.0), 0, 5)
+		var sz := clampi(int((tz + 2000.0) / 400.0), 0, 9)
+		var key := "%s_%d_%d" % [k, sx, sz]
+		if not sectors.has(key):
+			sectors[key] = {"kind": k, "items": []}
+		sectors[key]["items"].append(t)
+
+	for key in sectors.keys():
+		var sec: Dictionary = sectors[key]
+		var arr: Array = sec["items"]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = sample_meshes[sec["kind"]]
+		mm.instance_count = arr.size()
+		for i in range(arr.size()):
+			var td: Dictionary = arr[i]
+			var s := float(td.get("s", 1.0))
+			var basis := Basis(Vector3.UP, float(td.get("r", 0.0))).scaled(Vector3(s, s, s))
+			mm.set_instance_transform(i, Transform3D(basis, Vector3(float(td["x"]), float(td["y"]) - 0.15, float(td["z"]))))
+
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Fol_" + key
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
+		_foliage_batches.append(mmi)
+
+
+func apply_quality_settings() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var q := clampi(GameConfig.graphics_quality, 0, 3)
+	var chunk_dists := [650.0, 980.0, 1450.0, 2400.0]
+	var fol_dists := [170.0, 260.0, 380.0, 560.0]
+	var lm_dists := [480.0, 760.0, 1150.0, 1800.0]
+
+	for c in _terrain_chunks:
+		if is_instance_valid(c):
+			c.visibility_range_end = chunk_dists[q]
+	for f in _foliage_batches:
+		if is_instance_valid(f):
+			f.visibility_range_end = fol_dists[q]
+			f.visible = true
+	for lm in _landmark_nodes:
+		if is_instance_valid(lm):
+			_set_vis_range_recursive(lm, lm_dists[q], q >= 2)
+
+
+func _set_vis_range_recursive(n: Node, dist: float, cast_sh: bool) -> void:
+	if n is GeometryInstance3D:
+		n.visibility_range_end = dist
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_sh else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for ch in n.get_children():
+		_set_vis_range_recursive(ch, dist, cast_sh)
+
+
+func _find_first_mesh_instance(node: Node) -> MeshInstance3D:
+	if node is MeshInstance3D:
+		return node
+	for ch in node.get_children():
+		var found := _find_first_mesh_instance(ch)
+		if found:
+			return found
+	return null
