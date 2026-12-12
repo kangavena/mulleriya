@@ -6,6 +6,7 @@ clean UVs, modular parts, and 2GB-4GB RAM mobile poly budgets (~1,500-5,500 tris
 """
 import math
 import os
+import sys
 import bpy
 import bmesh
 from mathutils import Vector, Matrix
@@ -258,50 +259,134 @@ def export_and_preview(model_name: str, objs):
 # 1. LOTUS TOWER (Nelum Kuluna) — Folded Lotus Base, Fluted Stem, Blooming Crown
 # ==============================================================================
 def build_lotus_tower():
-    clear_scene(); m = shared_mats(); objs = []
-    # Stepped granite plaza & folded closed-petal podium base (authentic Nelum Kuluna!)
-    base_parts = [
-        add_cyl("P1", (0, 0, 0), 14.5, 13.8, 1.8, 16, m["granite"]),
-        add_cyl("P2", (0, 0, 1.8), 11.8, 11.0, 2.2, 16, m["stucco"]),
-        add_cyl("PodGlass", (0, 0, 4.0), 9.6, 8.8, 4.8, 16, m["glass_tint"]),
-        add_cyl("PodCap", (0, 0, 8.8), 9.4, 8.2, 1.0, 16, m["stucco"]),
-    ]
-    for i in range(8):
-        ang = i * (2 * math.pi / 8)
-        base_parts.append(add_curved_petal(f"BasePetal_{i}", ang, 10.6, 2.2, 6.8, 2.6, 0.9, -1.8, m["lotus_pink"]))
-    objs.append(join_part(base_parts, "Base_Lotus_Podium"))
+    """Game-scale profile based on worldradiomap.com/lk/colombo_img/lotus_02.jpg."""
+    import numpy as np
+    clear_scene()
+    # Seamless enamel panels with recessed joints and brushed surface variation.
+    y, x = np.indices((128, 128))
+    joint = np.minimum(x, y) < 2
+    grain = np.random.default_rng(42).normal(0, .012, x.shape)
+    height = grain - joint * .35
+    dx, dy = [np.roll(height, 1, axis=a) - np.roll(height, -1, axis=a) for a in (1, 0)]
+    one = np.ones_like(height)
 
-    # Slender tapered concrete stem + 8 vertical elevator rib fins
-    stem_parts = [add_lathe("Stem", [(5.0, 9.8), (4.4, 22.0), (3.6, 38.0), (3.2, 52.5)], 20, m["stucco"])]
-    for i in range(8):
-        ang = i * (2 * math.pi / 8)
-        stem_parts.append(add_box(f"Fin_{i}", (math.cos(ang) * 4.2, math.sin(ang) * 4.2, 31.0), (0.55, 1.2, 42.0), m["cream"], rot=(0, 0, ang)))
-    objs.append(join_part(stem_parts, "Tower_Stem"))
+    def texture(name, rgb, linear=True):
+        img = bpy.data.images.new(name, 128, 128)
+        if linear:
+            img.colorspace_settings.name = 'Non-Color'
+        img.pixels.foreach_set(np.stack((*rgb, one), axis=-1).clip(0, 1).astype('f').ravel())
+        img.pack()
+        return img
 
-    # Blooming 2-tier Lotus Bud Crown, Glass Observation Deck & Golden Rings
-    crown_parts = [
-        add_lathe("LotusCore", [(3.2, 52.0), (6.5, 56.5), (7.8, 61.0), (6.8, 66.0), (4.2, 69.5), (2.2, 71.0)], 20, m["lotus_pink"]),
-        add_cyl("ObsGlass", (0, 0, 58.8), 8.0, 7.8, 3.2, 20, m["glass_tint"]),
-        add_cyl("RingBot", (0, 0, 58.5), 8.15, 8.15, 0.35, 20, m["gold"]),
-        add_cyl("RingTop", (0, 0, 62.0), 8.15, 8.15, 0.35, 20, m["gold"]),
-    ]
-    for i in range(8):
-        ang = i * (2 * math.pi / 8)
-        crown_parts.append(add_curved_petal(f"OuterP_{i}", ang, 6.2, 53.0, 14.5, 2.1, 1.1, 2.8, m["lotus_pink"]))
-        crown_parts.append(add_curved_petal(f"InnerP_{i}", ang + math.pi / 8, 5.4, 56.5, 12.0, 1.7, 0.9, 1.8, m["lotus_light"]))
-    objs.append(join_part(crown_parts, "Lotus_Crown_Pod"))
+    normal = texture('Panel relief', (.5 + dx, .5 + dy, one))
+    mats = {}
+    for key, color, rough, metal in [
+        ('Jade','15a756',.48,.13), ('Leaf','087443',.39,.24),
+        ('Berry','991446',.26,.48), ('Rose','da226c',.28,.44),
+        ('Pink','f44899',.25,.42), ('Glass','174059',.17,.54),
+        ('Pearl','eeeae1',.39,.26), ('Stone','94928c',.68,.04),
+        ('Steel','b9c3cf',.32,.68), ('Signal','ea4132',.38,.22)]:
+        mat = bpy.data.materials.new(key)
+        mats[key] = mat
+        mat.use_nodes = True
+        nodes, link = mat.node_tree.nodes, mat.node_tree.links.new
+        shader = nodes.get('Principled BSDF')
+        shader.inputs['Metallic'].default_value = metal
+        rgb = [v / 255 for v in bytes.fromhex(color)]
+        mat.diffuse_color = (*[v ** 2.2 for v in rgb], 1)
+        bump = nodes.new('ShaderNodeNormalMap')
+        bump.inputs['Strength'].default_value = .32
+        link(bump.outputs[0], shader.inputs['Normal'])
+        for img, socket in [
+            (texture(key+' finish', [v * (1 + grain - joint*.18) for v in rgb], False), shader.inputs['Base Color']),
+            (texture(key+' roughness', [rough + grain + .14*joint]*3), shader.inputs['Roughness']),
+            (normal, bump.inputs['Color'])]:
+            node = nodes.new('ShaderNodeTexImage')
+            node.image = img
+            link(node.outputs[0], socket)
 
-    # Upper Telecommunications Mast, Beacon & Ground Barriers
-    spire_parts = [
-        add_cyl("Mast", (0, 0, 71.0), 2.1, 0.75, 16.0, 14, m["stucco"]),
-        add_cyl("MastRing", (0, 0, 79.0), 1.6, 1.6, 0.3, 14, m["gold"]),
-        add_cyl("Spire", (0, 0, 87.0), 0.55, 0.08, 12.0, 10, m["gold"]),
-        add_box("Bar1", (-10.5, 10.5, 0.65), (3.4, 1.3, 1.1), m["granite"], rot=(0, 0, 0.78), bevel_w=0.1),
-        add_box("Bar2", (10.5, -10.5, 0.65), (3.4, 1.3, 1.1), m["granite"], rot=(0, 0, 0.78), bevel_w=0.1),
-    ]
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=10, ring_count=8, radius=0.48, location=(0, 0, 99.2))
-    bcn = bpy.context.active_object; bcn.data.materials.append(m["beacon"]); spire_parts.append(bcn)
-    objs.append(join_part(spire_parts, "Spire_And_Plaza"))
+    objs = []
+    def shell(name, profile, n=48, petals=False):
+        # Each row specifies elevation, radius and finish of the band above it.
+        verts, faces, finishes = [], [], []
+        for j, (z, r, finish) in enumerate(profile):
+            for i in range(n):
+                a = math.tau*i/n
+                verts.append((r*math.cos(a), r*math.sin(a), z))
+                if j:
+                    p = (j-1)*n+i
+                    q = (j-1)*n+(i+1)%n
+                    faces.append((p,q,q+n,p+n))
+                    finishes.append(profile[j-1][2])
+        for end, row in [(tuple(reversed(range(n))), 0), (tuple(range(len(verts)-n,len(verts))), -1)]:
+            faces.append(end)
+            finishes.append(profile[row][2])
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(verts, [], faces)
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        objs.append(obj)
+        keys = list(dict.fromkeys(finishes))
+        for key in keys:
+            mesh.materials.append(mats[key])
+        uv = mesh.uv_layers.new()
+        for f, key in zip(mesh.polygons, finishes):
+            f.material_index = keys.index(key)
+            f.use_smooth = not petals and len(f.vertices)==4 and abs(f.normal.z)<.75
+            for k, idx in enumerate(f.loop_indices):
+                v = mesh.vertices[mesh.loops[idx].vertex_index].co
+                u = (f.index%n + int(k in (1,2))) * .5
+                uv.data[idx].uv = (u, v.z*.65) if abs(f.normal.z)<.75 else (v.x,v.y)
+        return obj
+
+    shell('Circular concourse', [(0,13,'Stone'),(.32,13,'Pearl'),(.55,12,'Glass'),
+          (2.5,12,'Steel'),(2.65,13,'Glass'),(4.1,13,'Pearl'),(4.25,13.7,'Pearl'),
+          (4.55,13.7,'Stone'),(5,11,'Stone')],64)
+    shell('Tapered green shaft', [(4.95,4,'Leaf'),(6,3.55,'Jade'),(14,3,'Jade'),
+          (32,2.52,'Jade'),(49,2.32,'Jade'),(52,2.37,'Pearl'),(52.22,2.38,'Jade'),
+          (53.5,2.43,'Steel'),(53.7,2.47,'Jade'),(56,2.82,'Leaf'),(60,4,'Leaf')])
+    shell('Observation galleries', [(58,3.2,'Glass'),(62,5.25,'Glass'),(63.9,5.49,'Steel'),
+          (64.06,5.49,'Glass'),(65.2,5.1,'Glass'),(67,3.85,'Pearl'),(68.1,2.7,'Pearl')])
+
+    # Staggered pointed lobes with a raised central fold and diamond facets.
+    for tier, (offset, rows) in enumerate([
+        (0, [(56,2.84,.04),(58,3.84,.52),(60,4.76,.97),(62,5.41,.54),(63.8,5.58,.02)]),
+        (.5, [(58.4,4.18,.03),(60.5,5.04,.55),(62.2,5.58,1),(63.8,5.69,.99),(65.5,5.1,.5),(67.6,3.5,.02)]),
+        (0, [(55,2.68,.04),(57,3.42,1),(58,4.02,.68),(59.8,4.88,.02)])]):
+        verts, faces = [], []
+        for i in range(12):
+            for j,(z,r,w) in enumerate(rows):
+                for k in range(-2,3):
+                    a = math.tau*(i+offset+k*w*.25)/12
+                    radius = r + .18*w*(1-abs(k)/2)
+                    p = len(verts)
+                    verts.append((radius*math.cos(a),radius*math.sin(a),z))
+                    if j and k>-2:
+                        faces.extend([(p-6,p-5,p),(p-6,p,p-1)])
+        mesh = bpy.data.meshes.new('Folded panels')
+        mesh.from_pydata(verts,[],faces)
+        obj = bpy.data.objects.new(['Lower corolla','Upper corolla','Sepals'][tier],mesh)
+        bpy.context.collection.objects.link(obj)
+        objs.append(obj)
+        for key in [('Berry','Rose'),('Rose','Pink'),('Leaf','Jade')][tier]:
+            mesh.materials.append(mats[key])
+        uv = mesh.uv_layers.new()
+        for f in mesh.polygons:
+            f.material_index = int((f.index//2)%4 in (1,2))
+            for idx in f.loop_indices:
+                p = mesh.loops[idx].vertex_index
+                uv.data[idx].uv = (p%5*.5,verts[p][2]*.5)
+
+    shell('Antenna housing', [(67.6,2.55,'Pearl'),(68.6,2.55,'Steel'),(68.75,2.94,'Pearl'),
+          (69,2.94,'Pearl'),(69,2.12,'Pearl'),(71.1,2.12,'Steel'),(71.25,2.25,'Pearl'),
+          (71.4,2.25,'Pearl')],32)
+    shell('Broadcast mast', [(71.4,.74,'Steel'),(79,.62,'Pearl'),(79.4,1,'Pearl'),
+          (79.8,1,'Pearl'),(80,.4,'Pearl'),(89,.32,'Steel'),(89.3,.51,'Pearl'),
+          (89.6,.24,'Pearl'),(95,.18,'Steel'),(95.2,.33,'Steel'),(95.4,.12,'Steel'),
+          (99.25,.08,'Signal'),(99.6,.09,'Signal')],16)
+    bpy.context.view_layer.update()
+    if os.getenv('LOTUS_BLEND'):
+        bpy.ops.wm.save_as_mainfile(filepath=os.environ['LOTUS_BLEND'])
     export_and_preview("lotus_tower", objs)
 
 
@@ -813,19 +898,22 @@ def build_airfield_hangar():
 
 
 if __name__ == "__main__":
-    for fn in [
-        build_lotus_tower,
-        build_colombo_skyline,
-        build_nelum_pokuna,
-        build_town_hall,
-        build_independence_hall,
-        build_kotuwa_fort,
-        build_galle_face,
-        build_gangaramaya_lake,
-        build_kelaniya_vihara,
-        build_kalutara_bodhiya,
-        build_port_terminal,
-        build_airfield_hangar,
-    ]:
-        fn()
-    print("ALL 12 WESTERN PROVINCE LANDMARKS REBUILT IN BLENDER!")
+    if "--lotus-only" in sys.argv:
+        build_lotus_tower()
+    else:
+        for fn in [
+            build_lotus_tower,
+            build_colombo_skyline,
+            build_nelum_pokuna,
+            build_town_hall,
+            build_independence_hall,
+            build_kotuwa_fort,
+            build_galle_face,
+            build_gangaramaya_lake,
+            build_kelaniya_vihara,
+            build_kalutara_bodhiya,
+            build_port_terminal,
+            build_airfield_hangar,
+        ]:
+            fn()
+        print("ALL 12 WESTERN PROVINCE LANDMARKS REBUILT IN BLENDER!")
