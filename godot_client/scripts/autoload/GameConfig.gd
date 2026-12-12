@@ -23,7 +23,7 @@ var vps_udp_port: int = 27777
 var vps_api_url: String = "http://157.173.110.248/mulleriya-api"
 
 # Display & Optimization (default Standard = 1 for smooth 60 FPS on Android!)
-var graphics_quality: int = 1   # 0=Smooth, 1=Standard, 2=Ultra, 3=Max
+var graphics_quality: int = 0   # Mobile/browser-safe default. Higher presets remain selectable.
 var fps_limit: int = 60
 var render_scale: float = 0.85  # 0.70 .. 1.00
 var shadows_enabled: bool = false
