@@ -78,6 +78,10 @@ def arch():
   for z in (2,5): cyl('Nine Arch pier',(x,0,z),1.2,4,stone,20)
   box('Arch span',(x,0,6),(5,3,1),stone)
  box('Rail track',(0,0,7),(38,2,.4),steel); export('nine_arch_bridge')
+def athugala():
+ clear(); box('Athugala plaza',(0,0,.4),(30,24,.8),stone); cyl('Elephant Rock',(0,0,8),12,16,stone,32,r2=3); cyl('Shrine',(0,0,16),2,3,white,24,r2=1); export('athugala_monolith')
+def falls():
+ clear(); box('Waterfall gorge',(0,0,.3),(28,22,.6),stone); box('Cliff',(0,6,9),(14,4,18),stone); box('Water cascade',(0,3,4),(3,.3,8),blue); box('Lookout',(0,-6,5),(8,5,.5),wood); export('waterfall_outpost')
 def main():
- fort(); gopuram(); library(); bridge(); tank(); stupa(); tower('clock_tower_plaza'); tower('ratnapura_clock_tower'); watch('jungle_watchtower'); citadel(); wind(); tea(); oil(); gem(); arch()
+ fort(); gopuram(); library(); bridge(); tank(); stupa(); tower('clock_tower_plaza'); tower('ratnapura_clock_tower'); watch('jungle_watchtower'); citadel(); wind(); tea(); oil(); gem(); arch(); athugala(); falls()
 if __name__=='__main__': main()
