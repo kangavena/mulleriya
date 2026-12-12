@@ -245,9 +245,9 @@ LANDMARKS = [
     # Southern Province (Dakuna)
     _lm("galle_fort", "dakuna", "Galle Dutch Fort", "ගාල්ල කොටුව", "காலி கோட்டை", 6.038, 80.220, "galle_fort_bastion", 95.0, True),
     _lm("galle_lighthouse", "dakuna", "Galle Lighthouse", "ගාල්ල ප්‍රදීපාගාරය", "காலி கலங்கரை விளக்கம்", 6.032, 80.260, "lighthouse", 65.0, False),
-    _lm("matara_pier", "dakuna", "Matara Clock & Pier", "මාතර ජැටිය", "மாத்தறை துறைமுகம்", 5.952, 80.548, "clock_tower_plaza", 85.0, True),
-    _lm("hambantota_port", "dakuna", "Hambantota Harbor", "හම්බන්තොට වරාය", "அம்பாந்தோட்டை துறைமுகம்", 6.135, 81.120, "port_terminal", 90.0, True),
-    _lm("yala_base", "dakuna", "Yala Frontier Camp", "යාල කඳවුර", "யால முகாம்", 6.365, 81.460, "jungle_watchtower", 80.0, True),
+    _lm("matara_pier", "dakuna", "Matara Star Fort & Pier", "මාතර තාරකා කොටුව", "மாத்தறை நட்சத்திர கோட்டை", 5.952, 80.548, "matara_star_fort", 85.0, True),
+    _lm("hambantota_port", "dakuna", "Hambantota Harbor", "හම්බන්තොට වරාය", "அம்பாந்தோட்டை துறைமுகம்", 6.135, 81.120, "hambantota_port", 90.0, True),
+    _lm("yala_base", "dakuna", "Yala Frontier Camp", "යාල කඳවුර", "யால முகாம்", 6.365, 81.460, "yala_frontier_camp", 80.0, True),
 
     # Northern Province (Uthura)
     _lm("jaffna_fort", "uthura", "Jaffna Dutch Fort", "යාපනය කොටුව", "யாழ்ப்பாணம் கோட்டை", 9.665, 80.015, "jaffna_fort", 90.0, True),

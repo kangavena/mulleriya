@@ -12,6 +12,7 @@ def mat(name, color, rough=.7):
 stone=mat("Galle fort limestone",(.60,.54,.43),.86)
 white=mat("Lighthouse stucco",(.92,.9,.82),.58)
 roof=mat("Clay roof",(.38,.12,.07),.75)
+wood=mat("Camp timber",(.28,.13,.06),.82)
 dark=mat("Fort openings",(.08,.07,.055),.9)
 metal=mat("Lighthouse metal",(.18,.20,.21),.4)
 glass=mat("Lantern glass",(.15,.38,.48),.18)
@@ -60,5 +61,49 @@ def lighthouse():
     cube("Lighthouse base",(0,0,.35),(12,12,.7),stone,.2)
     export("lighthouse")
 
+def star_fort():
+    clear()
+    cube("Matara moat foundation", (0,0,.25), (34,30,.5), stone)
+    for i in range(5):
+        a=i*math.tau/5+math.pi/2
+        x,y=12*math.cos(a),12*math.sin(a)
+        cyl("Star Fort bastion",(x,y,3.8),4.4,6.6,stone,6)
+    for x in (-8,0,8):
+        cube("Star Fort curtain",(x,-12,3.6),(7.5,2.2,6.2),stone,.12)
+        cube("Star Fort embrasure",(x,-13.15,3.2),(2.3,.16,2.4),dark)
+    cube("Star Fort gate",(0,-14,4.0),(6,2.8,7.2),stone,.16)
+    cube("Gate passage",(0,-15.5,3.7),(2.5,.18,4.5),dark)
+    for i in range(20):
+        a=i*math.tau/20; cube("Moat rail",(15*math.cos(a),15*math.sin(a),.8),(.16,.16,1.4),metal)
+    export("matara_star_fort")
+
+def hambantota():
+    clear()
+    cube("Harbor apron",(0,0,.2),(44,30,.4),stone)
+    cube("Quay",(0,-12,.55),(42,3,.7),metal)
+    for x in (-15,-5,5,15):
+        cube("Cargo warehouse",(x,3,4),(8,12,7),white,.18)
+        for z in (2.5,5.5): cube("Warehouse band",(x,-3.1,z),(7.2,.15,.22),metal)
+    for x in (-15,0,15):
+        cube("Gantry leg",(x,-8,6),(1,1,11),metal)
+        cube("Gantry boom",(x,-3,11),(1,12,1),metal)
+        cube("Gantry trolley",(x,-9,10),(2,2,1.2),glass)
+    for x in range(-18,19,3): cube("Quay bollard",(x,-14,1.2),(.35,.35,1.2),metal)
+    export("hambantota_port")
+
+def yala():
+    clear()
+    cube("Yala camp platform",(0,0,.35),(28,22,.7),stone)
+    cube("Watchtower base",(0,0,1.2),(5,5,1.0),wood)
+    for x in (-2,2):
+        for y in (-2,2): cube("Tower post",(x,y,7),(.35,.35,12),wood)
+    cube("Watchtower deck",(0,0,12.7),(7,7,.55),wood)
+    cube("Watchtower hut",(0,0,15),(5.5,5.5,4.2),wood,.12)
+    cube("Hut roof",(0,0,17.4),(7,7,.45),roof,.08)
+    for x,y in [(-9,-7),(9,-7),(-9,7),(9,7)]:
+        cube("Camp tent",(x,y,2.2),(5,4,3.5),white,.15)
+        cube("Tent roof",(x,y,4.2),(5.8,4.8,.3),roof,.08)
+    export("yala_frontier_camp")
+
 if __name__ == "__main__":
-    fort(); lighthouse()
+    fort(); lighthouse(); star_fort(); hambantota(); yala()
