@@ -225,8 +225,7 @@ func start_match_spawn(c130_plane: Node3D) -> void:
 	if GameConfig.play_role == "defend":
 		var sx := GameConfig.my_location_x
 		var sz := GameConfig.my_location_z + (22.0 if GameConfig.my_location_id != "custom_pin" else 0.0)
-		var sy := SriLankaGeo.get_height_at(sx, sz) + 0.4
-		global_position = Vector3(sx, sy, sz)
+		global_position = SriLankaGeo.ground_spawn(sx, sz, 0.4)
 		state = PlayState.ON_FOOT
 		spawn_shield = 4.0
 		if plane_node:
@@ -918,7 +917,7 @@ func _respawn_at_my_location() -> void:
 	spawn_shield = 4.0
 	var rx := GameConfig.my_location_x
 	var rz := GameConfig.my_location_z + (22.0 if GameConfig.my_location_id != "custom_pin" else 0.0)
-	global_position = Vector3(rx, SriLankaGeo.get_height_at(rx, rz) + 0.6, rz)
+	global_position = SriLankaGeo.ground_spawn(rx, rz, 0.6)
 	state = PlayState.ON_FOOT
 
 

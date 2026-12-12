@@ -170,6 +170,7 @@ func _build_ocean_and_lakes() -> void:
 
 
 func _spawn_landmarks_outposts_and_loot() -> void:
+	SriLankaGeo.western_footprints.clear()
 	var OutpostScript := load("res://scripts/world/OutpostBeacon.gd")
 	var LootScript := load("res://scripts/world/LootPickup.gd")
 	var loot_scene := load("res://assets/models/loot_crate.gltf") as PackedScene
@@ -186,13 +187,16 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 		var lx := float(lm["x"])
 		var lz := float(lm["z"])
 		var ly := SriLankaGeo.get_height_at(lx, lz)
+		var western: bool = lm.province == "basnahira"
 		var model_name := str(lm.get("model", "clock_tower_plaza"))
 		var pscene := _load_model_scene(model_name)
 		if pscene:
 			var inst := pscene.instantiate()
 			inst.name = "LM_" + str(lm["id"])
-			inst.position = Vector3(lx, ly - 1.2, lz)
+			inst.position = Vector3(lx, ly - (0.01 if western else 1.2), lz)
 			add_child(inst)
+			if western:
+				SriLankaGeo.register_site(inst)
 			_add_trimesh_colliders(inst)
 			_landmark_nodes.append(inst)
 
@@ -200,7 +204,7 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 		if loot_scene:
 			var crate := loot_scene.instantiate()
 			var cx := lx + 12.0
-			var cz := lz + 10.0
+			var cz := lz + (17.0 if western else 10.0)
 			crate.position = Vector3(cx, SriLankaGeo.get_height_at(cx, cz), cz)
 			add_child(crate)
 			_landmark_nodes.append(crate)
@@ -208,7 +212,7 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 		if sandbag_scene:
 			var sb := sandbag_scene.instantiate()
 			var sx := lx + 16.0
-			var sz := lz - 10.0
+			var sz := lz - (18.0 if western else 10.0)
 			sb.position = Vector3(sx, SriLankaGeo.get_height_at(sx, sz), sz)
 			sb.rotation.y = 0.6
 			add_child(sb)
@@ -223,6 +227,9 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 			var ang := float(k) * 2.1
 			var px := lx + cos(ang) * 19.0
 			var pz := lz + sin(ang) * 19.0
+			if western:
+				px = lx + [-12.0, -6.0, 6.0][k]
+				pz = lz + 18.0
 			pk.position = Vector3(px, SriLankaGeo.get_height_at(px, pz) + 0.1, pz)
 			add_child(pk)
 
@@ -242,24 +249,14 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 			outpost_nodes[op.outpost_id] = op
 
 		var lm_id := str(lm["id"])
-		# Colombo glass skyscrapers flanking Lotus Tower & Kotuwa
 		if lm_id == "lotus_tower" and skyline_scene:
-			for sky_spec in [
-				{"dx": -56.0, "dz": -34.0, "ry": 0.35, "sc": 0.95},
-				{"dx": 52.0, "dz": -18.0, "ry": -0.45, "sc": 1.05},
-				{"dx": -48.0, "dz": 54.0, "ry": 1.25, "sc": 0.85},
-			]:
-				var sx := lx + float(sky_spec["dx"])
-				var sz := lz + float(sky_spec["dz"])
-				var sy := SriLankaGeo.get_height_at(sx, sz)
-				if sy > 0.2:
-					var sk := skyline_scene.instantiate()
-					sk.position = Vector3(sx, sy - 0.5, sz)
-					sk.rotation.y = float(sky_spec["ry"])
-					sk.scale = Vector3.ONE * float(sky_spec["sc"])
-					add_child(sk)
-					_add_trimesh_colliders(sk)
-					_landmark_nodes.append(sk)
+			var site := SriLankaGeo.SKYLINE
+			var sk := skyline_scene.instantiate()
+			sk.position = Vector3(site.x, SriLankaGeo.get_height_at(site.x, site.y), site.y)
+			add_child(sk)
+			SriLankaGeo.register_site(sk)
+			_add_trimesh_colliders(sk)
+			_landmark_nodes.append(sk)
 
 		# Coastal granite boulder clusters around shorelines
 		if lm_id in ["galle_face", "galle_fort", "galle_lighthouse", "fort_frederick", "jaffna_fort", "matara_pier", "colombo_port"] and rock_scene:
@@ -304,7 +301,7 @@ func _load_model_scene(model_name: String) -> PackedScene:
 
 func _add_trimesh_colliders(node: Node) -> void:
 	for ch in node.get_children():
-		if ch is MeshInstance3D and ch.mesh:
+		if ch is MeshInstance3D and ch.mesh and not ch.name.begins_with("Detail"):
 			ch.create_trimesh_collision()
 		_add_trimesh_colliders(ch)
 

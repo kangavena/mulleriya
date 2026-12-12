@@ -10,6 +10,7 @@ var heights: PackedFloat32Array = PackedFloat32Array()
 
 var provinces: Array = []
 var landmarks: Array = []
+var western_footprints: Dictionary = {}
 var trees: Array = []
 var vehicles: Array = []
 var prov_lookup_w: int = 120
@@ -17,8 +18,55 @@ var prov_lookup_h: int = 200
 var prov_lookup: PackedInt32Array = PackedInt32Array()
 
 
+# Separate nearby sites on the compressed island. Shared by clients and servers.
+const WESTERN_CENTRES := {
+	"colombo_port": Vector2(-833, 795),
+	"colombo_kotuwa": Vector2(-837, 849),
+	"galle_face": Vector2(-835, 905),
+	"lotus_tower": Vector2(-790, 849),
+	"gangaramaya_lake": Vector2(-789, 899),
+	"independence_hall": Vector2(-797, 949),
+	"town_hall": Vector2(-742, 879),
+	"nelum_pokuna": Vector2(-745, 930),
+	"kelaniya_vihara": Vector2(-744, 822),
+}
+const SKYLINE := Vector2(-780, 795)
+
+
 func _ready() -> void:
 	_load_world_data()
+	for lm in landmarks:
+		if lm.id in WESTERN_CENTRES:
+			var centre: Vector2 = WESTERN_CENTRES[lm.id]
+			lm.x = centre.x
+			lm.z = centre.y
+			if GameConfig.my_location_id == lm.id:
+				GameConfig.my_location_x = centre.x
+				GameConfig.my_location_z = centre.y
+	# Keep parked vehicles off the platforms, pier and spawn paths.
+	var parking := {
+		"veh_1_tuktuk": Vector2(-816, 925),
+		"veh_2_trail_bike": Vector2(-766, 895),
+		"veh_6_trail_bike": Vector2(-809, 917),
+		"veh_9_tuktuk": Vector2(-778, 917),
+	}
+	for vehicle in vehicles:
+		if vehicle.id in parking:
+			var spot: Vector2 = parking[vehicle.id]
+			vehicle.x = spot.x
+			vehicle.z = spot.y
+			vehicle.y = get_height_at(spot.x, spot.y) + 0.4
+	trees = trees.filter(_outside_western_sites)
+
+
+func _outside_western_sites(tree: Dictionary) -> bool:
+	var point := Vector2(tree.x, tree.z)
+	if point.distance_squared_to(SKYLINE) < 28.0 * 28.0:
+		return false
+	for lm in landmarks:
+		if lm.province == "basnahira" and absf(tree.x - lm.x) < 22 and absf(tree.z - lm.z) < 24:
+			return false
+	return true
 
 
 func _load_world_data() -> void:
@@ -134,3 +182,20 @@ func world_to_uv(x: float, z: float) -> Vector2:
 
 func uv_to_world(u: float, v: float) -> Vector2:
 	return Vector2(u * world_w - world_w * 0.5, v * world_h - world_h * 0.5)
+
+# Use imported extents so pins saved before the rebuild stay usable.
+func register_site(site: Node3D) -> void:
+	var bounds := Rect2(Vector2(site.global_position.x, site.global_position.z), Vector2.ZERO)
+	for mesh in site.find_children("*", "MeshInstance3D", true, false):
+		var box: AABB = mesh.global_transform * mesh.get_aabb()
+		bounds = bounds.expand(Vector2(box.position.x, box.position.z))
+		bounds = bounds.expand(Vector2(box.end.x, box.end.z))
+	western_footprints[site.name] = bounds
+
+
+func ground_spawn(x: float, z: float, lift: float) -> Vector3:
+	for bounds: Rect2 in western_footprints.values():
+		if bounds.grow(0.6).has_point(Vector2(x, z)):
+			z = bounds.end.y + 1.5
+			break
+	return Vector3(x, get_height_at(x, z) + lift, z)

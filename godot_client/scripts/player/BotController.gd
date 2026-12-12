@@ -28,7 +28,7 @@ func setup_bot(bname: String, prov: String, anchor_pos: Vector3, raider_drop: bo
 		is_parachuting = true
 	else:
 		global_position = anchor_pos + Vector3(randf_range(-28, 28), 0.5, randf_range(-28, 28))
-		global_position.y = SriLankaGeo.get_height_at(global_position.x, global_position.z) + 0.4
+		global_position = SriLankaGeo.ground_spawn(global_position.x, global_position.z, 0.4)
 		is_parachuting = false
 	_move_target = anchor_pos
 
