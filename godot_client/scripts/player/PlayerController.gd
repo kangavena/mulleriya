@@ -102,7 +102,7 @@ func _ready() -> void:
 
 
 func _build_visual_rig() -> void:
-	_soldier_model = Wardrobe.create(GameConfig.appearance)
+	_soldier_model = Wardrobe.create(GameConfig.appearance, GameConfig.avatar_style)
 	if _soldier_model:
 		_soldier_model.rotation.y = PI
 	else:

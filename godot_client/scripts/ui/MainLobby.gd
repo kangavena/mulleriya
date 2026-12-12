@@ -194,7 +194,7 @@ func _refresh_showcase() -> void:
 	if is_instance_valid(_showcase_soldier):
 		_showcase_soldier.free()
 	if GameConfig.appearance != 0:
-		_showcase_soldier = Wardrobe.create(GameConfig.appearance)
+		_showcase_soldier = Wardrobe.create(GameConfig.appearance, GameConfig.avatar_style)
 		_showcase_soldier.position = Vector3(1.05, 0, 1.55)
 		_showcase_soldier.rotation.y = -0.3
 		_showcase_pivot.add_child(_showcase_soldier)

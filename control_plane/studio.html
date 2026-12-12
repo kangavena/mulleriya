@@ -459,9 +459,20 @@
     <section class="studio-panel">
       <div id="wardrobe" class="card" hidden>
         <div class="row" style="justify-content:space-between">
-          <strong>01 &nbsp; KOLAM</strong><span id="kit-count"></span>
+          <strong>CHARACTER STUDIO</strong><span id="kit-count"></span>
           <select id="body-type" aria-label="Avatar body"><option value="male">Male</option><option value="female">Female</option></select>
         </div>
+        <div class="ward-actions">
+          <label>Hair<select id="hair-choice" style="width:100%">
+            <option value="">Shaved</option><option value="Buzzed">Buzz cut</option>
+            <option value="BuzzedFemale">Short crop</option><option value="SimpleParted">Side part</option>
+            <option value="Buns">Double buns</option><option value="Long">Long hair</option>
+          </select></label>
+          <label>Eyebrows<select id="brow-choice" style="width:100%"><option value="Regular">Regular</option><option value="Female">Soft</option></select></label>
+        </div>
+        <div class="row"><label><input id="beard-choice" type="checkbox"> Beard</label>
+          <button id="portrait">Face view</button><button id="full-view">Full view</button></div>
+        <strong style="font-size:12px">01 &nbsp; KOLAM</strong>
         <div class="ward-actions"><button id="kit-base">Starter outfit</button><button id="kit-all">Full kit</button></div>
         <div id="pieces"></div>
         <div class="ward-actions"><button id="kit-save">Save look</button><button id="kit-load">Restore look</button></div>
@@ -834,6 +845,32 @@
     portraitFill.position.set(-2, 1, 4);
     portraitFill.visible = false;
     scene.add(portraitFill);
+    const hairChoice = document.getElementById('hair-choice');
+    const browChoice = document.getElementById('brow-choice');
+    const beardChoice = document.getElementById('beard-choice');
+    let style = null;
+    const portrait = (close) => {
+      const y = close ? (bodyType === 'male' ? 1.61 : 1.48) : .93;
+      const distance = (close ? .83 : 2.85) * Math.max(1, .56/camera.aspect);
+      controls.target.set(0, y, 0);
+      camera.position.set(0, y, distance);
+      controls.update();
+    };
+    document.getElementById('portrait').onclick = () => portrait(true);
+    document.getElementById('full-view').onclick = () => portrait(false);
+    for (const field of [hairChoice,browChoice,beardChoice]) {
+      field.onchange = () => {
+        style = {hair:hairChoice.value, brows:browChoice.value, beard:beardChoice.checked};
+        dress(outfit & ~1);
+        portrait(true);
+      };
+    }
+    function visibleHead(name) {
+      if (!name.startsWith('Base_Head_')) return true;
+      const piece = name.slice('Base_Head_'.length);
+      return piece === 'Eyes' || piece === hairChoice.value || piece === browChoice.value ||
+        (piece === 'Beard' && beardChoice.checked);
+    }
     const switches = slots.map((label, index) => {
       const button = document.createElement('button');
       button.type = 'button';
@@ -845,7 +882,7 @@
       outfit = mask;
       for (const {node, slot, premium} of fitted) {
         node.traverse(child => { child.visible = true; });
-        node.visible = Boolean(mask & (1 << slot)) === premium;
+        node.visible = Boolean(mask & (1 << slot)) === premium && visibleHead(node.name);
       }
       switches.forEach((button, i) => {
         const on = Boolean(mask & (1 << i));
@@ -865,7 +902,7 @@
     document.getElementById('kit-base').onclick = () => dress(0);
     document.getElementById('kit-all').onclick = () => dress(31);
     document.getElementById('kit-save').onclick = () => {
-      localStorage.setItem('mulleriya.outfit.1', JSON.stringify({bodyType, outfit}));
+      localStorage.setItem('mulleriya.outfit.1', JSON.stringify({bodyType, outfit, style}));
       setLog('Look saved in this browser.');
     };
     document.getElementById('kit-load').onclick = () => {
@@ -873,6 +910,7 @@
       try { pick = JSON.parse(localStorage.getItem('mulleriya.outfit.1') || 'null'); }
       catch { setLog('Saved look unavailable. Save a new look.'); return; }
       if (pick && Object.hasOwn(avatars, pick.bodyType) && Number.isInteger(pick.outfit)) {
+        style = pick.style || null;
         chooseBody(pick.bodyType, pick.outfit & 31);
       } else setLog('Save a look first.');
     };
@@ -923,6 +961,9 @@
           renderer.toneMappingExposure = gender ? 1.35 : 1.08;
           if (gender) {
             bodyType = gender;
+            hairChoice.value = style?.hair ?? (gender === 'male' ? 'SimpleParted' : 'Buns');
+            browChoice.value = style?.brows ?? (gender === 'male' ? 'Regular' : 'Female');
+            beardChoice.checked = Boolean(style?.beard);
             document.getElementById('body-type').value = gender;
           }
           if (currentRoot) {
@@ -1045,9 +1086,7 @@
           setLog(`Loaded ${label} (${partNodes.length} toggleable object groups)`);
           if (gender) {
             dress(mask);
-            camera.position.set(0, 1.02, 2.85);
-            controls.target.set(0, .94, 0);
-            controls.update();
+            portrait(false);
           }
       } catch (err) {
         if (ticket === generation) setLog('Load failed · ' + err.message);
@@ -1088,7 +1127,7 @@
       const q = filter.trim().toLowerCase();
 
       for (const cat of categoryOrder) {
-        const items = allModels.filter((m) => m.category === cat && (!q || m.name.toLowerCase().includes(q) || cat.toLowerCase().includes(q)));
+        const items = allModels.filter((m) => m.category === cat && (!q || (m.name.startsWith("avatar_") && "quaternius".includes(q)) || m.name.toLowerCase().includes(q) || cat.toLowerCase().includes(q)));
         if (!items.length) continue;
 
         const det = document.createElement('details');
@@ -1108,7 +1147,8 @@
           btn.dataset.rel = m.relPath;
           const left = document.createElement('span');
           left.className = 'model-name';
-          left.textContent = m.name;
+          left.textContent = ({avatar_male:'Quaternius · Male', avatar_female:'Quaternius · Female',
+            kolam_character:'Kolam · Male',kolam_female:'Kolam · Female'})[m.name] || m.name;
           const right = document.createElement('span');
           right.className = 'model-meta';
           right.textContent = m.hasSculta ? `SCULTA · ${Math.round(m.sizeBytes / 1024)}KB` : `${m.ext.toUpperCase()} · ${Math.round(m.sizeBytes / 1024)}KB`;
@@ -1152,11 +1192,14 @@
           m.hasSculta = false;
         }
       }
+      const featured = ['avatar_male','avatar_female','kolam_character','kolam_female'];
+      const rank = m => featured.includes(m.name) ? featured.indexOf(m.name) : featured.length;
+      allModels.sort((a,b) => rank(a) - rank(b));
       categoryOrder = data.categories || ['Main Characters'];
       renderCategorizedModels(document.getElementById('model-filter').value);
       renderRefs(data.refs || []);
       if (initial && allModels.length) {
-        const preferred = allModels.find((m) => m.name === 'kolam_character') || allModels[0];
+        const preferred = allModels.find((m) => m.name === 'avatar_male') || allModels[0];
         selectModel(preferred);
       }
     }

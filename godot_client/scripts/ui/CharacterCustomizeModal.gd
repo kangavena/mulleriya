@@ -6,6 +6,12 @@ var _legacy_panel: VBoxContainer
 var _toggles: Array[CheckButton] = []
 var _body := 0
 var _mask := 0
+var _style := -1
+var _camera: Camera3D
+var _portrait: Button
+var _hair: OptionButton
+var _beard: CheckButton
+var _brows: CheckButton
 var _reset: Button
 var _dressed: Node3D
 var _root: Control
@@ -28,6 +34,7 @@ var _sel_tint: int = 0
 func _ready() -> void:
 	layer = 32
 	_body = 2 if GameConfig.appearance == 0 else int(GameConfig.appearance > 32)
+	_style = GameConfig.avatar_style
 	_mask = maxi(0, GameConfig.appearance - 1) & Wardrobe.FULL
 	_sel_preset = GameConfig.char_preset
 	_sel_head = GameConfig.char_headgear
@@ -63,7 +70,7 @@ func _build_ui() -> void:
 	var hb := HBoxContainer.new()
 	main_vb.add_child(hb)
 	var title := Label.new()
-	title.text = "MULLERIYA CHARACTER STUDIO — චරිත අභිරුචිකරණය"
+	title.text = Localization.tr_key("style_kit_title")
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", Color(1.0, 0.84, 0.25))
@@ -135,10 +142,26 @@ func _build_ui() -> void:
 	_kit_panel = VBoxContainer.new()
 	_kit_panel.add_theme_constant_override("separation", 8)
 	right_vb.add_child(_kit_panel)
+	var styles := HBoxContainer.new()
+	_kit_panel.add_child(styles)
+	_hair = OptionButton.new()
+	_hair.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for key in ["nohair", "crop", "fade", "part", "buns", "long"]:
+		_hair.add_item(Localization.tr_key("style_hair") + " · " + Localization.tr_key("style_" + key))
+	_hair.item_selected.connect(func(_index: int): _style_changed())
+	styles.add_child(_hair)
+	_beard = CheckButton.new()
+	_beard.text = Localization.tr_key("style_beard")
+	_beard.toggled.connect(func(_on: bool): _style_changed())
+	styles.add_child(_beard)
+	_brows = CheckButton.new()
+	_brows.text = Localization.tr_key("style_brows")
+	_brows.toggled.connect(func(_on: bool): _style_changed())
+	styles.add_child(_brows)
 	for i in Wardrobe.SLOTS.size():
 		var toggle := CheckButton.new()
 		toggle.text = Localization.tr_key("kit_" + Wardrobe.SLOTS[i])
-		toggle.custom_minimum_size.y = 42
+		toggle.custom_minimum_size.y = 36
 		toggle.toggled.connect(func(on: bool):
 			_mask = (_mask | (1 << i)) if on else (_mask & ~(1 << i))
 			_refresh_preview()
@@ -148,6 +171,7 @@ func _build_ui() -> void:
 	var full := Button.new()
 	full.text = Localization.tr_key("kit_all")
 	full.pressed.connect(func():
+		_portrait.set_pressed_no_signal(false)
 		_mask = Wardrobe.FULL
 		_refresh_preview()
 	)
@@ -198,11 +222,17 @@ func _build_ui() -> void:
 		_refresh_preview()
 	)
 
+	var view_row := HBoxContainer.new()
+	right_vb.add_child(view_row)
+	_portrait = Button.new()
+	_portrait.toggle_mode = true
+	_portrait.toggled.connect(func(_value: bool): _update_camera())
+	view_row.add_child(_portrait)
 	var hint := Label.new()
 	hint.text = Localization.tr_key("kit_hint")
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.add_theme_color_override("font_color", Color(0.65, 0.72, 0.80))
-	right_vb.add_child(hint)
+	view_row.add_child(hint)
 
 	# Bottom Actions
 	var act_hb := HBoxContainer.new()
@@ -214,6 +244,7 @@ func _build_ui() -> void:
 	reset_btn.custom_minimum_size = Vector2(240, 46)
 	reset_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", 0.5)
+		_portrait.set_pressed_no_signal(false)
 		_mask = 0
 		_sel_head = -1
 		_sel_vest = -1
@@ -236,6 +267,7 @@ func _build_ui() -> void:
 	save_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", 0.7)
 		GameConfig.appearance = 0 if _body == 2 else Wardrobe.encode(_body == 1, _mask)
+		GameConfig.avatar_style = _style
 		GameConfig.char_preset = _sel_preset
 		GameConfig.char_headgear = _sel_head
 		GameConfig.char_vest = _sel_vest
@@ -308,6 +340,7 @@ func _build_preview_scene(svp: SubViewport) -> void:
 	root3d.add_child(rim_light)
 
 	var cam := Camera3D.new()
+	_camera = cam
 	cam.fov = 40
 	cam.look_at_from_position(Vector3(0.0, 1.08, 3.15), Vector3(0.0, 0.96, 0.0), Vector3.UP)
 	cam.current = true
@@ -349,7 +382,24 @@ func _load_classic() -> void:
 			ba.add_child(rf)
 
 
+func _style_changed() -> void:
+	_style = _hair.selected | (Wardrobe.BEARD if _beard.button_pressed else 0) | (Wardrobe.SOFT_BROWS if _brows.button_pressed else 0)
+	_mask &= ~1
+	_portrait.set_pressed_no_signal(true)
+	_preview_pivot.rotation.y = 0
+	_refresh_preview()
+
+
+func _update_camera() -> void:
+	var close := _portrait.button_pressed
+	_portrait.text = Localization.tr_key("style_whole" if close else "style_face")
+	var y := (1.48 if _body == 1 else 1.59) if close else 0.94
+	_camera.position = Vector3(0, y, 0.88 if close else 3.03)
+	_camera.rotation = Vector3.ZERO
+
+
 func _refresh_preview() -> void:
+	_update_camera()
 	_kit_panel.visible = _body != 2
 	_legacy_panel.visible = _body == 2
 	_reset.text = Localization.tr_key("kit_reset") if _body != 2 else "RESET TO PRESET GEAR"
@@ -358,11 +408,15 @@ func _refresh_preview() -> void:
 	if is_instance_valid(_dressed):
 		_dressed.free()
 	if _body != 2:
-		_char_title_lbl.text = "01  ·  KOLAM"
+		var style := Wardrobe.style_for(Wardrobe.encode(_body == 1, _mask), _style)
+		_hair.select(style & 7)
+		_beard.set_pressed_no_signal(bool(style & Wardrobe.BEARD))
+		_brows.set_pressed_no_signal(bool(style & Wardrobe.SOFT_BROWS))
+		_char_title_lbl.text = "01  ·  KOLAM" if _mask else Localization.tr_key("style_outfit")
 		_char_sub_lbl.text = Localization.tr_key("starter_female" if _body == 1 else "starter_male")
 		for i in _toggles.size():
 			_toggles[i].set_pressed_no_signal((_mask & (1 << i)) != 0)
-		_dressed = Wardrobe.create(Wardrobe.encode(_body == 1, _mask))
+		_dressed = Wardrobe.create(Wardrobe.encode(_body == 1, _mask), style)
 		_preview_pivot.add_child(_dressed)
 		return
 	if not is_instance_valid(_preview_soldier):
@@ -375,8 +429,3 @@ func _refresh_preview() -> void:
 		_preset_btns[i].modulate = col * 1.15 if i == _sel_preset else Color(0.85, 0.88, 0.92)
 	if is_instance_valid(_preview_soldier):
 		CharacterCustomizer.apply_character_look(_preview_soldier, _sel_preset, _sel_head, _sel_vest, _sel_tint)
-
-
-func _process(delta: float) -> void:
-	if _preview_pivot and not _dragging_preview:
-		_preview_pivot.rotation.y += delta * 0.45

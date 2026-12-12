@@ -6,6 +6,20 @@ signal language_changed(lang: String)
 var ui_theme: Theme
 
 const STRINGS := {
+	"style_whole": {"en":"Full view", "si":"සම්පූර්ණ රුව", "ta":"முழுத் தோற்றம்"},
+	"style_face": {"en":"Face view", "si":"මුහුණ", "ta":"முகம்"},
+	"style_hair": {"en": "Hair", "si": "කොණ්ඩය", "ta": "முடி"},
+	"style_beard": {"en": "Beard", "si": "රැවුල", "ta": "தாடி"},
+	"style_brows": {"en": "Soft brows", "si": "සිහින් ඇහිබැම", "ta": "மெல்லிய புருவம்"},
+	"style_nohair": {"en": "Shaved", "si": "තට්ටය", "ta": "மொட்டை"},
+	"style_crop": {"en": "Buzz cut", "si": "කොට", "ta": "குறுகிய"},
+	"style_fade": {"en": "Short crop", "si": "කෙටි කැපුම", "ta": "குறு முடி"},
+	"style_part": {"en": "Side part", "si": "පැත්තට", "ta": "பக்க வகிடு"},
+	"style_buns": {"en": "Double buns", "si": "කොණ්ඩ ගෙඩි", "ta": "இரட்டை கொண்டை"},
+	"style_long": {"en": "Long hair", "si": "දිගු", "ta": "நீளமான"},
+	"style_kit_title": {"en": "Character studio", "si": "චරිත තේරීම", "ta": "தோற்றம்"},
+	"style_outfit": {"en": "Starter outfit", "si": "මූලික ඇඳුම", "ta": "அடிப்படை உடை"},
+
 	"starter_male": {"en": "Male · Starter", "si": "පිරිමි · මූලික", "ta": "ஆண் · அடிப்படை"},
 	"starter_female": {"en": "Female · Starter", "si": "කාන්තා · මූලික", "ta": "பெண் · அடிப்படை"},
 	"classic_presets": {"en": "Classic presets", "si": "පෙර චරිත", "ta": "முந்தைய தோற்றங்கள்"},

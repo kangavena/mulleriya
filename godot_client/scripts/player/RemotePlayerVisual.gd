@@ -51,9 +51,9 @@ func _ready() -> void:
 		add_child(_label)
 
 
-func _show_avatar(code: int) -> void:
+func _show_avatar(code: int, style: int = -1) -> void:
 	_appearance = code
-	_soldier_vis = Wardrobe.create(code)
+	_soldier_vis = Wardrobe.create(code, style)
 	if _soldier_vis:
 		_soldier_vis.rotation.y = PI
 	else:
@@ -82,7 +82,7 @@ func _show_avatar(code: int) -> void:
 
 func apply_snapshot(s: Dictionary) -> void:
 	if _appearance < 0 and DisplayServer.get_name() != "headless":
-		_show_avatar(Wardrobe.valid(int(s.get("appearance", 0))))
+		_show_avatar(Wardrobe.valid(int(s.get("appearance", 0))), int(s.get("style", -1)))
 	target_pos = s.get("pos", global_position)
 	target_yaw = float(s.get("yaw", 0.0))
 	hp = float(s.get("hp", 100.0))

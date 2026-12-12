@@ -39,6 +39,18 @@ func _test() -> void:
 		model.free()
 		var packet: PackedByteArray = network._pack_snapshot(2, {"appearance": code})
 		assert(packet.size() == 28 and network._unpack_snapshot(packet).appearance == code)
+	for code in [1, 33]:
+		for hair in Wardrobe.HAIR.size():
+			var style: int = hair | Wardrobe.BEARD | Wardrobe.SOFT_BROWS
+			var avatar := Wardrobe.create(code, style)
+			assert(avatar.find_child("Base_Head_Beard", true, false))
+			assert(avatar.find_child("Base_Head_Female", true, false))
+			assert(not avatar.find_child("Base_Head_Regular", true, false))
+			for name in Wardrobe.HAIR.slice(1):
+				assert((avatar.find_child("Base_Head_" + name, true, false) != null) == (name == Wardrobe.HAIR[hair]))
+			var data: PackedByteArray = network._pack_snapshot(2, {"appearance":code, "style":style})
+			assert(network._unpack_snapshot(data).style == style)
+			avatar.free()
 	assert(Wardrobe.valid(65) == 0)
 	var panel = load("res://scripts/ui/CharacterCustomizeModal.gd").new()
 	root.add_child(panel)
@@ -46,6 +58,10 @@ func _test() -> void:
 		panel._body = body
 		panel._mask = 21
 		panel._refresh_preview()
+	panel._hair.select(5)
+	panel._style_changed()
+	assert(panel._mask == 20 and panel._portrait.button_pressed)
+	panel._mask = 21
 	var config := root.get_node("GameConfig")
 	var save: Button
 	for control in panel._root.find_children("*", "Button", true, false):
@@ -55,7 +71,9 @@ func _test() -> void:
 	save.pressed.emit()
 	assert(config.appearance == Wardrobe.encode(true, 21))
 	config.appearance = 0
+	config.avatar_style = -1
 	config.load_config()
+	assert((config.avatar_style & 7) == 5)
 	assert(config.appearance == Wardrobe.encode(true, 21))
 	var remote = load("res://scripts/player/RemotePlayerVisual.gd").new()
 	root.add_child(remote)

@@ -10,6 +10,27 @@ const REGIONS := [
 	["Base_Feet", "Shoes_"],
 ]
 const FULL := 31
+const HAIR := ["", "Buzzed", "BuzzedFemale", "SimpleParted", "Buns", "Long"]
+const BEARD := 8
+const SOFT_BROWS := 16
+
+
+static func style_for(code: int, style: int) -> int:
+	if style < 0 or style > 31 or (style & 7) >= HAIR.size():
+		return (4 | SOFT_BROWS) if code > 32 else 3
+	return style
+
+
+static func head_piece_visible(part: String, style: int) -> bool:
+	if not part.begins_with("Base_Head_"):
+		return true
+	var piece := part.trim_prefix("Base_Head_")
+	if piece == "Beard":
+		return bool(style & BEARD)
+	if piece == "Regular" or piece == "Female":
+		return (piece == "Female") == bool(style & SOFT_BROWS)
+	return piece == "Eyes" or piece == HAIR[style & 7]
+
 
 
 static func valid(code: int) -> int:
@@ -28,7 +49,7 @@ static func slot_for(part: String) -> int:
 	return -1
 
 
-static func create(code: int) -> Node3D:
+static func create(code: int, style: int = -1) -> Node3D:
 	if not valid(code):
 		return null
 	var female := code > 32
@@ -50,6 +71,10 @@ static func create(code: int) -> Node3D:
 				mesh.owner = root
 				mesh.skeleton = NodePath("..")
 		donor.free()
+	style = style_for(code, style)
+	for mesh in root.find_children("Base_Head_*", "MeshInstance3D"):
+		if not head_piece_visible(mesh.name, style):
+			mesh.free()
 	var player := root.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	for clip in player.get_animation_list():
 		if clip != "Kolam_Jump":

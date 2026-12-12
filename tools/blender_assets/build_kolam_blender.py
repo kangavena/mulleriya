@@ -1,6 +1,7 @@
 """Generate the modular Kolam costume and its rig with Blender 4."""
 
 import bpy
+import sys
 import math
 import os
 import numpy as np
@@ -207,7 +208,14 @@ def build_kolam_character(female=False):
     loft(
         pants,
         "cargo",
-        [(1385, 0, 0, 254, 145), (1490, 0, 0, 269, 150), (1590, 0, 0, 194, 111), (1606, 0, 0, 70, 62)],
+        [
+            (1320, 0, 0, 193, 142),
+            (1350, 0, 0, 239, 149),
+            (1385, 0, 0, 254, 145),
+            (1490, 0, 0, 269, 150),
+            (1590, 0, 0, 194, 111),
+            (1606, 0, 0, 70, 62),
+        ],
         24,
     )
     for s in (-1, 1):
@@ -274,7 +282,16 @@ def build_kolam_character(female=False):
         path(lace, "lime", [(81, 637, 181), (76, 694, 187), (81, 913, 188), (81, 938, 186)], [7, 9, 8, 6])
         path(lace, "metal", [(81, 935, 185), (81, 964, 185)], 3)
         glove = "Gear_Gloves"
-        side(glove, "boot", [(1350, 406, 39, 47, 51), (1417, 404, 45, 65, 56), (1467, 410, 44, 55, 48)])
+        side(
+            glove,
+            "boot",
+            [
+                (1305, 401, 36, 55, 58),
+                (1350, 406, 39, 47, 51),
+                (1417, 404, 45, 65, 56),
+                (1467, 410, 44, 55, 48),
+            ],
+        )
         path(glove, "lime", [(411, 1355, 90), (418, 1404, 104), (457, 1414, 83)], 3)
         for j in range(5):
             x = 350 if not j else 368 + 21 * j
@@ -536,155 +553,9 @@ def build_kolam_character(female=False):
             surface(crown, colors, rings)
     line(crown, "gold", [(0, 372, 89), (0, 305, 94), (0, 245, 99), (0, 185, 100)], [21, 35, 23, 2], None, 16)
 
-    # Five replacement regions share joint names, wrist, neck and ankle seams.
-    # A dressed starter avatar can be loaded on its own without the paid assets.
-    head, shirt, jeans, hand, trainer = "Base_Head", "Base_Top", "Base_Legs", "Base_Hands", "Base_Feet"
-    chin = 39 if female else 53
-    loft(
-        head,
-        "skin",
-        [
-            (334, 0, -12, 54, 64),
-            (371, 0, -8, 92, 95),
-            (424, 0, 0, 101, 108),
-            (470, 0, 2, 97, 105),
-            (514, 0, 9, 83, 94),
-            (558, 0, 24, chin + 12, 73),
-            (580, 0, 50, chin, 46),
-            (587, 0, 59, 24, 30),
-        ],
-        32,
-    )
-    loft(
-        head,
-        "hair",
-        [
-            (297, 0, -15, 29, 39),
-            (312, 0, -15, 82, 86),
-            (359, 0, -16, 108, 111),
-            (396, 0, -23, 106, 108),
-            (433, 0, -45, 103, 87),
-            (494, 0, -68, 82, 49),
-        ],
-        32,
-        2,
-    )
-    if female:
-        oval(head, "hair", 0, 342, -119, 79, 77, 75, 20)
-        line(head, "hair", [(-8, 336, 84), (22, 367, 101), (78, 394, 78), (97, 451, 39)], [27, 21, 14, 6], 16)
-    else:
-        line(
-            head,
-            "hair",
-            [(-85, 370, 44), (-36, 338, 81), (39, 339, 79), (88, 364, 42)],
-            [19, 35, 32, 14],
-            29,
-            16,
-        )
-    loft(
-        head,
-        "skin",
-        [(423, 0, 99, 8, 7), (478, 0, 111, 12, 17), (489, 0, 116, 17, 14), (496, 0, 111, 11, 8)],
-        12,
-    )
+    # Starter footwear meets the ankle cut on the retargeted Quaternius body.
+    trainer = "Base_Feet"
     for s in (-1, 1):
-        oval(head, "skin", 98 * s, 458, 0, 15, 32, 20)
-        oval(head, "lip", 102 * s, 458, 15, 7, 18, 5)
-        oval(head, "sand", 39 * s, 443, 99, 20, 7, 5)
-        oval(head, "hair", 38 * s, 443, 103, 7, 7, 4)
-        oval(head, "shine", 36 * s, 441, 107, 1.6, 1.6, 1.5, 6)
-        line(head, "hair", [(18 * s, 425, 107), (46 * s, 415, 100), (69 * s, 422, 81)], [4, 6, 2], 5)
-        line(head, "hair", [(18 * s, 444, 104), (39 * s, 435, 104), (61 * s, 439, 97)], [1, 2, 1])
-        line(head, "lip", [(0, 523, 106), (9 * s, 520, 106), (32 * s, 517, 99)], [4, 5, 1])
-        line(head, "hair", [(86 * s, 370, 61), (98 * s, 402, 39), (96 * s, 443, 27)], [15, 11, 4])
-    oval(head, "lip", 0, 528, 103, 22, 5, 5)
-    loft(head, "skin", [(495, 0, 0, 68, 72), (595, 0, 0, 73, 81), (664, 0, 0, 119, 99)])
-    waist = 181 if female else 218
-    loft(
-        shirt,
-        "ocean",
-        [
-            (601, 0, 0, 92, 104),
-            (638, 0, 0, 204, 123),
-            (705, 0, 0, 269, 133),
-            (828, 0, 0, 251, 166 if female else 149),
-            (925, 0, 0, 234, 141),
-            (1065, 0, 0, waist, 125),
-            (1180, 0, 0, waist + 6, 133),
-            (1340, 0, 0, 249, 159),
-            (1396, 0, 0, 244, 154),
-        ],
-        32,
-        2,
-        0.92,
-    )
-    loft(shirt, "ink", [(594, 0, 0, 95, 105), (610, 0, 0, 108, 113), (621, 0, 0, 119, 116)], 24)
-    loft(shirt, "ink", [(1366, 0, 0, 252, 166), (1403, 0, 0, 255, 171)], 28)
-    line(
-        shirt, "amber", [(89, 801, 155), (114, 777, 148), (139, 801, 140), (114, 825, 148), (89, 801, 155)], 5
-    )
-    loft(
-        jeans,
-        "denim",
-        [(1365, 0, 0, 225, 112), (1450, 0, 0, 253, 144), (1550, 0, 0, 208, 93), (1580, 0, 0, 55, 55)],
-        28,
-    )
-    for s in (-1, 1):
-        arm = "Base_Arm" + str(s)
-        side(
-            arm,
-            "skin",
-            [
-                (745, 260, 0, 80, 87),
-                (871, 318, 0, 76, 80),
-                (1020, 373, 13, 60, 67),
-                (1098, 389, 21, 70, 72),
-                (1242, 402, 28, 53, 60),
-                (1390, 406, 38, 43, 48),
-            ],
-            20,
-        )
-        side(
-            arm,
-            "ocean",
-            [(650, 212, 0, 42, 61), (694, 244, 0, 79, 98), (778, 285, 4, 91, 103), (883, 321, 7, 86, 94)],
-            24,
-            2,
-        )
-        side(arm, "amber", [(857, 314, 7, 89, 99), (870, 318, 7, 89, 99)])
-        side(hand, "skin", [(1346, 406, 38, 43, 46), (1410, 406, 45, 57, 51), (1468, 408, 45, 49, 39)])
-        for j in range(5):
-            x = 350 if not j else 368 + 21 * j
-            y = 1431 if not j else 1495 - abs(2 - j) * 6
-            path(
-                hand,
-                "skin",
-                [
-                    (x + 14 if not j else x, 1405, 53),
-                    (x, y, 58),
-                    (x - 7, y + 24, 57),
-                    (x - 27, y + 42, 42),
-                    (x - 36, y + 46, 30),
-                ],
-                [15, 12, 11, 10, 5],
-            )
-        side(
-            jeans,
-            "denim",
-            [
-                (1378, 120, 0, 122, 127),
-                (1510, 133, 0, 134, 144),
-                (1690, 165, 0, 114, 118),
-                (1850, 188, 0, 86, 88),
-                (1935, 192, 0, 96, 96),
-                (2070, 202, 0, 83, 83),
-                (2213, 215, 0, 67, 66),
-            ],
-            24,
-            3,
-        )
-        side(jeans, "ink", [(2148, 211, 0, 74, 75), (2217, 215, 0, 69, 72)])
-        path(jeans, "ocean", [(231, 1490, 92), (259, 1690, 73), (257, 1860, 62), (267, 2077, 52)], 4)
         side(trainer, "sand", [(2378, 250, 69, 94, 159), (2428, 250, 69, 95, 160)], 22, 0, 0.79)
         side(
             trainer,
@@ -735,7 +606,7 @@ def build_kolam_character(female=False):
                     [300, 570, 720, 1050, 1240, 1480, 1710, 2100, 2435],
                     [0.94, 0.94, 0.87, 0.84, 0.9, 1.04, 1, 0.95, 0.94],
                 )
-                if name.startswith(("Sleeve", "Base_Arm")) or name in (hand, glove, "Body_Hands"):
+                if name.startswith(("Sleeve", "Base_Arm")) or name in (glove, "Body_Hands"):
                     width = 0.887
                 v.x *= width
                 v.y *= 0.94
@@ -839,9 +710,9 @@ def build_kolam_character(female=False):
         amod.object = arm_obj
 
         # Rigid head-lock for mask pieces so the wooden mask never bends!
-        is_rigid_head = mobj.name.startswith("Mask_") or mobj.name == head
+        is_rigid_head = mobj.name.startswith("Mask_")
         is_shoe = mobj.name in (boot, trainer)
-        is_hand = mobj.name in ("Body_Hands", glove, hand)
+        is_hand = mobj.name in ("Body_Hands", glove)
         is_chest_lace = mobj.name == "Cloth_Hoodie_Laces"
         is_strap = mobj.name == "Cloth_Pants_Straps"
 
@@ -890,12 +761,12 @@ def build_kolam_character(female=False):
                 continue
 
             # Keep torso/chest/hoodie front chest area locked away from arm bones
-            torso_only = mobj.name in (top, shirt)
+            torso_only = mobj.name in (top,)
             dists = []
             for bname, ha, tb in bone_segs:
                 if torso_only and not bname.startswith(("Chest", "Spine", "Hips", "Neck")):
                     continue
-                if mobj.name in (pants, jeans) and not bname.startswith(("Hips", "Shin", "Thigh", "Foot")):
+                if mobj.name in (pants,) and not bname.startswith(("Hips", "Shin", "Thigh", "Foot")):
                     continue
                 d = pt_seg_dist(co, ha, tb)
                 dists.append((d, bname))
@@ -1012,6 +883,10 @@ def build_kolam_character(female=False):
     bpy.ops.object.mode_set(mode="OBJECT")
     bpy.context.scene.frame_set(1)
 
+    sys.path.insert(0, ROOT)
+    from quaternius_avatar import generate
+
+    modular_meshes.extend(generate(female, mats, arm_obj))
     # Pack all generated PBR textures into the .blend / .glb
     bpy.ops.file.pack_all()
     for base in (True, False):
@@ -1041,7 +916,7 @@ def build_kolam_character(female=False):
 
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 16
+    scene.cycles.samples = 12
     scene.cycles.use_denoising = False
     scene.cycles.max_bounces = 3
     scene.world = bpy.data.worlds.new("Studio")
@@ -1066,7 +941,17 @@ def build_kolam_character(female=False):
 
     for base in (False, True):
         for obj in modular_meshes:
-            obj.hide_render = obj.name.startswith("Base_") != base
+            visible_head = [
+                "Base_Head",
+                "Base_Head_Eyes",
+                "Base_Head_Female" if female else "Base_Head_Regular",
+                "Base_Head_Buns" if female else "Base_Head_SimpleParted",
+            ]
+            obj.hide_render = (
+                obj.name.startswith("Base_") != base
+                or obj.name.startswith("Base_Head")
+                and obj.name not in visible_head
+            )
         stem = "avatar_" + gender if base else kit_name
         scene.render.filepath = (
             OUT_PREVIEW if stem == "kolam_character" else os.path.join(ROOT, stem + ".png")

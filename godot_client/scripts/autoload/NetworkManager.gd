@@ -346,6 +346,7 @@ func _on_server_disconnected() -> void:
 func push_local_state(pos: Vector3, yaw: float, pitch: float, hp: float, state_flags: int, weapon_idx: int) -> void:
 	_local_state_cache = {
 		"appearance": GameConfig.appearance,
+		"style": GameConfig.avatar_style,
 		"pos": pos, "yaw": yaw, "pitch": pitch,
 		"hp": hp, "state": state_flags, "weapon": weapon_idx
 	}
@@ -355,6 +356,7 @@ func push_local_state(pos: Vector3, yaw: float, pitch: float, hp: float, state_f
 		peers_data[my_id]["yaw"] = yaw
 		peers_data[my_id]["hp"] = hp
 		peers_data[my_id]["appearance"] = GameConfig.appearance
+		peers_data[my_id]["style"] = GameConfig.avatar_style
 		peers_data[my_id]["state"] = state_flags
 		peers_data[my_id]["weapon"] = weapon_idx
 
@@ -373,7 +375,9 @@ func _pack_snapshot(pid: int, d: Dictionary) -> PackedByteArray:
 	buf.encode_u8(22, int(d.get("state", 0)))
 	buf.encode_u8(23, int(d.get("weapon", 0)))
 	# Byte 24 was reserved. Keep packet size and legacy zero unchanged.
-	buf.encode_u8(24, Wardrobe.valid(int(d.get("appearance", 0))))
+	var appearance := Wardrobe.valid(int(d.get("appearance", 0)))
+	buf.encode_u8(24, appearance)
+	buf.encode_u8(25, 1 + Wardrobe.style_for(appearance, int(d.get("style", -1))))
 	return buf
 
 
@@ -381,6 +385,7 @@ func _unpack_snapshot(buf: PackedByteArray) -> Dictionary:
 	return {
 		"peer_id": buf.decode_s32(0),
 		"appearance": Wardrobe.valid(buf.decode_u8(24)) if buf.size() >= 25 else 0,
+		"style": buf.decode_u8(25) - 1 if buf.size() >= 26 else -1,
 		"pos": Vector3(buf.decode_float(4), buf.decode_float(8), buf.decode_float(12)),
 		"yaw": deg_to_rad(float(buf.decode_s16(16)) / 50.0),
 		"pitch": deg_to_rad(float(buf.decode_s16(18)) / 50.0),
@@ -468,6 +473,7 @@ func _rpc_client_snapshot(pkt: PackedByteArray) -> void:
 		# A peer chooses one appearance per connection. Avoid per-frame model reloads.
 		if not peers_data[sid].has("appearance"):
 			peers_data[sid]["appearance"] = s["appearance"]
+			peers_data[sid]["style"] = s["style"]
 		peers_data[sid]["pos"] = s["pos"]
 		peers_data[sid]["yaw"] = s["yaw"]
 		peers_data[sid]["pitch"] = s["pitch"]

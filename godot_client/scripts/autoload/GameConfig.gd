@@ -68,6 +68,7 @@ var blocked_players: Array[String] = []
 
 # Character Skin & Gear Customization (0..5 Presets + Modular Overrides)
 var appearance: int = 1
+var avatar_style: int = -1
 var char_preset: int = 0
 var char_headgear: int = -1
 var char_vest: int = -1
@@ -160,6 +161,7 @@ func load_config() -> void:
 	voice_vol = float(cfg.get_value("audio", "voice", voice_vol))
 	terms_accepted = bool(cfg.get_value("legal", "terms_accepted", terms_accepted))
 	appearance = Wardrobe.valid(int(cfg.get_value("char", "appearance", 0 if cfg.has_section_key("char", "preset") else 1)))
+	avatar_style = int(cfg.get_value("char", "avatar_style", -1))
 	char_preset = int(cfg.get_value("char", "preset", char_preset))
 	char_headgear = int(cfg.get_value("char", "headgear", char_headgear))
 	char_vest = int(cfg.get_value("char", "vest", char_vest))
@@ -208,6 +210,7 @@ func save_config() -> void:
 	cfg.set_value("audio", "voice", voice_vol)
 	cfg.set_value("legal", "terms_accepted", terms_accepted)
 	cfg.set_value("char", "appearance", appearance)
+	cfg.set_value("char", "avatar_style", avatar_style)
 	cfg.set_value("char", "preset", char_preset)
 	cfg.set_value("char", "headgear", char_headgear)
 	cfg.set_value("char", "vest", char_vest)
