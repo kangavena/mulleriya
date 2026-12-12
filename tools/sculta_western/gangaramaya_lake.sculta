@@ -1,0 +1,21 @@
+# Seema Malaka / Gangaramaya Pavilion on Beira Lake — Geoffrey Bawa-inspired Water Pavilion
+# Footprint: ~20m x 20m, Height: ~11.5m
+
+# 1. Beira Lake Stone Pier Deck & Carved Balustrade
+pier_deck = box(19.0, 19.0, 1.1) | align_z0(0) | bevel("top_rim", 0.14) | mat("granite_deck", color=(0.56, 0.54, 0.50), roughness=0.78)
+inner_dais = box(14.5, 14.5, 0.5) | align_z0(1.1) | bevel("top_rim", 0.08) | mat("travertine", color=(0.80, 0.76, 0.68), roughness=0.65)
+_corner_post = box(0.75, 0.75, 1.3) | bevel("top_rim", 0.08) | mat("granite_deck", color=(0.56, 0.54, 0.50), roughness=0.78)
+corner_posts = inst(_corner_post, at=[(-9.0, -9.0, 1.75), (9.0, -9.0, 1.75), (-9.0, 9.0, 1.75), (9.0, 9.0, 1.75)])
+
+# 2. Open Timber-Framed Kandyan Water Pavilion Columns
+_timber_col = box(0.55, 0.55, 4.2) | bevel("vertical", 0.06) | mat("teak_wood", color=(0.36, 0.21, 0.12), roughness=0.70)
+pav_cols = inst(_timber_col, at=[(-5.5, -5.5, 3.7), (0.0, -5.5, 3.7), (5.5, -5.5, 3.7), (-5.5, 0.0, 3.7), (5.5, 0.0, 3.7), (-5.5, 5.5, 3.7), (0.0, 5.5, 3.7), (5.5, 5.5, 3.7)])
+shrine_pedestal = box(2.8, 2.8, 1.1) | align_z0(1.6) | mat("gold_bronze", color=(0.82, 0.64, 0.24), metallic=0.65, roughness=0.32)
+
+# 3. Triple-Tiered Kandyan Gable Roof & Golden Pinnacle
+eave_beam = box(13.5, 13.5, 0.55) | align_z0(5.6) | mat("teak_wood", color=(0.36, 0.21, 0.12), roughness=0.70)
+roof_t1 = loft([(6.15, [(-8.2, -8.2), (8.2, -8.2), (8.2, 8.2), (-8.2, 8.2)]), (7.8, [(-4.8, -4.8), (4.8, -4.8), (4.8, 4.8), (-4.8, 4.8)])]) | mat("terracotta", color=(0.66, 0.26, 0.16), roughness=0.68)
+clerestory = box(8.8, 8.8, 0.9) | align_z0(7.8) | mat("white_stucco", color=(0.90, 0.88, 0.84), roughness=0.58)
+roof_t2 = loft([(8.7, [(-5.4, -5.4), (5.4, -5.4), (5.4, 5.4), (-5.4, 5.4)]), (10.1, [(-1.8, -1.8), (1.8, -1.8), (1.8, 1.8), (-1.8, 1.8)])]) | mat("terracotta", color=(0.66, 0.26, 0.16), roughness=0.68)
+roof_t3 = loft([(10.1, [(-2.0, -2.0), (2.0, -2.0), (2.0, 2.0), (-2.0, 2.0)]), (11.0, [(-0.2, -0.2), (0.2, -0.2), (0.2, 0.2), (-0.2, 0.2)])]) | mat("terracotta", color=(0.66, 0.26, 0.16), roughness=0.68)
+kotha_spire = cone(0.4, 0.05, 1.4) | align_z0(11.0) | smooth(35) | mat("gold_bronze", color=(0.90, 0.72, 0.22), metallic=0.88, roughness=0.22)

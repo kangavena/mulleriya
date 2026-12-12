@@ -1,0 +1,37 @@
+# Colombo Financial City Skyline Cluster (WTC Twin Towers + Altair-inspired + Shangri-La + Port City Tower)
+# Footprint: ~52m x 26m, Height: up to 58m
+
+# 1. Podium street plaza
+plaza = box(50.0, 22.0, 1.2) | align_z0(0) | bevel("top_rim", 0.2) | mat("granite_plaza", color=(0.38, 0.39, 0.41), roughness=0.82)
+
+# 2. WTC-Inspired Twin Stepped Towers (center-left)
+wtc_podium = box(19.0, 11.0, 5.5) | move(-9.0, -5.0, 1.2) | align_z0(1.2) | bevel("top_rim", 0.2) | mat("stone_podium", color=(0.56, 0.55, 0.52), roughness=0.68)
+wtc_a_core = box(7.2, 7.2, 46.0) | move(-13.5, -5.0, 6.7) | align_z0(6.7) | bevel("vertical", 0.35) | mat("curtain_blue", color=(0.16, 0.34, 0.48), metallic=0.35, roughness=0.16)
+wtc_b_core = box(7.2, 7.2, 46.0) | move(-4.5, -5.0, 6.7) | align_z0(6.7) | bevel("vertical", 0.35) | mat("curtain_blue", color=(0.16, 0.34, 0.48), metallic=0.35, roughness=0.16)
+_wtc_band = box(7.5, 7.5, 0.45) | bevel("vertical", 0.3) | mat("alu_mullion", color=(0.74, 0.77, 0.80), metallic=0.72, roughness=0.32)
+wtc_bands_a = inst(_wtc_band, at=[(-13.5, -5.0, 11.0 + i * 5.2) for i in range(8)], name="wtc_band_a")
+wtc_bands_b = inst(_wtc_band, at=[(-4.5, -5.0, 11.0 + i * 5.2) for i in range(8)], name="wtc_band_b")
+wtc_bridge = box(4.2, 4.0, 3.2) | move(-9.0, -5.0, 22.0) | mat("alu_mullion", color=(0.74, 0.77, 0.80), metallic=0.72, roughness=0.32)
+wtc_spire_a = cone(0.4, 0.06, 5.5) | move(-13.5, -5.0, 52.7) | align_z0(52.7) | mat("steel", color=(0.68, 0.70, 0.72), metallic=0.85, roughness=0.25)
+wtc_spire_b = cone(0.4, 0.06, 5.5) | move(-4.5, -5.0, 52.7) | align_z0(52.7) | mat("steel", color=(0.68, 0.70, 0.72), metallic=0.85, roughness=0.25)
+
+# 3. Diagonal Modern Leaning-Style Landmark Tower (right-back)
+altair_base = box(10.5, 9.5, 6.0) | move(11.0, -4.5, 1.2) | align_z0(1.2) | bevel("top_rim", 0.2) | mat("stone_podium", color=(0.56, 0.55, 0.52), roughness=0.68)
+altair_vert = box(5.0, 6.5, 42.0) | move(13.2, -4.5, 7.2) | align_z0(7.2) | bevel("vertical", 0.25) | mat("curtain_teal", color=(0.14, 0.42, 0.46), metallic=0.3, roughness=0.18)
+altair_lean = loft([
+  (7.2, [(6.5, -7.2), (10.8, -7.2), (10.8, -1.8), (6.5, -1.8)]),
+  (26.0, [(7.5, -7.2), (11.6, -7.2), (11.6, -1.8), (7.5, -1.8)]),
+  (44.0, [(9.2, -7.0), (13.0, -7.0), (13.0, -2.0), (9.2, -2.0)])
+]) | mat("curtain_silver", color=(0.45, 0.54, 0.62), metallic=0.4, roughness=0.22)
+altair_crown = box(6.8, 6.8, 2.8) | move(12.2, -4.5, 49.2) | align_z0(49.2) | mat("alu_mullion", color=(0.74, 0.77, 0.80), metallic=0.72, roughness=0.32)
+
+# 4. Waterfront Hotel & Commercial Towers (flanks)
+hotel_west = box(9.5, 8.5, 32.0) | move(-20.5, 4.5, 1.2) | align_z0(1.2) | bevel("vertical", 0.3) | mat("stone_warm", color=(0.78, 0.74, 0.68), roughness=0.55)
+_hotel_win = box(9.7, 7.2, 1.2) | mat("curtain_blue", color=(0.16, 0.34, 0.48), metallic=0.35, roughness=0.16)
+hotel_wins = inst(_hotel_win, at=[(-20.5, 4.5, 6.0 + i * 3.5) for i in range(7)])
+hotel_roof = box(7.0, 6.0, 2.2) | move(-20.5, 4.5, 33.2) | align_z0(33.2) | mat("alu_mullion", color=(0.74, 0.77, 0.80), metallic=0.72, roughness=0.32)
+
+east_tower = cyl(4.8, 36.0, segs=12) | move(20.5, 3.5, 1.2) | align_z0(1.2) | smooth(35) | mat("curtain_teal", color=(0.14, 0.42, 0.46), metallic=0.3, roughness=0.18)
+_east_ring = cyl(5.05, 0.4, segs=12) | smooth(35) | mat("alu_mullion", color=(0.74, 0.77, 0.80), metallic=0.72, roughness=0.32)
+east_rings = inst(_east_ring, at=[(20.5, 3.5, 5.5 + i * 4.5) for i in range(7)])
+east_helipad = cyl(4.6, 0.5, segs=12) | move(20.5, 3.5, 37.2) | align_z0(37.2) | mat("granite_plaza", color=(0.38, 0.39, 0.41), roughness=0.82)

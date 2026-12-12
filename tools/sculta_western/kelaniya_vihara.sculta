@@ -1,0 +1,23 @@
+# Kelaniya Raja Maha Vihara — Dhanyakara (Paddy-Heap) White Stupa + Kandyan Shrine Hall
+# Footprint: ~28m x 24m, Height: ~16m
+
+# 1. Stepped Whitewashed Terrace & Moonstone Entrance Stair
+terrace = box(23.0, 23.0, 1.6) | align_z0(0) | bevel("top_rim", 0.15) | mat("white_lime", color=(0.93, 0.92, 0.89), roughness=0.58)
+stair_entry = box(5.0, 2.2, 1.4) | move(0, 12.2, 0) | align_z0(0) | mat("granite", color=(0.50, 0.49, 0.47), roughness=0.78)
+_lamp_pillar = box(0.75, 0.75, 2.2) | bevel("top_rim", 0.08) | mat("white_lime", color=(0.93, 0.92, 0.89), roughness=0.58)
+lamp_pillars = inst(_lamp_pillar, at=[(-10.5, -10.5, 2.7), (10.5, -10.5, 2.7), (-10.5, 10.5, 2.7), (10.5, 10.5, 2.7)])
+
+# 2. Authentic Dhanyakara (Paddy-Heap) White Stupa with Triple Pesawalalu Rings
+stupa_dome = revolve([(8.0, 1.6), (7.9, 2.2), (7.5, 2.3), (7.4, 2.9), (7.0, 3.0), (6.9, 3.6), (6.6, 4.8), (5.5, 6.8), (3.6, 8.6), (1.6, 9.6)], segs=28) | smooth(35) | mat("white_lime", color=(0.95, 0.94, 0.91), roughness=0.52)
+harmika = box(2.6, 2.6, 1.4) | align_z0(9.6) | bevel("top_rim", 0.08) | mat("cream_carved", color=(0.88, 0.84, 0.75), roughness=0.60)
+devata_kotuwa = cyl(0.95, 0.9, segs=16) | align_z0(11.0) | smooth(35) | mat("gold", color=(0.90, 0.70, 0.22), metallic=0.88, roughness=0.22)
+kot_kerella = cone(0.95, 0.22, 3.2) | align_z0(11.9) | smooth(35) | mat("gold", color=(0.90, 0.70, 0.22), metallic=0.88, roughness=0.22)
+kotha_tip = cone(0.18, 0.03, 1.1) | align_z0(15.1) | smooth(35) | mat("gold", color=(0.94, 0.76, 0.28), metallic=0.92, roughness=0.18)
+
+# 3. Adjacent Vihara Mandiraya (Kandyan Image House) on West Side
+shrine_plinth = box(8.5, 11.5, 1.2) | move(-13.5, 0, 0) | align_z0(0) | mat("granite", color=(0.50, 0.49, 0.47), roughness=0.78)
+shrine_walls = box(7.2, 9.8, 3.4) | move(-13.5, 0, 1.2) | align_z0(1.2) | mat("white_lime", color=(0.93, 0.92, 0.89), roughness=0.58)
+_v_col = cyl(0.24, 3.4, segs=10) | mat("teak", color=(0.38, 0.22, 0.12), roughness=0.72)
+shrine_cols = inst(_v_col, at=[(-9.4, -4.0 + i * 2.65, 2.9) for i in range(4)])
+shrine_roof = loft([(4.6, [(-18.2, -5.8), (-8.8, -5.8), (-8.8, 5.8), (-18.2, 5.8)]), (6.8, [(-15.2, -3.2), (-11.8, -3.2), (-11.8, 3.2), (-15.2, 3.2)])]) | mat("terracotta", color=(0.68, 0.26, 0.16), roughness=0.68)
+shrine_cap = loft([(6.8, [(-15.4, -3.4), (-11.6, -3.4), (-11.6, 3.4), (-15.4, 3.4)]), (7.9, [(-13.6, -1.0), (-13.4, -1.0), (-13.4, 1.0), (-13.6, 1.0)])]) | mat("terracotta", color=(0.68, 0.26, 0.16), roughness=0.68)

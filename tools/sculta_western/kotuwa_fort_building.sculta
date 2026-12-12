@@ -1,0 +1,42 @@
+# Colombo Kotuwa (Fort) — Red & White Colonial Colonnade, Clock Turret & Market Stalls
+# Footprint: ~40m x 22m, Height: ~22m
+
+# 1. Main 2-Story Red Brick Colonial Heritage Building
+plinth = box(30.0, 13.0, 0.8) | align_z0(0) | mat("granite", color=(0.42, 0.41, 0.40), roughness=0.82)
+hall_core = box(28.0, 10.2, 9.0) | align_z0(0.8) | mat("red_brick", color=(0.66, 0.22, 0.18), roughness=0.72)
+mid_cornice = box(28.6, 10.8, 0.45) | align_z0(5.0) | mat("white_stucco", color=(0.92, 0.90, 0.86), roughness=0.58)
+top_cornice = box(29.0, 11.2, 0.55) | align_z0(9.8) | bevel("outer_rim", 0.1) | mat("white_stucco", color=(0.92, 0.90, 0.86), roughness=0.58)
+
+# 2. Front Arched Colonnade Arcade (instanced piers & spandrels)
+veranda_floor = box(28.6, 3.2, 0.8) | move(0, 6.2, 0) | align_z0(0) | mat("granite", color=(0.42, 0.41, 0.40), roughness=0.82)
+_pier = box(0.85, 0.95, 9.2) | bevel("vertical", 0.08) | mat("white_stucco", color=(0.92, 0.90, 0.86), roughness=0.58)
+piers = inst(_pier, at=[(-13.2 + i * 4.4, 7.2, 5.4) for i in range(7)])
+veranda_beam = box(28.0, 1.1, 0.55) | move(0, 7.2, 9.8) | mat("white_stucco", color=(0.92, 0.90, 0.86), roughness=0.58)
+_tie = box(0.65, 2.2, 0.45) | mat("white_stucco", color=(0.92, 0.90, 0.86), roughness=0.58)
+veranda_ties = inst(_tie, at=[(-13.2 + i * 4.4, 6.1, 9.8) for i in range(7)])
+_bal = box(3.6, 0.35, 0.85) | mat("white_stucco", color=(0.92, 0.90, 0.86), roughness=0.58)
+balustrades = inst(_bal, at=[(-11.0 + i * 4.4, 7.2, 5.65) for i in range(6)])
+_win_bay = box(1.5, 0.3, 2.2) | mat("window_dark", color=(0.14, 0.20, 0.26), metallic=0.2, roughness=0.25)
+wins_fu = inst(_win_bay, at=[(-11.0 + i * 4.4, 5.15, 7.4) for i in range(6)], name="win_fu")
+wins_fl = inst(_win_bay, at=[(-11.0 + i * 4.4, 5.15, 2.9) for i in range(6)], name="win_fl")
+wins_bu = inst(_win_bay, at=[(-11.0 + i * 4.4, -5.15, 7.4) for i in range(6)], name="win_bu")
+wins_bl = inst(_win_bay, at=[(-11.0 + i * 4.4, -5.15, 2.9) for i in range(6)], name="win_bl")
+
+# 3. Pitched Terracotta Colonial Roof
+main_roof = loft([(10.35, [(-15.0, -6.2), (15.0, -6.2), (15.0, 8.2), (-15.0, 8.2)]), (13.8, [(-11.0, 0.2), (11.0, 0.2), (11.0, 1.8), (-11.0, 1.8)])]) | mat("terracotta", color=(0.64, 0.26, 0.16), roughness=0.68)
+
+# 4. Central Kotuwa Clock Turret & 4 Clock Faces
+turret_body = box(5.2, 5.2, 7.2) | align_z0(10.8) | mat("red_brick", color=(0.66, 0.22, 0.18), roughness=0.72)
+turret_trim = box(5.6, 5.6, 0.5) | align_z0(18.0) | bevel("outer_rim", 0.08) | mat("white_stucco", color=(0.92, 0.90, 0.86), roughness=0.58)
+turret_roof = loft([(18.5, [(-2.9, -2.9), (2.9, -2.9), (2.9, 2.9), (-2.9, 2.9)]), (21.6, [(-0.2, -0.2), (0.2, -0.2), (0.2, 0.2), (-0.2, 0.2)])]) | mat("terracotta", color=(0.64, 0.26, 0.16), roughness=0.68)
+turret_finial = cone(0.25, 0.04, 1.4) | align_z0(21.6) | mat("gold", color=(0.90, 0.70, 0.22), metallic=0.88, roughness=0.22)
+_dial = cyl(1.1, 0.22, segs=16, axis="y") | mat("clock_face", color=(0.95, 0.93, 0.84), roughness=0.35)
+dials_all = inst(_dial, at=[(0, 2.65, 16.0), (0, -2.65, 16.0), (2.65, 0, 16.0), (-2.65, 0, 16.0)], rot=[(0, 0, 0), (0, 0, 0), (0, 0, 90), (0, 0, 90)])
+
+# 5. Street Market Stalls & Tactical Cover Crates
+_stall_base = box(4.2, 3.0, 2.2) | mat("wood", color=(0.48, 0.32, 0.18), roughness=0.78)
+_stall_roof = loft([(0, [(-2.4, -1.8), (2.4, -1.8), (2.4, 1.8), (-2.4, 1.8)]), (1.0, [(-0.4, -0.4), (0.4, -0.4), (0.4, 0.4), (-0.4, 0.4)])]) | mat("awning_red", color=(0.76, 0.24, 0.16), roughness=0.65)
+stalls_b = inst(_stall_base, at=[(-16.5, 11.0, 1.1), (-9.0, 12.5, 1.1), (9.5, 12.5, 1.1), (16.5, 10.5, 1.1)])
+stalls_r = inst(_stall_roof, at=[(-16.5, 11.0, 2.2), (-9.0, 12.5, 2.2), (9.5, 12.5, 2.2), (16.5, 10.5, 2.2)])
+_crate = box(2.6, 1.1, 1.2) | bevel("top_rim", 0.08) | mat("dark_metal", color=(0.24, 0.26, 0.28), metallic=0.6, roughness=0.45)
+crates = inst(_crate, at=[(-5.5, 10.5, 0.6), (5.5, 10.5, 0.6)])

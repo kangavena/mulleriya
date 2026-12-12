@@ -1,0 +1,25 @@
+# Negombo / Katunayake Airfield Hangar — Barrel-Vault Steel Hangar, Open Tactical Doors & ATC Annex
+# Footprint: ~36m x 26m, Height: ~13.5m
+
+# 1. Concrete Taxiway Apron & Yellow Safety Markings
+apron = box(36.0, 26.0, 0.45) | align_z0(0) | mat("concrete_apron", color=(0.36, 0.37, 0.39), roughness=0.86)
+line_front = box(18.5, 1.1, 0.08) | move(-2.0, 11.8, 0.45) | align_z0(0.45) | mat("yellow_paint", color=(0.88, 0.72, 0.16), roughness=0.55)
+line_center = box(0.7, 16.0, 0.08) | move(-2.0, 3.0, 0.45) | align_z0(0.45) | mat("yellow_paint", color=(0.88, 0.72, 0.16), roughness=0.55)
+
+# 2. Barrel-Vault Corrugated Steel Hangar Shell (open front & back for tactical pass-through)
+hangar_shell = extrude2d([(-10.0, 0.0), (-10.0, 5.2), (-8.5, 8.2), (-4.8, 10.2), (0.0, 10.8), (4.8, 10.2), (8.5, 8.2), (10.0, 5.2), (10.0, 0.0), (8.8, 0.0), (8.8, 5.0), (7.5, 7.4), (4.2, 9.1), (0.0, 9.6), (-4.2, 9.1), (-7.5, 7.4), (-8.8, 5.0), (-8.8, 0.0)], 0.0, 22.0) | rot(90, 0, 0) | move(-2.0, 11.0, 0.45) | mat("hangar_steel", color=(0.56, 0.60, 0.64), metallic=0.65, roughness=0.40)
+
+# Exterior Structural Rib Arches
+_rib_arch = extrude2d([(-10.4, 0.0), (-10.4, 5.3), (-8.8, 8.5), (-5.0, 10.6), (0.0, 11.2), (5.0, 10.6), (8.8, 8.5), (10.4, 5.3), (10.4, 0.0), (9.8, 0.0), (9.8, 5.2), (8.4, 8.1), (4.7, 10.1), (0.0, 10.7), (-4.7, 10.1), (-8.4, 8.1), (-9.8, 5.2), (-9.8, 0.0)], 0.0, 0.65) | rot(90, 0, 0) | mat("steel_dark", color=(0.28, 0.30, 0.33), metallic=0.72, roughness=0.38)
+ribs = inst(_rib_arch, at=[(-2.0, -10.5 + i * 5.25, 0.45) for i in range(5)])
+
+# Partially-Open Segmented Sliding Hangar Doors (creating entry cover!)
+_door = box(3.8, 0.45, 7.6) | bevel("all", 0.06) | mat("door_blue", color=(0.20, 0.34, 0.46), metallic=0.55, roughness=0.42)
+doors = inst(_door, at=[(-8.8, 11.2, 4.25), (4.8, 11.2, 4.25), (-8.8, -11.2, 4.25), (4.8, -11.2, 4.25)])
+
+# 3. Side Airfield Control & Ops Annex (East Side)
+ops_block = box(7.5, 13.0, 5.6) | move(12.0, -2.0, 0.45) | align_z0(0.45) | mat("concrete_wall", color=(0.76, 0.75, 0.72), roughness=0.68)
+atc_cab = box(5.4, 5.4, 3.2) | move(12.0, -2.0, 6.05) | align_z0(6.05) | mat("atc_glass", color=(0.14, 0.38, 0.50), metallic=0.25, roughness=0.14)
+atc_roof = box(6.2, 6.2, 0.55) | move(12.0, -2.0, 9.25) | align_z0(9.25) | mat("steel_dark", color=(0.28, 0.30, 0.33), metallic=0.72, roughness=0.38)
+radar_mast = cyl(0.25, 2.2, segs=8) | move(12.0, -2.0, 9.8) | align_z0(9.8) | mat("steel_dark", color=(0.28, 0.30, 0.33), metallic=0.72, roughness=0.38)
+radar_bar = box(3.2, 0.35, 0.55) | move(12.0, -2.0, 12.1) | mat("white_paint", color=(0.90, 0.90, 0.88), roughness=0.45)

@@ -1,0 +1,32 @@
+# Galle Face Green Coastal Promenade — Sea Wall Balustrade, Grand Pavilion, Flagpoles & Kiosks
+# Footprint: ~40m x 24m, Height: ~15.5m
+
+# 1. Coastal Lawn & Coral-Stone Ocean Sea Wall
+lawn = box(38.0, 20.0, 0.8) | align_z0(0) | mat("grass", color=(0.24, 0.50, 0.22), roughness=0.88)
+promenade_walk = box(39.0, 4.5, 0.95) | move(0, -10.5, 0) | align_z0(0) | mat("coral_walk", color=(0.76, 0.72, 0.64), roughness=0.82)
+sea_wall = box(40.0, 1.8, 2.2) | move(0, -12.0, 0) | align_z0(0) | bevel("top_rim", 0.12) | mat("coral_stone", color=(0.66, 0.61, 0.54), roughness=0.84)
+_bal_post = box(0.75, 0.85, 0.9) | bevel("top_rim", 0.08) | mat("white_stucco", color=(0.90, 0.88, 0.84), roughness=0.58)
+sea_posts = inst(_bal_post, at=[(-18.0 + i * 4.0, -12.0, 2.65) for i in range(10)])
+sea_rail = box(37.0, 0.45, 0.25) | move(0, -12.0, 2.95) | mat("white_stucco", color=(0.90, 0.88, 0.84), roughness=0.58)
+
+# 2. Grand Galle Face Colonial Pavilion Gazebo
+pav_plinth = box(11.6, 11.6, 0.7) | move(0, 1.8, 0.8) | align_z0(0.8) | bevel("top_rim", 0.12) | mat("white_stucco", color=(0.90, 0.88, 0.84), roughness=0.58)
+_pav_col = cyl(0.42, 4.6, segs=12) | bevel("top_rim", 0.08) | smooth(35) | mat("white_stucco", color=(0.90, 0.88, 0.84), roughness=0.58)
+pav_cols = inst(_pav_col, at=[(-4.2, -2.2, 3.8), (4.2, -2.2, 3.8), (-4.2, 5.8, 3.8), (4.2, 5.8, 3.8)])
+pav_beam = box(10.2, 10.2, 0.6) | move(0, 1.8, 6.1) | align_z0(6.1) | mat("white_stucco", color=(0.90, 0.88, 0.84), roughness=0.58)
+pav_roof_1 = loft([(6.7, [(-6.4, -4.6), (6.4, -4.6), (6.4, 8.2), (-6.4, 8.2)]), (9.2, [(-2.4, -0.6), (2.4, -0.6), (2.4, 4.2), (-2.4, 4.2)])]) | mat("terracotta", color=(0.68, 0.26, 0.16), roughness=0.68)
+pav_roof_2 = loft([(9.2, [(-2.6, -0.8), (2.6, -0.8), (2.6, 4.4), (-2.6, 4.4)]), (10.6, [(-0.2, 1.6), (0.2, 1.6), (0.2, 2.0), (-0.2, 2.0)])]) | mat("terracotta", color=(0.68, 0.26, 0.16), roughness=0.68)
+pav_finial = cone(0.32, 0.05, 1.5) | move(0, 1.8, 10.6) | align_z0(10.6) | mat("gold", color=(0.90, 0.70, 0.22), metallic=0.88, roughness=0.22)
+
+# 3. Ceremonial Flagpoles & Seaside Street Food Kiosks
+_pole_base = cyl(0.9, 0.9, segs=8) | mat("coral_stone", color=(0.66, 0.61, 0.54), roughness=0.84)
+_pole_mast = cone(0.2, 0.1, 13.5) | smooth(35) | mat("steel", color=(0.76, 0.78, 0.80), metallic=0.85, roughness=0.25)
+_pole_orb = sphere(0.32) | mat("gold", color=(0.90, 0.70, 0.22), metallic=0.88, roughness=0.22)
+pole_bases = inst(_pole_base, at=[(-14.0, -6.0, 1.25), (14.0, -6.0, 1.25)])
+pole_masts = inst(_pole_mast, at=[(-14.0, -6.0, 8.4), (14.0, -6.0, 8.4)])
+pole_orbs = inst(_pole_orb, at=[(-14.0, -6.0, 15.3), (14.0, -6.0, 15.3)])
+
+_kiosk_body = box(4.0, 3.0, 2.3) | mat("coral_stone", color=(0.72, 0.66, 0.58), roughness=0.78)
+_kiosk_roof = loft([(0, [(-2.4, -1.9), (2.4, -1.9), (2.4, 1.9), (-2.4, 1.9)]), (1.1, [(-0.4, -0.4), (0.4, -0.4), (0.4, 0.4), (-0.4, 0.4)])]) | mat("terracotta", color=(0.68, 0.26, 0.16), roughness=0.68)
+kiosks_b = inst(_kiosk_body, at=[(-12.5, 7.2, 1.95), (12.5, 7.2, 1.95)])
+kiosks_r = inst(_kiosk_roof, at=[(-12.5, 7.2, 3.1), (12.5, 7.2, 3.1)])

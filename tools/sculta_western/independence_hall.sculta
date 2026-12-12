@@ -1,0 +1,36 @@
+# Independence Memorial Hall (Colombo 07) — Kandyan Pillared Hall & Tiered Roof
+# Footprint: ~24m x 18m, Height: ~15.5m
+
+# 1. Stepped Granite Terrace & Ceremonial Entry Stairs
+plinth_low = box(23.0, 17.0, 1.2) | align_z0(0) | bevel("top_rim", 0.15) | mat("granite_dark", color=(0.38, 0.37, 0.36), roughness=0.84)
+plinth_mid = box(19.5, 13.5, 0.9) | align_z0(1.2) | bevel("top_rim", 0.12) | mat("granite_light", color=(0.56, 0.54, 0.51), roughness=0.76)
+stair_1 = box(6.8, 2.2, 0.45) | move(0, 8.8, 0) | align_z0(0) | mat("granite_light", color=(0.56, 0.54, 0.51), roughness=0.76)
+stair_2 = box(6.0, 1.4, 0.45) | move(0, 8.2, 0.45) | align_z0(0.45) | mat("granite_light", color=(0.56, 0.54, 0.51), roughness=0.76)
+stair_3 = box(5.2, 1.0, 0.6) | move(0, 7.2, 1.2) | align_z0(1.2) | mat("granite_light", color=(0.56, 0.54, 0.51), roughness=0.76)
+
+# 2. Central Memorial Pedestal inside Hall
+center_dais = box(3.4, 3.4, 0.9) | align_z0(2.1) | bevel("top_rim", 0.1) | mat("granite_dark", color=(0.38, 0.37, 0.36), roughness=0.84)
+memorial_base = box(1.8, 1.8, 1.4) | align_z0(3.0) | mat("stone_carved", color=(0.74, 0.70, 0.64), roughness=0.65)
+
+# 3. Sculpted Kandyan Stone Columns (5x4 grid perimeter + inner colonnade)
+_col_base = box(1.05, 1.05, 0.6) | bevel("top_rim", 0.08) | mat("stone_carved", color=(0.74, 0.70, 0.64), roughness=0.65)
+_col_shaft = cyl(0.36, 4.6, segs=8) | mat("stone_carved", color=(0.78, 0.75, 0.70), roughness=0.62)
+_col_cap = box(1.1, 1.1, 0.45) | bevel("bottom_rim", 0.08) | mat("stone_carved", color=(0.74, 0.70, 0.64), roughness=0.65)
+col_bases_fb = inst(_col_base, at=[(-7.2 + i * 3.6, -4.5, 2.4) for i in range(5)], name="col_base_f")
+col_bases_bk = inst(_col_base, at=[(-7.2 + i * 3.6, 4.5, 2.4) for i in range(5)], name="col_base_b")
+col_bases_sd = inst(_col_base, at=[(-7.2, -1.5, 2.4), (-7.2, 1.5, 2.4), (7.2, -1.5, 2.4), (7.2, 1.5, 2.4)], name="col_base_s")
+col_shafts_fb = inst(_col_shaft, at=[(-7.2 + i * 3.6, -4.5, 5.0) for i in range(5)], name="col_shaft_f")
+col_shafts_bk = inst(_col_shaft, at=[(-7.2 + i * 3.6, 4.5, 5.0) for i in range(5)], name="col_shaft_b")
+col_shafts_sd = inst(_col_shaft, at=[(-7.2, -1.5, 5.0), (-7.2, 1.5, 5.0), (7.2, -1.5, 5.0), (7.2, 1.5, 5.0)], name="col_shaft_s")
+col_caps_fb = inst(_col_cap, at=[(-7.2 + i * 3.6, -4.5, 7.5) for i in range(5)], name="col_cap_f")
+col_caps_bk = inst(_col_cap, at=[(-7.2 + i * 3.6, 4.5, 7.5) for i in range(5)], name="col_cap_b")
+col_caps_sd = inst(_col_cap, at=[(-7.2, -1.5, 7.5), (-7.2, 1.5, 7.5), (7.2, -1.5, 7.5), (7.2, 1.5, 7.5)], name="col_cap_s")
+
+# 4. Architrave Beams & Three-Tiered Kandyan Terracotta Roof
+architrave = box(17.6, 11.6, 0.7) | align_z0(7.7) | mat("wood_dark", color=(0.34, 0.20, 0.12), roughness=0.72)
+roof_tier1 = loft([(8.4, [(-10.2, -7.2), (10.2, -7.2), (10.2, 7.2), (-10.2, 7.2)]), (10.6, [(-6.4, -4.2), (6.4, -4.2), (6.4, 4.2), (-6.4, 4.2)])]) | mat("terracotta", color=(0.68, 0.28, 0.18), roughness=0.68)
+clerestory = box(11.8, 7.6, 1.1) | align_z0(10.6) | mat("white_stucco", color=(0.88, 0.85, 0.80), roughness=0.60)
+roof_tier2 = loft([(11.7, [(-6.6, -4.4), (6.6, -4.4), (6.6, 4.4), (-6.6, 4.4)]), (13.6, [(-2.6, -1.6), (2.6, -1.6), (2.6, 1.6), (-2.6, 1.6)])]) | mat("terracotta", color=(0.68, 0.28, 0.18), roughness=0.68)
+ridge_beam = box(4.6, 0.55, 0.55) | align_z0(13.6) | mat("terracotta", color=(0.68, 0.28, 0.18), roughness=0.68)
+finial_l = cone(0.32, 0.04, 1.4) | move(-1.8, 0, 14.15) | align_z0(14.15) | mat("gold", color=(0.90, 0.70, 0.22), metallic=0.88, roughness=0.22)
+finial_r = cone(0.32, 0.04, 1.4) | move(1.8, 0, 14.15) | align_z0(14.15) | mat("gold", color=(0.90, 0.70, 0.22), metallic=0.88, roughness=0.22)

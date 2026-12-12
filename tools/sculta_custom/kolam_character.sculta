@@ -1,0 +1,220 @@
+# Mulleriya Main Character — Cyber-Streetwear Kolam / Raksha Warrior
+# Built at 100x MACRO SCALE (1 unit = 1 cm, ~188 cm tall) with bezier/sweep gravity draping,
+# loft + subsurf organic cloth/mask sculpting, QEM decimation for 2GB-4GB RAM, then scaled 0.01 -> meters!
+
+# =========================================================
+# 1. BASE BODY, SOCKS & ANATOMICAL HANDS (body/base_body)
+# =========================================================
+inner_head = sphere(11.2) | scale(0.92, 0.98, 1.08) | decimate(ratio=0.22) | move(0, 0, 150) | mat("undersuit_dark", color=(0.11, 0.12, 0.15), roughness=0.80) | scale(0.01) | group("body/base_body")
+inner_neck = cyl(6.2, 16, segs=12) | move(0, 0, 138) | smooth(35) | mat("undersuit_dark", color=(0.11, 0.12, 0.15), roughness=0.80) | scale(0.01) | group("body/base_body")
+inner_torso = loft([
+  (80, [(14.5 * cos(i * pi / 8), 9.5 * sin(i * pi / 8)) for i in range(16)]),
+  (102, [(13.5 * cos(i * pi / 8), 8.8 * sin(i * pi / 8)) for i in range(16)]),
+  (124, [(16.5 * cos(i * pi / 8), 10.5 * sin(i * pi / 8)) for i in range(16)]),
+  (136, [(13.0 * cos(i * pi / 8), 8.5 * sin(i * pi / 8)) for i in range(16)])
+]) | subsurf(1) | decimate(ratio=0.55) | smooth(35) | mat("undersuit_dark", color=(0.11, 0.12, 0.15), roughness=0.80) | scale(0.01) | group("body/base_body")
+
+arm_base_l = sweep([(5.0 * cos(i * pi / 5), 5.0 * sin(i * pi / 5)) for i in range(10)], bezier([(-16, 0, 130), (-25, 0, 112), (-33, 1, 90)], segs=12), scale_end=0.82) | smooth(35) | mat("undersuit_dark", color=(0.11, 0.12, 0.15), roughness=0.80) | scale(0.01) | group("body/base_body")
+arm_base_r = sweep([(5.0 * cos(i * pi / 5), 5.0 * sin(i * pi / 5)) for i in range(10)], bezier([(16, 0, 130), (25, 0, 112), (33, 1, 90)], segs=12), scale_end=0.82) | smooth(35) | mat("undersuit_dark", color=(0.11, 0.12, 0.15), roughness=0.80) | scale(0.01) | group("body/base_body")
+
+leg_base_l = sweep([(7.2 * cos(i * pi / 5), 7.2 * sin(i * pi / 5)) for i in range(10)], bezier([(-11, 0, 82), (-12.5, 0, 52), (-12.5, 0, 20)], segs=10), scale_end=0.72) | smooth(35) | mat("undersuit_dark", color=(0.11, 0.12, 0.15), roughness=0.80) | scale(0.01) | group("body/base_body")
+leg_base_r = sweep([(7.2 * cos(i * pi / 5), 7.2 * sin(i * pi / 5)) for i in range(10)], bezier([(11, 0, 82), (12.5, 0, 52), (12.5, 0, 20)], segs=10), scale_end=0.72) | smooth(35) | mat("undersuit_dark", color=(0.11, 0.12, 0.15), roughness=0.80) | scale(0.01) | group("body/base_body")
+
+# Compression Socks with Vertical Neon-Lime Stripe
+sock_l = cyl(5.4, 18, segs=12) | move(-12.5, 0, 26) | smooth(35) | mat("sock_dark", color=(0.14, 0.16, 0.20), roughness=0.78) | scale(0.01) | group("body/base_body")
+sock_r = cyl(5.4, 18, segs=12) | move(12.5, 0, 26) | smooth(35) | mat("sock_dark", color=(0.14, 0.16, 0.20), roughness=0.78) | scale(0.01) | group("body/base_body")
+sock_stripe_l = box(1.3, 1.4, 15) | move(-12.5, 5.1, 26) | mat("neon_lime", color=(0.56, 0.96, 0.20), emissive=(0.10, 0.24, 0.02), roughness=0.35) | scale(0.01) | group("body/base_body")
+sock_stripe_r = box(1.3, 1.4, 15) | move(12.5, 5.1, 26) | mat("neon_lime", color=(0.56, 0.96, 0.20), emissive=(0.10, 0.24, 0.02), roughness=0.35) | scale(0.01) | group("body/base_body")
+
+# Brown-Skinned Anatomical Hands + Tapered Curled Fingers
+palm_l = box(4.8, 6.8, 6.8) | move(-33.5, 1.0, 84) | bevel("all", 1.1) | mat("skin_brown", color=(0.64, 0.41, 0.28), roughness=0.60) | scale(0.01) | group("body/base_body")
+palm_r = box(4.8, 6.8, 6.8) | move(33.5, 1.0, 84) | bevel("all", 1.1) | mat("skin_brown", color=(0.64, 0.41, 0.28), roughness=0.60) | scale(0.01) | group("body/base_body")
+thumb_l = sweep([(1.0 * cos(i * pi / 4), 1.0 * sin(i * pi / 4)) for i in range(8)], bezier([(-31.2, 3.2, 84), (-29.8, 4.6, 81), (-29.2, 4.8, 78.5)], segs=8), scale_end=0.72) | smooth(35) | mat("skin_brown", color=(0.64, 0.41, 0.28), roughness=0.60) | scale(0.01) | group("body/base_body")
+thumb_r = sweep([(1.0 * cos(i * pi / 4), 1.0 * sin(i * pi / 4)) for i in range(8)], bezier([(31.2, 3.2, 84), (29.8, 4.6, 81), (29.2, 4.8, 78.5)], segs=8), scale_end=0.72) | smooth(35) | mat("skin_brown", color=(0.64, 0.41, 0.28), roughness=0.60) | scale(0.01) | group("body/base_body")
+_finger_l = sweep([(0.92 * cos(i * pi / 4), 0.92 * sin(i * pi / 4)) for i in range(8)], bezier([(0, 0, 0), (-0.4, 0, -2.5), (0.6, 0, -5.0)], segs=8), scale_end=0.70) | smooth(35) | mat("skin_brown", color=(0.64, 0.41, 0.28), roughness=0.60) | scale(0.01)
+_finger_r = sweep([(0.92 * cos(i * pi / 4), 0.92 * sin(i * pi / 4)) for i in range(8)], bezier([(0, 0, 0), (0.4, 0, -2.5), (-0.6, 0, -5.0)], segs=8), scale_end=0.70) | smooth(35) | mat("skin_brown", color=(0.64, 0.41, 0.28), roughness=0.60) | scale(0.01)
+fingers_l = inst(_finger_l, at=[(-0.345, -0.012 + i * 0.018, 0.81) for i in range(4)], name="fingers_l", group="body/base_body")
+fingers_r = inst(_finger_r, at=[(0.345, -0.012 + i * 0.018, 0.81) for i in range(4)], name="fingers_r", group="body/base_body")
+
+# =========================================================
+# 2. CARVED 3D RAKSHA / KOLAM MASK (mask/...)
+# =========================================================
+# Symmetric curved sculpted wooden face plate (wrapped arc via loft!)
+mask_face = loft([
+  (141.5, [(-8.2, 8.2), (-4.5, 11.4), (0, 12.2), (4.5, 11.4), (8.2, 8.2), (5.0, 6.4), (0, 6.0), (-5.0, 6.4)]),
+  (151.0, [(-9.8, 8.4), (-5.4, 12.0), (0, 13.0), (5.4, 12.0), (9.8, 8.4), (6.0, 6.4), (0, 6.0), (-6.0, 6.4)]),
+  (160.5, [(-8.6, 8.2), (-4.6, 11.4), (0, 12.2), (4.6, 11.4), (8.6, 8.2), (5.0, 6.4), (0, 6.0), (-5.0, 6.4)])
+]) | subsurf(1) | decimate(ratio=0.45) | smooth(35) | mat("mask_crimson", color=(0.78, 0.14, 0.12), roughness=0.38) | scale(0.01) | group("mask/face_plate")
+cheek_l = sphere(3.6) | scale(1.0, 0.72, 0.85) | move(-6.6, 12.0, 150.5) | decimate(ratio=0.35) | mat("mask_crimson", color=(0.78, 0.14, 0.12), roughness=0.38) | scale(0.01) | group("mask/face_plate")
+cheek_r = sphere(3.6) | scale(1.0, 0.72, 0.85) | move(6.6, 12.0, 150.5) | decimate(ratio=0.35) | mat("mask_crimson", color=(0.78, 0.14, 0.12), roughness=0.38) | scale(0.01) | group("mask/face_plate")
+forehead_green = loft([(157.5, [(-2.4, 11.8), (2.4, 11.8), (2.4, 13.8), (-2.4, 13.8)]), (161.8, [(-1.6, 11.5), (1.6, 11.5), (1.6, 13.6), (-1.6, 13.6)])]) | subsurf(1) | decimate(ratio=0.5) | smooth(35) | mat("mask_green", color=(0.18, 0.58, 0.30), roughness=0.40) | scale(0.01) | group("mask/face_plate")
+nose_bridge = sweep([(2.0 * cos(i * pi / 5), 1.6 * sin(i * pi / 5)) for i in range(10)], bezier([(0, 13.2, 157.5), (0, 15.2, 153.5), (0, 15.8, 150.5)], segs=10), scale_end=1.25) | smooth(35) | mat("mask_crimson", color=(0.78, 0.14, 0.12), roughness=0.38) | scale(0.01) | group("mask/face_plate")
+nostril_l = sweep([(0.75 * cos(i * pi / 4), 0.75 * sin(i * pi / 4)) for i in range(8)], bezier([(-0.4, 15.0, 151.0), (-2.2, 14.9, 152.4), (-3.0, 14.4, 150.5), (-1.8, 14.5, 149.8)], segs=12)) | smooth(35) | mat("mask_gold", color=(0.96, 0.74, 0.16), roughness=0.32) | scale(0.01) | group("mask/face_plate")
+nostril_r = sweep([(0.75 * cos(i * pi / 4), 0.75 * sin(i * pi / 4)) for i in range(8)], bezier([(0.4, 15.0, 151.0), (2.2, 14.9, 152.4), (3.0, 14.4, 150.5), (1.8, 14.5, 149.8)], segs=12)) | smooth(35) | mat("mask_gold", color=(0.96, 0.74, 0.16), roughness=0.32) | scale(0.01) | group("mask/face_plate")
+lip_upper = sweep([(1.4 * cos(i * pi / 5), 1.8 * sin(i * pi / 5)) for i in range(10)], bezier([(-8.0, 11.4, 148.0), (-4.0, 14.4, 148.6), (0, 14.8, 148.4), (4.0, 14.4, 148.6), (8.0, 11.4, 148.0)], segs=16)) | smooth(35) | mat("mask_crimson", color=(0.78, 0.14, 0.12), roughness=0.38) | scale(0.01) | group("mask/face_plate")
+lip_gold = sweep([(0.65 * cos(i * pi / 4), 0.65 * sin(i * pi / 4)) for i in range(8)], bezier([(-7.8, 11.6, 149.3), (-4.0, 14.6, 149.9), (0, 15.0, 149.6), (4.0, 14.6, 149.9), (7.8, 11.6, 149.3)], segs=16)) | smooth(35) | mat("mask_gold", color=(0.96, 0.74, 0.16), roughness=0.32) | scale(0.01) | group("mask/face_plate")
+chin_jaw = sweep([(1.4 * cos(i * pi / 5), 1.6 * sin(i * pi / 5)) for i in range(10)], bezier([(-7.2, 11.4, 141.5), (-3.5, 13.8, 140.8), (0, 14.2, 140.4), (3.5, 13.8, 140.8), (7.2, 11.4, 141.5)], segs=16)) | smooth(35) | mat("mask_crimson", color=(0.78, 0.14, 0.12), roughness=0.38) | scale(0.01) | group("mask/face_plate")
+
+# Arched Golden Scalloped Brows & Expressive Staring Eyes (mask/eyes)
+brow_l = sweep([(1.15 * cos(i * pi / 4), 1.15 * sin(i * pi / 4)) for i in range(8)], bezier([(-8.6, 12.2, 155.2), (-6.8, 13.8, 158.6), (-3.8, 14.2, 159.0), (-1.4, 13.8, 156.8)], segs=14), scale_end=0.75) | smooth(35) | mat("mask_gold", color=(0.96, 0.74, 0.16), roughness=0.32) | scale(0.01) | group("mask/eyes")
+brow_r = sweep([(1.15 * cos(i * pi / 4), 1.15 * sin(i * pi / 4)) for i in range(8)], bezier([(8.6, 12.2, 155.2), (6.8, 13.8, 158.6), (3.8, 14.2, 159.0), (1.4, 13.8, 156.8)], segs=14), scale_end=0.75) | smooth(35) | mat("mask_gold", color=(0.96, 0.74, 0.16), roughness=0.32) | scale(0.01) | group("mask/eyes")
+_brow_bead = sphere(0.85) | scale(1.0, 0.75, 1.3) | decimate(ratio=0.10) | mat("mask_cream", color=(0.96, 0.88, 0.62), roughness=0.36) | scale(0.01)
+brow_beads_l = inst(_brow_bead, at=[(-0.048 + 0.032 * cos(0.4 + i * 0.46), 0.136, 1.564 + 0.024 * sin(0.4 + i * 0.46)) for i in range(6)], name="brow_beads_l", group="mask/eyes")
+brow_beads_r = inst(_brow_bead, at=[(0.048 - 0.032 * cos(0.4 + i * 0.46), 0.136, 1.564 + 0.024 * sin(0.4 + i * 0.46)) for i in range(6)], name="brow_beads_r", group="mask/eyes")
+
+eyelid_l = pipe(3.1, 2.4, 1.4) | rot(90, 0, 0) | move(-4.6, 13.4, 154.8) | smooth(35) | mat("mask_gold", color=(0.96, 0.74, 0.16), roughness=0.32) | scale(0.01) | group("mask/eyes")
+eyelid_r = pipe(3.1, 2.4, 1.4) | rot(90, 0, 0) | move(4.6, 13.4, 154.8) | smooth(35) | mat("mask_gold", color=(0.96, 0.74, 0.16), roughness=0.32) | scale(0.01) | group("mask/eyes")
+sclera_l = sphere(2.65) | scale(1.0, 0.68, 1.0) | decimate(ratio=0.25) | move(-4.6, 13.4, 154.8) | mat("eye_white", color=(0.98, 0.97, 0.94), roughness=0.14) | scale(0.01) | group("mask/eyes")
+sclera_r = sphere(2.65) | scale(1.0, 0.68, 1.0) | decimate(ratio=0.25) | move(4.6, 13.4, 154.8) | mat("eye_white", color=(0.98, 0.97, 0.94), roughness=0.14) | scale(0.01) | group("mask/eyes")
+iris_l = sphere(1.65) | scale(1.0, 0.65, 1.0) | decimate(ratio=0.20) | move(-4.6, 14.6, 154.8) | mat("eye_black", color=(0.03, 0.03, 0.04), roughness=0.06) | scale(0.01) | group("mask/eyes")
+iris_r = sphere(1.65) | scale(1.0, 0.65, 1.0) | decimate(ratio=0.20) | move(4.6, 14.6, 154.8) | mat("eye_black", color=(0.03, 0.03, 0.04), roughness=0.06) | scale(0.01) | group("mask/eyes")
+glint_l = sphere(0.48) | decimate(ratio=0.15) | move(-4.0, 15.5, 155.4) | mat("eye_glint", color=(1.0, 1.0, 1.0), emissive=(0.9, 0.9, 0.9), roughness=0.05) | scale(0.01) | group("mask/eyes")
+glint_r = sphere(0.48) | decimate(ratio=0.15) | move(5.2, 15.5, 155.4) | mat("eye_glint", color=(1.0, 1.0, 1.0), emissive=(0.9, 0.9, 0.9), roughness=0.05) | scale(0.01) | group("mask/eyes")
+
+# Mouth, Curved Teeth, Curved Fangs & Lolling Tongue (mask/mouth)
+mouth_back = box(13.0, 3.0, 5.4) | move(0, 12.2, 144.6) | mat("mouth_void", color=(0.05, 0.04, 0.05), roughness=0.90) | scale(0.01) | group("mask/mouth")
+_tooth = box(1.85, 1.4, 1.9) | bevel("all", 0.35) | mat("teeth_ivory", color=(0.96, 0.95, 0.92), roughness=0.22) | scale(0.01)
+teeth_top = inst(_tooth, at=[(-0.044 + i * 0.022, 0.132 + 0.010 * cos((i - 2) * 0.45), 1.460) for i in range(5)], name="teeth_top", group="mask/mouth")
+teeth_bot = inst(_tooth, at=[(-0.044 + i * 0.022, 0.130 + 0.010 * cos((i - 2) * 0.45), 1.434) for i in range(5)], name="teeth_bot", group="mask/mouth")
+fang_l = sweep([(1.15 * cos(i * pi / 5), 1.15 * sin(i * pi / 5)) for i in range(10)], bezier([(-6.6, 13.4, 147.2), (-7.0, 14.3, 144.0), (-6.3, 14.1, 140.4)], segs=12), scale_end=0.14) | smooth(35) | mat("teeth_ivory", color=(0.96, 0.95, 0.92), roughness=0.22) | scale(0.01) | group("mask/mouth")
+fang_r = sweep([(1.15 * cos(i * pi / 5), 1.15 * sin(i * pi / 5)) for i in range(10)], bezier([(6.6, 13.4, 147.2), (7.0, 14.3, 144.0), (6.3, 14.1, 140.4)], segs=12), scale_end=0.14) | smooth(35) | mat("teeth_ivory", color=(0.96, 0.95, 0.92), roughness=0.22) | scale(0.01) | group("mask/mouth")
+tongue = sweep([(2.0 * cos(i * pi / 6), 0.75 * sin(i * pi / 6)) for i in range(12)], bezier([(0, 13.4, 144.4), (0, 15.2, 142.2), (0, 15.0, 139.2)], segs=12), scale_end=0.62) | smooth(35) | mat("tongue_orange", color=(0.90, 0.28, 0.14), roughness=0.34) | scale(0.01) | group("mask/mouth")
+
+# Circular Lotus Sun Ear Discs + Sweeping Organic 3D Flame Crown (mask/crown_ears)
+ear_ring_l = cyl(4.8, 1.8, segs=16, axis="y") | move(-12.4, 9.2, 156.5) | smooth(35) | mat("mask_gold", color=(0.96, 0.74, 0.16), roughness=0.35) | scale(0.01) | group("mask/crown_ears")
+ear_core_l = cyl(2.4, 2.3, segs=12, axis="y") | move(-12.4, 9.5, 156.5) | smooth(35) | mat("mask_crimson", color=(0.78, 0.14, 0.12), roughness=0.38) | scale(0.01) | group("mask/crown_ears")
+ear_ring_r = cyl(4.8, 1.8, segs=16, axis="y") | move(12.4, 9.2, 156.5) | smooth(35) | mat("mask_gold", color=(0.96, 0.74, 0.16), roughness=0.35) | scale(0.01) | group("mask/crown_ears")
+ear_core_r = cyl(2.4, 2.3, segs=12, axis="y") | move(12.4, 9.5, 156.5) | smooth(35) | mat("mask_crimson", color=(0.78, 0.14, 0.12), roughness=0.38) | scale(0.01) | group("mask/crown_ears")
+_ear_petal = sphere(1.0) | scale(0.95, 0.55, 1.6) | decimate(ratio=0.10) | mat("mask_cream", color=(0.96, 0.88, 0.62), roughness=0.38) | scale(0.01)
+ear_petals_l = inst(_ear_petal, at=[(-0.124 + 0.042 * cos(i * pi / 5), 0.095, 1.565 + 0.042 * sin(i * pi / 5)) for i in range(10)], rot=[(0, i * 36 - 90, 0) for i in range(10)], name="ear_petals_l", group="mask/crown_ears")
+ear_petals_r = inst(_ear_petal, at=[(0.124 + 0.042 * cos(i * pi / 5), 0.095, 1.565 + 0.042 * sin(i * pi / 5)) for i in range(10)], rot=[(0, i * 36 - 90, 0) for i in range(10)], name="ear_petals_r", group="mask/crown_ears")
+
+# Broad Curved Tapered Raksha Flame Plumes (Wide X-facing Bezier Ribbon Sweep!)
+_flame_prof = [(1.1 * cos(i * pi / 4), 3.6 * sin(i * pi / 4)) for i in range(8)]
+flame_c = sweep([(1.3 * cos(i * pi / 4), 4.6 * sin(i * pi / 4)) for i in range(8)], bezier([(0, 10.2, 159.0), (0, 11.4, 171.5), (0, 10.0, 185.0)], segs=10), scale_end=0.12) | smooth(35) | mat("crown_gold", color=(0.98, 0.74, 0.12), roughness=0.34) | scale(0.01) | group("mask/crown_ears")
+flame_l1 = sweep(_flame_prof, bezier([(-2.8, 9.8, 159.0), (-4.6, 10.8, 171.0), (-3.6, 9.5, 183.0)], segs=10), scale_end=0.12) | smooth(35) | mat("flame_orange", color=(0.94, 0.42, 0.10), roughness=0.38) | scale(0.01) | group("mask/crown_ears")
+flame_r1 = sweep(_flame_prof, bezier([(2.8, 9.8, 159.0), (4.6, 10.8, 171.0), (3.6, 9.5, 183.0)], segs=10), scale_end=0.12) | smooth(35) | mat("flame_orange", color=(0.94, 0.42, 0.10), roughness=0.38) | scale(0.01) | group("mask/crown_ears")
+flame_l2 = sweep(_flame_prof, bezier([(-5.6, 9.4, 158.5), (-9.2, 10.0, 169.5), (-10.2, 8.8, 180.5)], segs=10), scale_end=0.10) | smooth(35) | mat("mask_crimson", color=(0.82, 0.18, 0.12), roughness=0.38) | scale(0.01) | group("mask/crown_ears")
+flame_r2 = sweep(_flame_prof, bezier([(5.6, 9.4, 158.5), (9.2, 10.0, 169.5), (10.2, 8.8, 180.5)], segs=10), scale_end=0.10) | smooth(35) | mat("mask_crimson", color=(0.82, 0.18, 0.12), roughness=0.38) | scale(0.01) | group("mask/crown_ears")
+flame_w1_l = sweep(_flame_prof, bezier([(-11.8, 8.8, 158.0), (-16.6, 9.0, 166.5), (-19.2, 8.2, 176.5)], segs=10), scale_end=0.10) | smooth(35) | mat("crown_gold", color=(0.98, 0.74, 0.12), roughness=0.34) | scale(0.01) | group("mask/crown_ears")
+flame_w1_r = sweep(_flame_prof, bezier([(11.8, 8.8, 158.0), (16.6, 9.0, 166.5), (19.2, 8.2, 176.5)], segs=10), scale_end=0.10) | smooth(35) | mat("crown_gold", color=(0.98, 0.74, 0.12), roughness=0.34) | scale(0.01) | group("mask/crown_ears")
+flame_w2_l = sweep(_flame_prof, bezier([(-13.8, 8.4, 155.5), (-19.6, 8.6, 162.5), (-23.8, 7.6, 170.0)], segs=10), scale_end=0.10) | smooth(35) | mat("flame_orange", color=(0.92, 0.28, 0.10), roughness=0.38) | scale(0.01) | group("mask/crown_ears")
+flame_w2_r = sweep(_flame_prof, bezier([(13.8, 8.4, 155.5), (19.6, 8.6, 162.5), (23.8, 7.6, 170.0)], segs=10), scale_end=0.10) | smooth(35) | mat("flame_orange", color=(0.92, 0.28, 0.10), roughness=0.38) | scale(0.01) | group("mask/crown_ears")
+flame_low_l = sweep([(0.95 * cos(i * pi / 4), 2.5 * sin(i * pi / 4)) for i in range(8)], bezier([(-12.5, 8.6, 152.5), (-18.0, 8.8, 150.5), (-21.5, 8.2, 148.5)], segs=8), scale_end=0.10) | smooth(35) | mat("flame_orange", color=(0.92, 0.28, 0.10), roughness=0.38) | scale(0.01) | group("mask/crown_ears")
+flame_low_r = sweep([(0.95 * cos(i * pi / 4), 2.5 * sin(i * pi / 4)) for i in range(8)], bezier([(12.5, 8.6, 152.5), (18.0, 8.8, 150.5), (21.5, 8.2, 148.5)], segs=8), scale_end=0.10) | smooth(35) | mat("flame_orange", color=(0.92, 0.28, 0.10), roughness=0.38) | scale(0.01) | group("mask/crown_ears")
+
+# =========================================================
+# 3. OVERSIZED TECHWEAR HOODIE + GRAVITY LACES (clothes/hoodie_jacket)
+# =========================================================
+# Sculpted Loft + Subsurf Hoodie Torso & Ribbed Waistband
+hoodie_torso = loft([
+  (86, [(22.0 * cos(i * pi / 10), 14.5 * sin(i * pi / 10)) for i in range(20)]),
+  (98, [(24.0 * cos(i * pi / 10), 15.8 * sin(i * pi / 10)) for i in range(20)]),
+  (118, [(23.2 * cos(i * pi / 10), 15.2 * sin(i * pi / 10)) for i in range(20)]),
+  (134, [(19.5 * cos(i * pi / 10), 12.8 * sin(i * pi / 10)) for i in range(20)]),
+  (139, [(13.5 * cos(i * pi / 10), 10.0 * sin(i * pi / 10)) for i in range(20)])
+]) | subsurf(1) | decimate(ratio=0.50) | smooth(35) | mat("hoodie_charcoal", color=(0.17, 0.20, 0.24), roughness=0.78) | scale(0.01) | group("clothes/hoodie_jacket")
+
+hoodie_hem = loft([
+  (80.5, [(20.8 * cos(i * pi / 8), 13.6 * sin(i * pi / 8)) for i in range(16)]),
+  (87.0, [(22.0 * cos(i * pi / 8), 14.5 * sin(i * pi / 8)) for i in range(16)])
+]) | smooth(35) | mat("hoodie_rib", color=(0.13, 0.15, 0.19), roughness=0.84) | scale(0.01) | group("clothes/hoodie_jacket")
+
+# Contoured Kangaroo Pocket Wrapping Belly
+hoodie_pocket = loft([
+  (89.5, [(-15.0, 12.2), (0.0, 13.8), (15.0, 12.2), (14.5, 16.5), (0.0, 17.8), (-14.5, 16.5)]),
+  (107.0, [(-10.5, 12.2), (0.0, 13.5), (10.5, 12.2), (10.0, 16.0), (0.0, 17.2), (-10.0, 16.0)])
+]) | subsurf(1) | decimate(ratio=0.55) | smooth(35) | mat("hoodie_charcoal", color=(0.17, 0.20, 0.24), roughness=0.78) | scale(0.01) | group("clothes/hoodie_jacket")
+
+# Draped Hood Cowl Flowing Around Neck & Back
+hood_cowl = sweep([(4.6 * cos(i * pi / 6), 3.6 * sin(i * pi / 6)) for i in range(12)], bezier([(-9.5, 12.2, 136.5), (-15.5, 3.0, 139.0), (-12.5, -13.0, 141.5), (0, -15.5, 142.5), (12.5, -13.0, 141.5), (15.5, 3.0, 139.0), (9.5, 12.2, 136.5)], segs=18), scale_end=1.0) | decimate(ratio=0.55) | smooth(35) | mat("hoodie_charcoal", color=(0.17, 0.20, 0.24), roughness=0.78) | scale(0.01) | group("clothes/hoodie_jacket")
+hood_back = sphere(14.5) | scale(1.12, 0.90, 0.65) | decimate(ratio=0.22) | move(0, -6.5, 139.5) | mat("hoodie_rib", color=(0.13, 0.15, 0.19), roughness=0.84) | scale(0.01) | group("clothes/hoodie_jacket")
+
+# Purple Collar Eyelets + Gravity-Draped Neon-Lime Drawstrings + Metal Aglets!
+eyelet_l = pipe(1.65, 0.95, 1.2) | rot(90, 0, 0) | move(-6.8, 13.6, 135.8) | smooth(35) | mat("neon_purple", color=(0.56, 0.24, 0.86), metallic=0.38, roughness=0.30) | scale(0.01) | group("clothes/hoodie_jacket")
+eyelet_r = pipe(1.65, 0.95, 1.2) | rot(90, 0, 0) | move(6.8, 13.6, 135.8) | smooth(35) | mat("neon_purple", color=(0.56, 0.24, 0.86), metallic=0.38, roughness=0.30) | scale(0.01) | group("clothes/hoodie_jacket")
+
+_lace_prof = [(0.92 * cos(i * pi / 4), 0.92 * sin(i * pi / 4)) for i in range(8)]
+drawstring_l = sweep(_lace_prof, bezier([(-6.8, 13.4, 135.8), (-7.0, 16.4, 132.0), (-6.8, 16.5, 122.0), (-7.2, 16.2, 114.5)], segs=16), scale_end=0.92) | smooth(35) | mat("neon_lime", color=(0.56, 0.96, 0.20), emissive=(0.12, 0.26, 0.02), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+drawstring_r = sweep(_lace_prof, bezier([(6.8, 13.4, 135.8), (7.0, 16.4, 132.0), (6.8, 16.5, 122.0), (7.1, 16.2, 114.5)], segs=16), scale_end=0.92) | smooth(35) | mat("neon_lime", color=(0.56, 0.96, 0.20), emissive=(0.12, 0.26, 0.02), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+aglet_l = cyl(0.95, 2.2, segs=8) | move(-7.2, 16.2, 113.4) | smooth(35) | mat("neon_cyan", color=(0.18, 0.72, 0.82), metallic=0.45, roughness=0.28) | scale(0.01) | group("clothes/hoodie_jacket")
+aglet_r = cyl(0.95, 2.2, segs=8) | move(7.1, 16.2, 113.4) | smooth(35) | mat("neon_purple", color=(0.56, 0.24, 0.86), metallic=0.45, roughness=0.28) | scale(0.01) | group("clothes/hoodie_jacket")
+
+# Left Chest Double Neon Bars (Lime over Purple)
+chest_bar_lime = box(9.5, 1.5, 2.1) | move(11.5, 15.0, 124.5) | bevel("all", 0.35) | mat("neon_lime", color=(0.56, 0.96, 0.20), emissive=(0.12, 0.26, 0.02), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+chest_bar_purple = box(9.5, 1.5, 2.1) | move(11.5, 15.0, 121.2) | bevel("all", 0.35) | mat("neon_purple", color=(0.56, 0.24, 0.86), emissive=(0.10, 0.03, 0.20), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+
+# Curved Baggy Sleeves + Cuffs + Flowing Lime->Cyan Piping + Sleeve Utility Pockets
+_slv_prof = [(9.2 * cos(i * pi / 6), 8.8 * sin(i * pi / 6)) for i in range(12)]
+sleeve_l = sweep(_slv_prof, bezier([(-17.5, 0, 130.5), (-25.5, 0, 126.0), (-30.5, 0.5, 111.0), (-34.8, 1.0, 94.5)], segs=16), scale_end=0.72) | subsurf(1) | decimate(ratio=0.55) | smooth(35) | mat("hoodie_charcoal", color=(0.17, 0.20, 0.24), roughness=0.78) | scale(0.01) | group("clothes/hoodie_jacket")
+sleeve_r = sweep(_slv_prof, bezier([(17.5, 0, 130.5), (25.5, 0, 126.0), (30.5, 0.5, 111.0), (34.8, 1.0, 94.5)], segs=16), scale_end=0.72) | subsurf(1) | decimate(ratio=0.55) | smooth(35) | mat("hoodie_charcoal", color=(0.17, 0.20, 0.24), roughness=0.78) | scale(0.01) | group("clothes/hoodie_jacket")
+
+cuff_l = cyl(6.2, 6.5, segs=12) | rot(0, 14, 0) | move(-34.6, 1.0, 91.8) | smooth(35) | mat("hoodie_rib", color=(0.13, 0.15, 0.19), roughness=0.84) | scale(0.01) | group("clothes/hoodie_jacket")
+cuff_r = cyl(6.2, 6.5, segs=12) | rot(0, -14, 0) | move(34.6, 1.0, 91.8) | smooth(35) | mat("hoodie_rib", color=(0.13, 0.15, 0.19), roughness=0.84) | scale(0.01) | group("clothes/hoodie_jacket")
+
+_pipe_prof = [(1.1 * cos(i * pi / 4), 1.1 * sin(i * pi / 4)) for i in range(8)]
+shoulder_pipe_l = sweep(_pipe_prof, bezier([(-14.0, 1.5, 137.0), (-22.0, 1.0, 133.8), (-29.5, 0.5, 126.5)], segs=12)) | smooth(35) | mat("neon_lime", color=(0.56, 0.96, 0.20), emissive=(0.10, 0.24, 0.02), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+shoulder_pipe_r = sweep(_pipe_prof, bezier([(14.0, 1.5, 137.0), (22.0, 1.0, 133.8), (29.5, 0.5, 126.5)], segs=12)) | smooth(35) | mat("neon_lime", color=(0.56, 0.96, 0.20), emissive=(0.10, 0.24, 0.02), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+arm_pipe_l = sweep(_pipe_prof, bezier([(-35.5, 0.5, 113.0), (-39.5, 1.0, 103.5), (-39.8, 1.2, 95.0)], segs=10)) | smooth(35) | mat("neon_cyan", color=(0.18, 0.72, 0.82), emissive=(0.04, 0.18, 0.22), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+arm_pipe_r = sweep(_pipe_prof, bezier([(35.5, 0.5, 113.0), (39.5, 1.0, 103.5), (39.8, 1.2, 95.0)], segs=10)) | smooth(35) | mat("neon_cyan", color=(0.18, 0.72, 0.82), emissive=(0.04, 0.18, 0.22), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+
+spocket_l = box(4.2, 8.6, 12.2) | rot(0, 16, 0) | move(-35.8, 0.8, 118.0) | bevel("all", 0.8) | mat("hoodie_rib", color=(0.13, 0.15, 0.19), roughness=0.82) | scale(0.01) | group("clothes/hoodie_jacket")
+spocket_r = box(4.2, 8.6, 12.2) | rot(0, -16, 0) | move(35.8, 0.8, 118.0) | bevel("all", 0.8) | mat("hoodie_rib", color=(0.13, 0.15, 0.19), roughness=0.82) | scale(0.01) | group("clothes/hoodie_jacket")
+szip_l = box(1.4, 1.5, 10.2) | rot(0, 16, 0) | move(-37.5, 4.4, 118.0) | mat("neon_purple", color=(0.56, 0.24, 0.86), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+szip_r = box(1.4, 1.5, 10.2) | rot(0, -16, 0) | move(37.5, 4.4, 118.0) | mat("neon_purple", color=(0.56, 0.24, 0.86), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+spatch_l = box(1.4, 3.2, 1.3) | rot(0, 16, 0) | move(-38.0, -0.4, 119.5) | mat("neon_lime", color=(0.56, 0.96, 0.20), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+spatch_r = box(1.4, 3.2, 1.3) | rot(0, -16, 0) | move(38.0, -0.4, 119.5) | mat("neon_lime", color=(0.56, 0.96, 0.20), roughness=0.35) | scale(0.01) | group("clothes/hoodie_jacket")
+
+# =========================================================
+# 4. FINGERLESS TACTICAL GLOVES (gear/tactical_gloves)
+# =========================================================
+glove_l = box(6.5, 8.2, 6.5) | move(-34.0, 1.0, 85.8) | bevel("all", 1.2) | mat("glove_dark", color=(0.15, 0.17, 0.20), roughness=0.72) | scale(0.01) | group("gear/tactical_gloves")
+glove_r = box(6.5, 8.2, 6.5) | move(34.0, 1.0, 85.8) | bevel("all", 1.2) | mat("glove_dark", color=(0.15, 0.17, 0.20), roughness=0.72) | scale(0.01) | group("gear/tactical_gloves")
+knuckle_l = box(1.6, 5.6, 2.8) | move(-37.0, 1.0, 86.4) | bevel("all", 0.4) | mat("olive_pad", color=(0.48, 0.62, 0.36), roughness=0.55) | scale(0.01) | group("gear/tactical_gloves")
+knuckle_r = box(1.6, 5.6, 2.8) | move(37.0, 1.0, 86.4) | bevel("all", 0.4) | mat("olive_pad", color=(0.48, 0.62, 0.36), roughness=0.55) | scale(0.01) | group("gear/tactical_gloves")
+
+# =========================================================
+# 5. BAGGY CARGO JOGGERS + GRAVITY TECHWEAR STRAPS (clothes/cargo_pants)
+# =========================================================
+pants_waist = loft([
+  (66, [(20.2 * cos(i * pi / 8), 12.8 * sin(i * pi / 8)) for i in range(16)]),
+  (83.5, [(20.6 * cos(i * pi / 8), 13.2 * sin(i * pi / 8)) for i in range(16)])
+]) | smooth(35) | mat("pants_charcoal", color=(0.16, 0.19, 0.23), roughness=0.80) | scale(0.01) | group("clothes/cargo_pants")
+
+_leg_prof = [(12.0 * cos(i * pi / 6), 11.5 * sin(i * pi / 6)) for i in range(12)]
+pants_leg_l = sweep(_leg_prof, bezier([(-11.5, 0, 74.0), (-14.5, 0.5, 56.0), (-12.5, 0, 35.5)], segs=12), scale_end=0.68) | subsurf(1) | decimate(ratio=0.55) | smooth(35) | mat("pants_charcoal", color=(0.16, 0.19, 0.23), roughness=0.80) | scale(0.01) | group("clothes/cargo_pants")
+pants_leg_r = sweep(_leg_prof, bezier([(11.5, 0, 74.0), (14.5, 0.5, 56.0), (12.5, 0, 35.5)], segs=12), scale_end=0.68) | subsurf(1) | decimate(ratio=0.55) | smooth(35) | mat("pants_charcoal", color=(0.16, 0.19, 0.23), roughness=0.80) | scale(0.01) | group("clothes/cargo_pants")
+pants_cuff_l = cyl(7.4, 6.2, segs=12) | move(-12.5, 0, 34.5) | smooth(35) | mat("hoodie_rib", color=(0.13, 0.15, 0.19), roughness=0.84) | scale(0.01) | group("clothes/cargo_pants")
+pants_cuff_r = cyl(7.4, 6.2, segs=12) | move(12.5, 0, 34.5) | smooth(35) | mat("hoodie_rib", color=(0.13, 0.15, 0.19), roughness=0.84) | scale(0.01) | group("clothes/cargo_pants")
+
+cargo_pocket_l = box(5.5, 11.5, 16.5) | rot(0, -6, 0) | move(-23.2, 1.0, 58.5) | bevel("all", 1.1) | mat("hoodie_rib", color=(0.13, 0.15, 0.19), roughness=0.82) | scale(0.01) | group("clothes/cargo_pants")
+cargo_pocket_r = box(5.5, 11.5, 16.5) | rot(0, 6, 0) | move(23.2, 1.0, 58.5) | bevel("all", 1.1) | mat("hoodie_rib", color=(0.13, 0.15, 0.19), roughness=0.82) | scale(0.01) | group("clothes/cargo_pants")
+
+# Gravity-Draped Flat Techwear Straps (Ribbon Profile + Bezier!)
+_strap_prof = [(-1.3, -0.45), (1.3, -0.45), (1.3, 0.45), (-1.3, 0.45)]
+strap_hip_l = sweep(_strap_prof, bezier([(-13.5, 12.2, 81.5), (-20.0, 10.5, 72.5), (-25.0, 3.0, 67.5)], segs=12)) | smooth(35) | mat("neon_lime", color=(0.56, 0.96, 0.20), emissive=(0.10, 0.22, 0.02), roughness=0.35) | scale(0.01) | group("clothes/cargo_pants")
+strap_hip_r = sweep(_strap_prof, bezier([(13.5, 12.2, 81.5), (20.0, 10.5, 72.5), (25.0, 3.0, 67.5)], segs=12)) | smooth(35) | mat("neon_lime", color=(0.56, 0.96, 0.20), emissive=(0.10, 0.22, 0.02), roughness=0.35) | scale(0.01) | group("clothes/cargo_pants")
+strap_side_l = sweep(_strap_prof, bezier([(-24.8, 3.0, 68.0), (-27.8, 2.5, 56.0), (-32.5, 1.5, 41.5)], segs=12)) | smooth(35) | mat("neon_purple", color=(0.56, 0.24, 0.86), roughness=0.40) | scale(0.01) | group("clothes/cargo_pants")
+strap_side_r = sweep(_strap_prof, bezier([(24.8, 3.0, 68.0), (27.8, 2.5, 56.0), (32.5, 1.5, 41.5)], segs=12)) | smooth(35) | mat("neon_purple", color=(0.56, 0.24, 0.86), roughness=0.40) | scale(0.01) | group("clothes/cargo_pants")
+strap_front_purple = sweep(_strap_prof, bezier([(-7.5, 13.5, 81.5), (-7.5, 14.0, 72.5), (-7.5, 13.6, 63.5)], segs=10)) | smooth(35) | mat("neon_purple", color=(0.56, 0.24, 0.86), roughness=0.40) | scale(0.01) | group("clothes/cargo_pants")
+strap_front_lime = sweep(_strap_prof, bezier([(8.8, 13.5, 81.5), (8.8, 14.2, 69.5), (8.8, 13.8, 57.5)], segs=10)) | smooth(35) | mat("neon_lime", color=(0.56, 0.96, 0.20), emissive=(0.10, 0.22, 0.02), roughness=0.35) | scale(0.01) | group("clothes/cargo_pants")
+d_ring_lime = pipe(1.8, 1.25, 0.7) | rot(90, 0, 0) | move(8.8, 13.8, 56.0) | smooth(35) | mat("olive_pad", color=(0.60, 0.82, 0.45), metallic=0.6, roughness=0.30) | scale(0.01) | group("clothes/cargo_pants")
+
+# =========================================================
+# 6. SCULPTED HIGH-TOP SNEAKERS (clothes/high_top_sneakers)
+# =========================================================
+sole_l = box(11.4, 24.5, 3.0) | move(-13.0, 5.5, 1.5) | bevel("all", 1.0) | mat("shoe_white", color=(0.90, 0.92, 0.96), roughness=0.40) | scale(0.01) | group("clothes/high_top_sneakers")
+sole_r = box(11.4, 24.5, 3.0) | move(13.0, 5.5, 1.5) | bevel("all", 1.0) | mat("shoe_white", color=(0.90, 0.92, 0.96), roughness=0.40) | scale(0.01) | group("clothes/high_top_sneakers")
+shoe_body_l = loft([(2.8, [(-5.4, -6.5), (5.4, -6.5), (5.2, 16.5), (-5.2, 16.5)]), (7.2, [(-5.0, -6.2), (5.0, -6.2), (4.6, 12.0), (-4.6, 12.0)]), (11.2, [(-4.8, -5.8), (4.8, -5.8), (4.2, 4.5), (-4.2, 4.5)])]) | bevel("all", 1.1) | move(-13.0, 0, 0) | mat("hoodie_charcoal", color=(0.17, 0.20, 0.24), roughness=0.65) | scale(0.01) | group("clothes/high_top_sneakers")
+shoe_body_r = loft([(2.8, [(-5.4, -6.5), (5.4, -6.5), (5.2, 16.5), (-5.2, 16.5)]), (7.2, [(-5.0, -6.2), (5.0, -6.2), (4.6, 12.0), (-4.6, 12.0)]), (11.2, [(-4.8, -5.8), (4.8, -5.8), (4.2, 4.5), (-4.2, 4.5)])]) | bevel("all", 1.1) | move(13.0, 0, 0) | mat("hoodie_charcoal", color=(0.17, 0.20, 0.24), roughness=0.65) | scale(0.01) | group("clothes/high_top_sneakers")
+toe_cap_l = sphere(4.8) | scale(1.02, 1.25, 0.55) | decimate(ratio=0.22) | move(-13.0, 13.5, 4.6) | mat("shoe_white", color=(0.90, 0.92, 0.96), roughness=0.38) | scale(0.01) | group("clothes/high_top_sneakers")
+toe_cap_r = sphere(4.8) | scale(1.02, 1.25, 0.55) | decimate(ratio=0.22) | move(13.0, 13.5, 4.6) | mat("shoe_white", color=(0.90, 0.92, 0.96), roughness=0.38) | scale(0.01) | group("clothes/high_top_sneakers")
+shoe_collar_l = cyl(6.1, 9.2, segs=12) | move(-13.0, -1.0, 14.2) | smooth(35) | mat("neon_purple", color=(0.56, 0.24, 0.86), roughness=0.52) | scale(0.01) | group("clothes/high_top_sneakers")
+shoe_collar_r = cyl(6.1, 9.2, segs=12) | move(13.0, -1.0, 14.2) | smooth(35) | mat("neon_purple", color=(0.56, 0.24, 0.86), roughness=0.52) | scale(0.01) | group("clothes/high_top_sneakers")
+shoe_trim_l = box(11.0, 11.5, 1.4) | move(-13.0, 3.0, 10.5) | mat("neon_lime", color=(0.56, 0.96, 0.20), roughness=0.38) | scale(0.01) | group("clothes/high_top_sneakers")
+shoe_trim_r = box(11.0, 11.5, 1.4) | move(13.0, 3.0, 10.5) | mat("neon_lime", color=(0.56, 0.96, 0.20), roughness=0.38) | scale(0.01) | group("clothes/high_top_sneakers")
+shoe_tongue_l = box(6.2, 2.4, 5.5) | rot(-15, 0, 0) | move(-13.0, 4.8, 17.5) | bevel("all", 0.5) | mat("neon_purple", color=(0.56, 0.24, 0.86), roughness=0.48) | scale(0.01) | group("clothes/high_top_sneakers")
+shoe_tongue_r = box(6.2, 2.4, 5.5) | rot(-15, 0, 0) | move(13.0, 4.8, 17.5) | bevel("all", 0.5) | mat("neon_purple", color=(0.56, 0.24, 0.86), roughness=0.48) | scale(0.01) | group("clothes/high_top_sneakers")
+_lace = box(6.6, 1.2, 1.0) | mat("undersuit_dark", color=(0.08, 0.09, 0.11), roughness=0.80) | scale(0.01)
+laces_l = inst(_lace, at=[(-0.13, 0.098 - i * 0.016, 0.072 + i * 0.022) for i in range(4)], name="laces_l", group="clothes/high_top_sneakers")
+laces_r = inst(_lace, at=[(0.13, 0.098 - i * 0.016, 0.072 + i * 0.022) for i in range(4)], name="laces_r", group="clothes/high_top_sneakers")

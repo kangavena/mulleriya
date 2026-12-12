@@ -1,0 +1,27 @@
+# Kalutara Bodhiya & Hollow Chaitya — Iconic White Stupa with Portals + Sacred Bo Tree Terrace
+# Footprint: ~30m x 26m, Height: ~18.5m
+
+# 1. Grand Stepped Stupa Terrace
+terrace_base = box(24.0, 24.0, 1.5) | align_z0(0) | bevel("top_rim", 0.15) | mat("white_lime", color=(0.94, 0.93, 0.90), roughness=0.56)
+terrace_upper = cyl(10.6, 0.8, segs=24) | align_z0(1.5) | bevel("top_rim", 0.1) | mat("travertine", color=(0.82, 0.78, 0.70), roughness=0.65)
+
+# 2. Iconic Kalutara Hollow Bell-Shaped Stupa (Bubbulakara)
+stupa_bell = revolve([(9.2, 2.3), (9.0, 2.9), (8.6, 3.0), (8.5, 3.6), (8.2, 4.8), (7.6, 6.8), (6.2, 9.0), (4.0, 10.8), (1.8, 12.0)], segs=28) | smooth(35) | mat("white_lime", color=(0.95, 0.94, 0.91), roughness=0.52)
+harmika = box(3.0, 3.0, 1.5) | align_z0(12.0) | bevel("top_rim", 0.08) | mat("cream_carved", color=(0.88, 0.84, 0.75), roughness=0.60)
+spire = cone(1.15, 0.18, 4.4) | align_z0(13.5) | smooth(35) | mat("gold", color=(0.90, 0.70, 0.22), metallic=0.88, roughness=0.22)
+finial = cone(0.18, 0.03, 1.0) | align_z0(17.9) | smooth(35) | mat("gold", color=(0.94, 0.76, 0.28), metallic=0.92, roughness=0.18)
+
+# Four Arched Entry Portals into the Hollow Chaitya
+_portal = box(2.4, 1.4, 3.2) | bevel("top_rim", 0.35) | mat("cream_carved", color=(0.88, 0.84, 0.75), roughness=0.60)
+_portal_door = box(1.5, 1.5, 2.4) | mat("shrine_dark", color=(0.20, 0.14, 0.10), roughness=0.80)
+portals = inst(_portal, at=[(0, 9.0, 3.8), (0, -9.0, 3.8), (9.0, 0, 3.8), (-9.0, 0, 3.8)], rot=[(0, 0, 0), (0, 0, 0), (0, 0, 90), (0, 0, 90)])
+doors = inst(_portal_door, at=[(0, 9.05, 3.4), (0, -9.05, 3.4), (9.05, 0, 3.4), (-9.05, 0, 3.4)], rot=[(0, 0, 0), (0, 0, 0), (0, 0, 90), (0, 0, 90)])
+
+# 3. Sacred Bodhiya Terrace with Golden Railing & Multi-Cluster Canopy (East Side)
+bo_terrace = box(8.2, 8.2, 1.6) | move(14.5, 0, 0) | align_z0(0) | bevel("top_rim", 0.12) | mat("white_lime", color=(0.94, 0.93, 0.90), roughness=0.56)
+_rail_bar = box(7.6, 0.25, 0.85) | mat("gold", color=(0.90, 0.70, 0.22), metallic=0.88, roughness=0.22)
+bo_rails = inst(_rail_bar, at=[(14.5, 3.8, 2.0), (14.5, -3.8, 2.0), (18.3, 0, 2.0), (10.7, 0, 2.0)], rot=[(0, 0, 0), (0, 0, 0), (0, 0, 90), (0, 0, 90)])
+bo_trunk = revolve([(0.95, 1.6), (0.65, 3.2), (0.55, 5.2)], segs=12) | move(14.5, 0, 0) | smooth(35) | mat("bark", color=(0.36, 0.28, 0.20), roughness=0.88)
+canopy_main = sphere(3.4) | scale(1.15, 1.15, 0.72) | move(14.5, 0, 6.8) | mat("bo_leaves", color=(0.18, 0.48, 0.18), roughness=0.80)
+canopy_l = sphere(2.4) | scale(1.1, 1.1, 0.75) | move(12.2, 1.6, 5.9) | mat("bo_leaves", color=(0.22, 0.54, 0.20), roughness=0.80)
+canopy_r = sphere(2.5) | scale(1.1, 1.1, 0.75) | move(16.6, -1.4, 6.1) | mat("bo_leaves", color=(0.16, 0.44, 0.16), roughness=0.80)

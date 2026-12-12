@@ -1,0 +1,50 @@
+# Colombo Lotus Tower (Nelum Kuluna) — High-detail mobile-optimized GLB
+# Footprint: ~28m x 28m, Height: ~98m (matches game scale)
+
+# 1. Stepped octagonal granite & travertine plaza plinth
+plinth_base = cyl(14.5, 2.0, segs=8) | align_z0(0) | bevel("top_rim", 0.25, segs=1) | mat("granite", color=(0.42, 0.41, 0.40), roughness=0.82)
+plinth_upper = cyl(12.2, 2.6, segs=8) | align_z0(2.0) | bevel("top_rim", 0.2, segs=1) | mat("travertine", color=(0.76, 0.72, 0.66), roughness=0.68)
+
+# 2. Glass atrium podium + structural concrete ribs
+podium_glass = cyl(10.0, 4.4, segs=16) | align_z0(4.6) | smooth(35) | mat("cyan_glass", color=(0.14, 0.44, 0.58), metallic=0.15, roughness=0.14)
+podium_cap = cyl(10.6, 0.8, segs=16) | align_z0(9.0) | bevel("outer_rim", 0.15) | mat("concrete", color=(0.82, 0.80, 0.76), roughness=0.58)
+_rib = box(0.65, 1.4, 4.6) | bevel("vertical", 0.1) | mat("concrete", color=(0.82, 0.80, 0.76), roughness=0.58)
+podium_ribs = inst(_rib, at=[(9.8 * cos(i * pi / 4), 9.8 * sin(i * pi / 4), 6.9) for i in range(8)], rot=[(0, 0, i * 45) for i in range(8)])
+
+# 3. Tapered main concrete shaft with 8 vertical architectural fins
+stem = revolve([(5.2, 9.8), (4.6, 20.0), (3.85, 34.0), (3.4, 46.0), (3.2, 53.0)], segs=24) | smooth(35) | mat("stem_concrete", color=(0.86, 0.85, 0.82), roughness=0.55)
+_stem_fin = loft([(9.8, [(-0.35, 0), (0.35, 0), (0.25, 0.9), (-0.25, 0.9)]), (32.0, [(-0.3, 0), (0.3, 0), (0.2, 0.75), (-0.2, 0.75)]), (52.5, [(-0.22, 0), (0.22, 0), (0.14, 0.55), (-0.14, 0.55)])]) | mat("stem_fin", color=(0.74, 0.73, 0.70), roughness=0.6)
+stem_fins = inst(_stem_fin, at=[(4.8 * cos(i * pi / 4), 4.8 * sin(i * pi / 4), 0) for i in range(8)], rot=[(0, 0, i * 45 - 90) for i in range(8)])
+
+# 4. Lotus Bud Core & Glass Observation Deck + Revolving Restaurant
+lotus_core = revolve([(3.2, 52.0), (6.4, 56.0), (7.6, 60.5), (6.8, 65.5), (4.6, 69.0), (2.4, 71.0)], segs=24) | smooth(35) | mat("lotus_pink", color=(0.84, 0.24, 0.44), metallic=0.1, roughness=0.32)
+obs_glass = cyl(7.9, 3.0, segs=24) | align_z0(59.0) | smooth(35) | mat("obs_glass", color=(0.12, 0.40, 0.55), metallic=0.25, roughness=0.12)
+obs_ring_bot = torus(7.95, 0.28) | move(0, 0, 59.0) | smooth(35) | mat("gold_trim", color=(0.88, 0.68, 0.22), metallic=0.85, roughness=0.25)
+obs_ring_top = torus(7.95, 0.28) | move(0, 0, 62.0) | smooth(35) | mat("gold_trim", color=(0.88, 0.68, 0.22), metallic=0.85, roughness=0.25)
+
+# 5. Outer & Inner Blooming Sculpted Lotus Petals (instanced for O(1) RAM)
+_outer_petal = loft([
+  (0.0, [(-1.35, -0.35), (1.35, -0.35), (1.45, 0.35), (-1.45, 0.35)]),
+  (4.5, [(-2.1, 0.6), (2.1, 0.6), (2.2, 1.4), (-2.2, 1.4)]),
+  (9.5, [(-1.55, 0.85), (1.55, 0.85), (1.65, 1.5), (-1.65, 1.5)]),
+  (13.5, [(-0.45, 0.15), (0.45, 0.15), (0.5, 0.6), (-0.5, 0.6)])
+]) | bevel("all", 0.12, segs=1) | smooth(35) | mat("petal_magenta", color=(0.90, 0.28, 0.48), metallic=0.08, roughness=0.28)
+outer_petals = inst(_outer_petal, at=[(6.2 * cos(i * pi / 4), 6.2 * sin(i * pi / 4), 53.0) for i in range(8)], rot=[(0, 0, i * 45 - 90) for i in range(8)])
+
+_inner_petal = loft([
+  (0.0, [(-1.05, -0.25), (1.05, -0.25), (1.15, 0.25), (-1.15, 0.25)]),
+  (3.8, [(-1.6, 0.35), (1.6, 0.35), (1.7, 0.95), (-1.7, 0.95)]),
+  (7.8, [(-1.05, 0.3), (1.05, 0.3), (1.15, 0.8), (-1.15, 0.8)]),
+  (11.0, [(-0.3, -0.1), (0.3, -0.1), (0.32, 0.3), (-0.32, 0.3)])
+]) | bevel("all", 0.1, segs=1) | smooth(35) | mat("petal_light", color=(0.95, 0.42, 0.58), metallic=0.08, roughness=0.30)
+inner_petals = inst(_inner_petal, at=[(5.4 * cos(i * pi / 4 + pi / 8), 5.4 * sin(i * pi / 4 + pi / 8), 56.5) for i in range(8)], rot=[(0, 0, i * 45 + 22.5 - 90) for i in range(8)])
+
+# 6. Upper Mast, Antenna Rings & Golden Beacon Spire
+upper_mast = cone(2.3, 0.75, 16.0) | align_z0(70.5) | smooth(35) | mat("stem_concrete", color=(0.86, 0.85, 0.82), roughness=0.52)
+mast_ring = torus(1.5, 0.18) | move(0, 0, 78.5) | smooth(35) | mat("gold_trim", color=(0.88, 0.68, 0.22), metallic=0.85, roughness=0.25)
+spire = cone(0.55, 0.08, 12.0) | align_z0(86.5) | smooth(35) | mat("gold_spire", color=(0.94, 0.74, 0.24), metallic=0.92, roughness=0.18)
+beacon = sphere(0.45) | move(0, 0, 98.5) | mat("beacon_glow", color=(1.0, 0.35, 0.45), emissive=(1.0, 0.25, 0.40), roughness=0.2)
+
+# 7. Tactical Plaza Barriers (ground cover)
+_barrier = box(3.4, 1.1, 1.3) | bevel("top_rim", 0.15) | mat("barrier_concrete", color=(0.48, 0.49, 0.50), roughness=0.85)
+barriers = inst(_barrier, at=[(-10.5, 10.5, 0.65), (10.5, -10.5, 0.65)], rot=[(0, 0, 45), (0, 0, 45)])
