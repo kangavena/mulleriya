@@ -7,6 +7,7 @@ var target_pos: Vector3 = Vector3.ZERO
 var target_yaw: float = 0.0
 var hp: float = 100.0
 var state_flags: int = 0
+var _speed := -1.0
 
 var _parachute_vis: Node3D
 var _appearance := -1
@@ -87,6 +88,7 @@ func apply_snapshot(s: Dictionary) -> void:
 	target_yaw = float(s.get("yaw", 0.0))
 	hp = float(s.get("hp", 100.0))
 	state_flags = int(s.get("state", 0))
+	_speed = float(s.get("speed", -1.0))
 
 
 func _process(delta: float) -> void:
@@ -94,21 +96,22 @@ func _process(delta: float) -> void:
 	global_position = global_position.lerp(target_pos, clampf(delta * 15.0, 0.0, 1.0))
 	rotation.y = lerp_angle(rotation.y, target_yaw, clampf(delta * 15.0, 0.0, 1.0))
 	var base_st := state_flags & 0x0F
-	var is_crouched := (state_flags & 0x20) != 0
+	var is_crouched := (state_flags & NetworkManager.CROUCH_FLAG) != 0
+	var speed := _speed if _speed >= 0 else move_dist * 15.0
 	if _parachute_vis:
 		_parachute_vis.visible = (base_st == 2)
 	if _soldier_vis:
 		_soldier_vis.visible = (base_st != 0 and base_st != 4)
 	if _anim_player:
 		var anim_name := "rifle_idle"
-		if base_st == 1 or base_st == 2:
+		if base_st == 1 or base_st == 2 or (state_flags & NetworkManager.JUMP_FLAG) != 0:
 			anim_name = "pistol_jump"
 		elif is_crouched:
 			anim_name = "rifle_idle_crouching"
-		elif move_dist > 0.08:
+		elif speed > 0.6:
 			anim_name = "rifle_run_forward"
 		if _appearance > 0:
-			anim_name = Wardrobe.motion(anim_name, move_dist * 15.0)
+			anim_name = Wardrobe.motion(anim_name, speed)
 		if _anim_player.has_animation(anim_name) and _anim_player.current_animation != anim_name:
 			_anim_player.play(anim_name, 0.15)
 

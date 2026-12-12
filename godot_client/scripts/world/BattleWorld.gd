@@ -243,6 +243,10 @@ func _sync_remote_puppets() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var my_id := 1 if not NetworkManager.is_online else multiplayer.get_unique_id()
+	for pid in _remote_puppets.keys():
+		if not NetworkManager.peers_data.has(pid):
+			_remote_puppets[pid].queue_free()
+			_remote_puppets.erase(pid)
 	var rscript := load("res://scripts/player/RemotePlayerVisual.gd")
 	for pid in NetworkManager.peers_data.keys():
 		if pid == my_id or pid == 1 and NetworkManager.is_dedicated_server:

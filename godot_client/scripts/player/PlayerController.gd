@@ -933,8 +933,10 @@ func _emit_hud_and_net() -> void:
 			if is_instance_valid(v) and global_position.distance_to(v.global_position) < 6.5:
 				near_veh = true
 				break
-	var state_flags := state | ((1 << 4) if is_crouched else 0)
-	NetworkManager.push_local_state(global_position, cam_yaw, cam_pitch, hp, state_flags, active_weapon)
+	var state_flags := state | (NetworkManager.CROUCH_FLAG if is_crouched else 0)
+	if state == PlayState.ON_FOOT and not is_on_floor():
+		state_flags |= NetworkManager.JUMP_FLAG
+	NetworkManager.push_local_state(global_position, cam_yaw, cam_pitch, hp, state_flags, active_weapon, Vector2(velocity.x, velocity.z).length())
 
 	hud_updated.emit({
 		"hp": hp,

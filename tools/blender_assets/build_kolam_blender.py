@@ -334,7 +334,13 @@ def build_kolam_character(female=False):
             0.44,
         )
         path(pants, "rib", [(245, 1538, 132), (254, 1597, 146)], 51, 11)
-        path(belt, "violet", [(256, 1490, 80), (323, 1631, 143), (365, 1818, 96), (383, 1904, 85)], 16, 4)
+        path(
+            belt,
+            "violet",
+            [(244, 1480, 85), (316, 1560, 163), (323, 1631, 143), (365, 1818, 96), (383, 1904, 85)],
+            16,
+            4,
+        )
         path(belt, "metal", [(319, 1614, 148), (326, 1636, 147)], 21, 7)
         path(
             belt,
@@ -353,12 +359,16 @@ def build_kolam_character(female=False):
         x = 120 if s > 0 else 96
         y = 1710 if s > 0 else 1622
         path(
-            belt, "lime" if s > 0 else "violet", [(x, 1411, 181), (x + 6, 1500, 170), (x + 15, y, 160)], 17, 5
+            belt,
+            "lime" if s > 0 else "violet",
+            [(x, 1400, 174), (x + 3, 1450, 185), (x + 6, 1500, 193), (x + 11, 1588, 193), (x + 15, y, 182)],
+            17,
+            5,
         )
         path(
             belt,
             "metal",
-            [(x - 3, y - 6, 157), (x, y + 18, 158), (x + 28, y + 18, 158), (x + 32, y - 6, 157)],
+            [(x - 3, y - 6, 180), (x, y + 18, 181), (x + 28, y + 18, 181), (x + 32, y - 6, 180)],
             4,
         )
         # Angled high tops, layered outsole, perforated toe and laces.
@@ -753,11 +763,23 @@ def build_kolam_character(female=False):
                 mobj.vertex_groups[a].add([v.index], 1 - weight, "REPLACE")
                 mobj.vertex_groups[b].add([v.index], weight, "REPLACE")
                 continue
-            if is_strap:
-                leg_weight = max(0, min(0.77, (row - 1430) / 540))
-                mobj.vertex_groups["Hips_16"].add([v.index], 1 - leg_weight, "REPLACE")
-                bthigh = "ThighL_12" if co.x < 0 else "ThighR_15"
-                mobj.vertex_groups[bthigh].add([v.index], leg_weight, "REPLACE")
+            # Pockets, piping and the straps follow the same leg as their cloth.
+            # Blend only across joint bands, keeping both sides of each seam together.
+            if is_strap or mobj.name == pants:
+                thigh, shin, foot = (
+                    ("ThighL_12", "ShinL_11", "FootL_10")
+                    if co.x < 0
+                    else ("ThighR_15", "ShinR_14", "FootR_13")
+                )
+                if row < 1720:
+                    a, b, weight = "Hips_16", thigh, (row - 1400) / 190
+                elif row < 2030:
+                    a, b, weight = thigh, shin, (row - 1770) / 166
+                else:
+                    a, b, weight = shin, foot, (row - 2100) / 115
+                weight = max(0, min(1, weight))
+                mobj.vertex_groups[a].add([v.index], 1 - weight, "REPLACE")
+                mobj.vertex_groups[b].add([v.index], weight, "REPLACE")
                 continue
 
             # Keep torso/chest/hoodie front chest area locked away from arm bones
@@ -765,8 +787,6 @@ def build_kolam_character(female=False):
             dists = []
             for bname, ha, tb in bone_segs:
                 if torso_only and not bname.startswith(("Chest", "Spine", "Hips", "Neck")):
-                    continue
-                if mobj.name in (pants,) and not bname.startswith(("Hips", "Shin", "Thigh", "Foot")):
                     continue
                 d = pt_seg_dist(co, ha, tb)
                 dists.append((d, bname))
@@ -857,8 +877,10 @@ def build_kolam_character(female=False):
         arm_obj.pose.bones["ShinL_11"].rotation_euler = (0.85 * arc + 0.35, 0, 0)
         arm_obj.pose.bones["ThighR_15"].rotation_euler = (-0.35 * arc - 0.20, 0, 0)
         arm_obj.pose.bones["ShinR_14"].rotation_euler = (0.65 * arc + 0.30, 0, 0)
-        arm_obj.pose.bones["ArmL_2"].rotation_euler = (0.85 * arc, 0, -0.35 * arc)
-        arm_obj.pose.bones["ArmR_5"].rotation_euler = (0.85 * arc, 0, 0.35 * arc)
+        arm_obj.pose.bones["ForeL_1"].rotation_euler = (-0.78 * arc, 0, 0)
+        arm_obj.pose.bones["ForeR_4"].rotation_euler = (-0.88 * arc, 0, 0)
+        arm_obj.pose.bones["ArmL_2"].rotation_euler = (-0.48 * arc, 0, -0.20 * arc)
+        arm_obj.pose.bones["ArmR_5"].rotation_euler = (0.48 * arc, 0, 0.20 * arc)
 
     def pose_combat_aim(t):
         ph = 2.0 * math.pi * t

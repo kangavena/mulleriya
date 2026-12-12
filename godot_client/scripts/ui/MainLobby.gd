@@ -502,7 +502,7 @@ func _build_lobby_ui() -> void:
 	btn_vps.modulate = Color(0.50, 0.86, 1.0)
 	btn_vps.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", 0.7)
-		_status_lbl.text = "Connecting to VPS %s:%d..." % [GameConfig.vps_host, GameConfig.vps_udp_port]
+		_status_lbl.text = "Connecting to browser room…" if OS.has_feature("web") else "Connecting to VPS %s:%d..." % [GameConfig.vps_host, GameConfig.vps_udp_port]
 		NetworkManager.start_vps_client()
 	)
 	rvb.add_child(btn_vps)

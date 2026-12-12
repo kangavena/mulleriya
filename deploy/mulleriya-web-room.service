@@ -1,0 +1,20 @@
+[Unit]
+Description=Mulleriya Web multiplayer room
+After=network.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=mulleriya-web-room
+Environment=HOME=/var/lib/mulleriya-web-room
+WorkingDirectory=/var/lib/mulleriya-web-room
+ExecStart=/www/wwwroot/mulleriya/server_bin/web-room.x86_64 --headless -- --server --web-room --port=28779
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

@@ -1,7 +1,10 @@
 extends Node
-## Dual-mode ENet multiplayer manager: VPS Dedicated Server + Zero-Data Android Wi-Fi/Hotspot LAN + Offline AI.
+## WebSocket browser rooms, ENet dedicated/LAN games and offline AI.
 ## Uses COMPRESS_RANGE_CODER, 20 Hz binary PackedByteArray snapshots, and 250m Spatial-Grid AOI culling.
 
+const WEB_ROOM := "wss://kangavena.com/mulleriya-socket"
+const CROUCH_FLAG := 0x10
+const JUMP_FLAG := 0x20
 const DEFAULT_GAME_PORT := 27777
 const LAN_DISCOVERY_PORT := 47777
 const AOI_CELL_SIZE := 250.0
@@ -59,7 +62,7 @@ func _ready() -> void:
 			for a in args:
 				if a.begins_with("--port="):
 					port = int(a.split("=")[1])
-			call_deferred("start_dedicated_server", port)
+			call_deferred("start_web_server" if "--web-room" in args else "start_dedicated_server", port)
 
 
 func _process(delta: float) -> void:
@@ -106,10 +109,39 @@ func start_dedicated_server(port: int = DEFAULT_GAME_PORT) -> void:
 	print("[MULLERIYA SERVER] Headless Dedicated Server listening on UDP :%d (64 max players, AOI 250m)" % port)
 
 
+func start_web_server(port: int) -> void:
+	var peer := WebSocketMultiplayerPeer.new()
+	var err := peer.create_server(port, "127.0.0.1")
+	if err != OK:
+		push_error("Web room failed to bind: " + error_string(err))
+		get_tree().quit(1)
+		return
+	multiplayer.multiplayer_peer = peer
+	is_online = true
+	is_host = true
+	is_dedicated_server = true
+	_init_outposts_state()
+	print("[MULLERIYA] Browser room listening on localhost:", port)
+
+
+func join_web_room(url: String = WEB_ROOM) -> bool:
+	stop_network()
+	var peer := WebSocketMultiplayerPeer.new()
+	if not OS.has_feature("web"):
+		peer.handshake_headers = PackedStringArray(["User-Agent: Mulleriya-Godot/4.7.2"])
+	var err := peer.create_client(url)
+	if err != OK:
+		connection_failed.emit(error_string(err))
+		return false
+	multiplayer.multiplayer_peer = peer
+	is_online = true
+	GameConfig.network_mode = "vps"
+	return true
+
+
 func start_vps_client() -> bool:
 	if OS.has_feature("web"):
-		connection_failed.emit("Browser plays Solo/AI War cleanly! Use Android APK for UDP VPS War.")
-		return false
+		return join_web_room()
 	stop_network()
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_client(GameConfig.vps_host, GameConfig.vps_udp_port)
@@ -234,6 +266,7 @@ func start_offline_solo() -> void:
 
 
 func stop_network() -> void:
+	_local_state_cache.clear()
 	_lan_hosting = false
 	if _lan_broadcaster:
 		_lan_broadcaster.close()
@@ -343,8 +376,9 @@ func _on_server_disconnected() -> void:
 	server_disconnected.emit()
 
 
-func push_local_state(pos: Vector3, yaw: float, pitch: float, hp: float, state_flags: int, weapon_idx: int) -> void:
+func push_local_state(pos: Vector3, yaw: float, pitch: float, hp: float, state_flags: int, weapon_idx: int, speed: float = -1.0) -> void:
 	_local_state_cache = {
+		"speed": speed,
 		"appearance": GameConfig.appearance,
 		"style": GameConfig.avatar_style,
 		"pos": pos, "yaw": yaw, "pitch": pitch,
@@ -357,6 +391,7 @@ func push_local_state(pos: Vector3, yaw: float, pitch: float, hp: float, state_f
 		peers_data[my_id]["hp"] = hp
 		peers_data[my_id]["appearance"] = GameConfig.appearance
 		peers_data[my_id]["style"] = GameConfig.avatar_style
+		peers_data[my_id]["speed"] = speed
 		peers_data[my_id]["state"] = state_flags
 		peers_data[my_id]["weapon"] = weapon_idx
 
@@ -378,12 +413,16 @@ func _pack_snapshot(pid: int, d: Dictionary) -> PackedByteArray:
 	var appearance := Wardrobe.valid(int(d.get("appearance", 0)))
 	buf.encode_u8(24, appearance)
 	buf.encode_u8(25, 1 + Wardrobe.style_for(appearance, int(d.get("style", -1))))
+	# Horizontal speed in decimetres per second. Old packets use zero.
+	var speed := float(d.get("speed", -1.0))
+	buf.encode_u8(26, 0 if speed < 0 else 1 + clampi(roundi(speed * 10), 0, 254))
 	return buf
 
 
 func _unpack_snapshot(buf: PackedByteArray) -> Dictionary:
 	return {
 		"peer_id": buf.decode_s32(0),
+		"speed": (buf.decode_u8(26) - 1) * 0.1 if buf.size() >= 27 and buf.decode_u8(26) else -1.0,
 		"appearance": Wardrobe.valid(buf.decode_u8(24)) if buf.size() >= 25 else 0,
 		"style": buf.decode_u8(25) - 1 if buf.size() >= 26 else -1,
 		"pos": Vector3(buf.decode_float(4), buf.decode_float(8), buf.decode_float(12)),
@@ -465,7 +504,7 @@ func _rpc_peer_meta(pid: int, p_name: String, p_prov: String, p_role: String) ->
 
 @rpc("any_peer", "unreliable_ordered")
 func _rpc_client_snapshot(pkt: PackedByteArray) -> void:
-	if not multiplayer.is_server():
+	if pkt.size() != 28 or not multiplayer.is_server():
 		return
 	var sid := multiplayer.get_remote_sender_id()
 	var s := _unpack_snapshot(pkt)
@@ -478,12 +517,15 @@ func _rpc_client_snapshot(pkt: PackedByteArray) -> void:
 		peers_data[sid]["yaw"] = s["yaw"]
 		peers_data[sid]["pitch"] = s["pitch"]
 		peers_data[sid]["hp"] = s["hp"]
+		peers_data[sid]["speed"] = s["speed"]
 		peers_data[sid]["state"] = s["state"]
 		peers_data[sid]["weapon"] = s["weapon"]
 
 
 @rpc("authority", "unreliable_ordered")
 func _rpc_server_snapshot(pkt: PackedByteArray) -> void:
+	if pkt.size() != 28:
+		return
 	var s := _unpack_snapshot(pkt)
 	var pid := int(s["peer_id"])
 	if peers_data.has(pid):
