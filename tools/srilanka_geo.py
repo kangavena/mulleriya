@@ -647,6 +647,10 @@ def generate_all(out_dir: str):
         "landmarks": LANDMARKS,
         "trees": trees,
         "vehicles": vehicles,
+        # GPS-derived road centerlines are kept in world coordinates so the 3D client
+        # can render the same A-road network used by the splatmap and minimap.
+        "roads": [[{"x": round(float(x), 1), "z": round(float(z), 1)} for x, z in route] for route in HIGHWAYS],
+        "rivers": [[{"x": round(float(x), 1), "z": round(float(z), 1)} for x, z in route] for route in RIVERS],
         "prov_lookup_w": 120,
         "prov_lookup_h": 200,
         "prov_lookup": prov_lookup.ravel().tolist(),

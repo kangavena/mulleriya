@@ -12,11 +12,47 @@ var _foliage_batches: Array[MultiMeshInstance3D] = []
 
 func build_island() -> void:
 	_build_chunked_terrain()
+	_build_real_road_network()
 	_build_ocean_and_lakes()
 	_spawn_landmarks_outposts_and_loot()
 	_spawn_chunked_foliage()
 	apply_quality_settings()
 	GameConfig.settings_changed.connect(apply_quality_settings)
+
+
+func _build_real_road_network() -> void:
+	if DisplayServer.get_name() == "headless" or SriLankaGeo.roads.is_empty():
+		return
+	var verts := PackedVector3Array()
+	var indices := PackedInt32Array()
+	var road_width := 7.0
+	for route in SriLankaGeo.roads:
+		for i in range(route.size() - 1):
+			var a := Vector2(float(route[i]["x"]), float(route[i]["z"]))
+			var b := Vector2(float(route[i + 1]["x"]), float(route[i + 1]["z"]))
+			var d := (b - a).normalized()
+			var n := Vector2(-d.y, d.x) * road_width * 0.5
+			var base := verts.size()
+			verts.append(Vector3(a.x + n.x, SriLankaGeo.get_height_at(a.x + n.x, a.y + n.y) + 0.16, a.y + n.y))
+			verts.append(Vector3(a.x - n.x, SriLankaGeo.get_height_at(a.x - n.x, a.y - n.y) + 0.16, a.y - n.y))
+			verts.append(Vector3(b.x - n.x, SriLankaGeo.get_height_at(b.x - n.x, b.y - n.y) + 0.16, b.y - n.y))
+			verts.append(Vector3(b.x + n.x, SriLankaGeo.get_height_at(b.x + n.x, b.y + n.y) + 0.16, b.y + n.y))
+			indices.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var road := MeshInstance3D.new()
+	road.name = "AuthenticAClassRoadNetwork"
+	road.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color("#25282b")
+	material.roughness = 0.9
+	road.material_override = material
+	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(road)
 
 
 func _build_chunked_terrain() -> void:
