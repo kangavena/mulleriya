@@ -6,6 +6,19 @@ signal language_changed(lang: String)
 var ui_theme: Theme
 
 const STRINGS := {
+	"starter_male": {"en": "Male · Starter", "si": "පිරිමි · මූලික", "ta": "ஆண் · அடிப்படை"},
+	"starter_female": {"en": "Female · Starter", "si": "කාන්තා · මූලික", "ta": "பெண் · அடிப்படை"},
+	"classic_presets": {"en": "Classic presets", "si": "පෙර චරිත", "ta": "முந்தைய தோற்றங்கள்"},
+	"kit_mask": {"en": "Mask", "si": "වෙස් මුහුණ", "ta": "முகமூடி"},
+	"kit_hoodie": {"en": "Hoodie", "si": "හුඩිය", "ta": "ஹூடி"},
+	"kit_gloves": {"en": "Gloves", "si": "අත්වැසුම්", "ta": "கையுறைகள்"},
+	"kit_cargo": {"en": "Cargo pants", "si": "කාගෝ කලිසම", "ta": "கார்கோ கால்சட்டை"},
+	"kit_sneakers": {"en": "Sneakers", "si": "සපත්තු", "ta": "காலணிகள்"},
+	"kit_all": {"en": "Wear full kit", "si": "සම්පූර්ණ කට්ටලය අඳින්න", "ta": "முழு உடையையும் அணியவும்"},
+	"kit_reset": {"en": "Starter outfit", "si": "මූලික ඇඳුම", "ta": "அடிப்படை உடை"},
+	"kit_save": {"en": "Equip & save", "si": "ඇඳුම සුරකින්න", "ta": "அணிந்து சேமி"},
+	"kit_hint": {"en": "Rotate the model to inspect your look", "si": "චරිතය කරකවා ඇඳුම බලන්න", "ta": "தோற்றத்தைக் காண மாதிரியைச் சுழற்றவும்"},
+
 	"game_title": {
 		"en": "MULLERIYA | LANKA 9",
 		"si": "මුල්ලේරියා | ලංකා 9",

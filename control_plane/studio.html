@@ -402,6 +402,15 @@
       aside.models-panel { border-inline-end: none; border-block-end: 1px solid var(--border); }
       section.studio-panel { border-inline-start: none; border-block-start: 1px solid var(--border); }
     }
+      #wardrobe[hidden] {display:none}
+    #wardrobe {border-color:#556d4f; background:linear-gradient(130deg,#1d302d,#141e2e)}
+    #wardrobe strong, #kit-count {color:#c3f756}
+    #wardrobe small {color:var(--muted)}
+    #wardrobe button {font-size:12px;padding:8px}
+    #wardrobe button[aria-pressed=true] {background:#c3f756;color:#182416;border-color:#c3f756}
+    #pieces,.ward-actions {display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+    #pieces button:last-child {grid-column:span 2}
+    #kit-save {border-color:#b987ee}
   </style>
 </head>
 <body>
@@ -448,6 +457,17 @@
     </main>
 
     <section class="studio-panel">
+      <div id="wardrobe" class="card" hidden>
+        <div class="row" style="justify-content:space-between">
+          <strong>01 &nbsp; KOLAM</strong><span id="kit-count"></span>
+          <select id="body-type" aria-label="Avatar body"><option value="male">Male</option><option value="female">Female</option></select>
+        </div>
+        <div class="ward-actions"><button id="kit-base">Starter outfit</button><button id="kit-all">Full kit</button></div>
+        <div id="pieces"></div>
+        <div class="ward-actions"><button id="kit-save">Save look</button><button id="kit-load">Restore look</button></div>
+        <small>Studio preview · Saved on this browser</small>
+      </div>
+
       <div class="card">
         <div class="row" style="justify-content: space-between;">
           <p class="section-title">Objects &amp; Parts (Add / Remove)</p>
@@ -793,13 +813,129 @@
       }
     }
 
-    function loadModelUrl(url, label, sizeBytes = 0) {
+    const wardrobe = document.getElementById('wardrobe');
+    const slots = ['Mask', 'Hoodie', 'Gloves', 'Cargo pants', 'Sneakers'];
+    const avatars = {
+      male: ['avatar_male', 'kolam_character'],
+      female: ['avatar_female', 'kolam_female']
+    };
+    const pieces = [
+      ['Base_Head', 'Body_Undersuit', 'Mask_'],
+      ['Base_Top', 'Base_Arm', 'Cloth_Hoodie', 'Sleeve'],
+      ['Base_Hands', 'Body_Hands', 'Gear_Gloves'],
+      ['Base_Legs', 'Cloth_Cargo', 'Cloth_Pants'],
+      ['Base_Feet', 'Shoes_']
+    ];
+    let generation = 0;
+    let fitted = [];
+    let outfit = 31;
+    let bodyType = 'male';
+    const portraitFill = new THREE.DirectionalLight(0xfff4ee, 1.55);
+    portraitFill.position.set(-2, 1, 4);
+    portraitFill.visible = false;
+    scene.add(portraitFill);
+    const switches = slots.map((label, index) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.onclick = () => dress(outfit ^ (1 << index));
+      document.getElementById('pieces').append(button);
+      return button;
+    });
+    function dress(mask) {
+      outfit = mask;
+      for (const {node, slot, premium} of fitted) {
+        node.traverse(child => { child.visible = true; });
+        node.visible = Boolean(mask & (1 << slot)) === premium;
+      }
+      switches.forEach((button, i) => {
+        const on = Boolean(mask & (1 << i));
+        button.setAttribute('aria-pressed', String(on));
+        button.textContent = slots[i] + (on ? '  ✓' : '  +');
+      });
+      document.getElementById('kit-count').textContent = switches.filter(
+        b => b.getAttribute('aria-pressed') === 'true').length + ' / 5';
+      renderOutliner();
+      updateVisibleStats();
+    }
+    function chooseBody(gender, mask) {
+      const model = allModels.find(m => m.name === avatars[gender][Number(mask !== 0)]);
+      if (model) selectModel(model, mask);
+    }
+    document.getElementById('body-type').onchange = e => chooseBody(e.target.value, outfit);
+    document.getElementById('kit-base').onclick = () => dress(0);
+    document.getElementById('kit-all').onclick = () => dress(31);
+    document.getElementById('kit-save').onclick = () => {
+      localStorage.setItem('mulleriya.outfit.1', JSON.stringify({bodyType, outfit}));
+      setLog('Look saved in this browser.');
+    };
+    document.getElementById('kit-load').onclick = () => {
+      let pick;
+      try { pick = JSON.parse(localStorage.getItem('mulleriya.outfit.1') || 'null'); }
+      catch { setLog('Saved look unavailable. Save a new look.'); return; }
+      if (pick && Object.hasOwn(avatars, pick.bodyType) && Number.isInteger(pick.outfit)) {
+        chooseBody(pick.bodyType, pick.outfit & 31);
+      } else setLog('Save a look first.');
+    };
+    // Share the starter skeleton. Animating two independent rigs causes drift.
+    function attachKit(base, kit) {
+      const bones = new Map();
+      base.traverse(node => { if (node.isBone) bones.set(node.name, node); });
+      const kitParts = [];
+      kit.traverse(node => {
+        if (pieces.some(group => group.some(prefix => node.name.startsWith(prefix))) &&
+            !pieces.some(group => group.some(prefix => node.parent?.name.startsWith(prefix)))) {
+          kitParts.push(node);
+        }
+      });
+      const skeletons = new Set();
+      for (const part of kitParts) {
+        part.traverse(child => { if (child.isSkinnedMesh) skeletons.add(child.skeleton); });
+        base.add(part);
+      }
+      for (const rig of skeletons) {
+        rig.bones = rig.bones.map(b => {
+          if (!bones.has(b.name)) throw Error('Incompatible joint ' + b.name);
+          return bones.get(b.name);
+        });
+      }
+      const result = [];
+      base.traverse(node => {
+        const slot = pieces.findIndex(group => group.some(prefix => node.name.startsWith(prefix)));
+        if (slot >= 0 && !pieces[slot].some(p => node.parent?.name.startsWith(p))) {
+          result.push({node, slot, premium: !node.name.startsWith('Base_')});
+        }
+      });
+      return result;
+    }
+
+    async function loadModelUrl(url, label, sizeBytes = 0, gender = '', mask = 0) {
+      const ticket = ++generation;
       setLog(`Loading ${label}...`);
-      currentSizeBytes = sizeBytes;
-      loader.load(
-        url,
-        (gltf) => {
-          if (currentRoot) scene.remove(currentRoot);
+      try {
+          const files = gender ? avatars[gender].map(name => allModels.find(m => m.name === name))
+                               : [{url, sizeBytes}];
+          const [gltf, kit] = await Promise.all(files.map(m => loader.loadAsync(m.url)));
+          if (ticket !== generation) return;
+          currentSizeBytes = files.reduce((total, m) => total + m.sizeBytes, 0);
+          fitted = kit ? attachKit(gltf.scene, kit.scene) : [];
+          wardrobe.hidden = !gender;
+          portraitFill.visible = Boolean(gender);
+          renderer.toneMappingExposure = gender ? 1.35 : 1.08;
+          if (gender) {
+            bodyType = gender;
+            document.getElementById('body-type').value = gender;
+          }
+          if (currentRoot) {
+            scene.remove(currentRoot);
+            currentRoot.traverse(node => {
+              node.geometry?.dispose();
+              if (node.isSkinnedMesh) node.skeleton.dispose();
+              for (const material of [].concat(node.material || [])) {
+                Object.values(material).forEach(t => { if (t?.isTexture) t.dispose(); });
+                material.dispose();
+              }
+            });
+          }
           if (skeletonHelper) { scene.remove(skeletonHelper); skeletonHelper = null; }
           animMixer = null;
 
@@ -895,7 +1031,9 @@
             }
           });
 
-          partNodes = collectPartGroups(currentRoot);
+          partNodes = gender ? fitted.map(({node}) => ({
+            node, label: node.name, tris: countNodeTris(node).tris
+          })) : collectPartGroups(currentRoot);
           renderOutliner();
 
           currentMaterials = Array.from(matMap.values());
@@ -905,18 +1043,28 @@
           document.getElementById('hud-name').textContent = label;
           updateVisibleStats();
           setLog(`Loaded ${label} (${partNodes.length} toggleable object groups)`);
-        },
-        undefined,
-        (err) => {
-          setLog(`Failed to load ${label}: ${err.message || err}`);
-        }
-      );
+          if (gender) {
+            dress(mask);
+            camera.position.set(0, 1.02, 2.85);
+            controls.target.set(0, .94, 0);
+            controls.update();
+          }
+      } catch (err) {
+        if (ticket === generation) setLog('Load failed · ' + err.message);
+      }
     }
 
-    async function selectModel(m) {
+    async function selectModel(m, mask) {
+      const gender = Object.keys(avatars).find(g => avatars[g].includes(m.name));
+      if (gender) {
+        document.querySelector('#sculta-code').value = '# Rigged Blender asset · use the wardrobe to change clothing';
+        document.querySelector('#sculta-name').value = m.name;
+        loadModelUrl(m.url, m.file, m.sizeBytes, gender, mask ?? (m.name.startsWith('avatar_') ? 0 : 31));
+      }
       document.querySelectorAll('.model-item').forEach((el) => el.classList.toggle('active', el.dataset.rel === m.relPath));
       document.getElementById('sculta-name').value = m.name;
 
+      if (gender) return;
       if (m.hasSculta) {
         const res = await fetch(`../api/sculta/source?name=${encodeURIComponent(m.name)}`);
         if (res.ok) {
@@ -998,6 +1146,12 @@
       const res = await fetch('../api/models');
       const data = await res.json();
       allModels = data.models || [];
+      for (const m of allModels) {
+        if (Object.values(avatars).flat().includes(m.name)) {
+          m.category = 'Main Characters';
+          m.hasSculta = false;
+        }
+      }
       categoryOrder = data.categories || ['Main Characters'];
       renderCategorizedModels(document.getElementById('model-filter').value);
       renderRefs(data.refs || []);
@@ -1008,6 +1162,10 @@
     }
 
     async function runSculta(save) {
+      if (Object.values(avatars).flat().includes(document.getElementById('sculta-name').value.trim())) {
+        setLog('Use Blender to edit a rigged avatar. Choose a new name for a Sculta model.');
+        return;
+      }
       const name = document.getElementById('sculta-name').value.trim() || 'preview_model';
       const script = document.getElementById('sculta-code').value;
       setLog(save ? `Building & saving ${name}.glb...` : `Building preview for ${name}...`);
@@ -1026,18 +1184,21 @@
     }
 
     document.getElementById('btn-parts-all').addEventListener('click', () => {
+      if (fitted.length) return dress(31);
       for (const p of partNodes) p.node.visible = true;
       renderOutliner();
       updateVisibleStats();
     });
 
     document.getElementById('btn-parts-body').addEventListener('click', () => {
+      if (fitted.length) return dress(0);
       for (const p of partNodes) p.node.visible = p.label.toLowerCase().includes('body');
       renderOutliner();
       updateVisibleStats();
     });
 
     document.getElementById('btn-parts-mask').addEventListener('click', () => {
+      if (fitted.length) return dress(outfit ^ 1);
       const masks = partNodes.filter((p) => p.label.toLowerCase().includes('mask'));
       if (!masks.length) return;
       const anyOn = masks.some((p) => p.node.visible);

@@ -167,33 +167,8 @@ func _build_3d_lobby_showcase() -> void:
 		rl.scale = Vector3.ONE * 0.46
 		_showcase_pivot.add_child(rl)
 
-	var soldier_s := load("res://assets/models/henry_soldier/scene.gltf") as PackedScene
-	if soldier_s:
-		var sol := soldier_s.instantiate()
-		_showcase_soldier = sol
-		sol.position = Vector3(1.05, 0.0, 1.55)
-		sol.rotation.y = 2.65
-		_showcase_pivot.add_child(sol)
-		var ap := sol.find_child("AnimationPlayer", true, false) as AnimationPlayer
-		if ap and ap.has_animation("rifle_idle_aiming"):
-			var anim := ap.get_animation("rifle_idle_aiming")
-			if anim: anim.loop_mode = Animation.LOOP_LINEAR
-			ap.play("rifle_idle_aiming")
-		CharacterCustomizer.apply_character_look(sol, GameConfig.char_preset, GameConfig.char_headgear, GameConfig.char_vest, GameConfig.char_tint)
-		GameConfig.settings_changed.connect(func():
-			if is_instance_valid(_showcase_soldier):
-				CharacterCustomizer.apply_character_look(_showcase_soldier, GameConfig.char_preset, GameConfig.char_headgear, GameConfig.char_vest, GameConfig.char_tint)
-		)
-		var skel := sol.find_child("Skeleton3D", true, false) as Skeleton3D
-		var rifle_s := load("res://assets/models/t56_rifle.gltf") as PackedScene
-		if skel and rifle_s:
-			var ba := BoneAttachment3D.new()
-			ba.bone_name = "HandR_3"
-			skel.add_child(ba)
-			var rf := rifle_s.instantiate()
-			rf.position = Vector3(0.0, 0.06, 0.02)
-			rf.rotation_degrees = Vector3(85.0, 0.0, 0.0)
-			ba.add_child(rf)
+	_refresh_showcase()
+	GameConfig.settings_changed.connect(_refresh_showcase)
 
 	var tuktuk_s := load("res://assets/models/tuktuk.gltf") as PackedScene
 	if tuktuk_s:
@@ -213,6 +188,40 @@ func _build_3d_lobby_showcase() -> void:
 			pm.rotation.y = float(p_spec["ry"])
 			pm.scale = Vector3.ONE * float(p_spec["sc"])
 			_showcase_pivot.add_child(pm)
+
+
+func _refresh_showcase() -> void:
+	if is_instance_valid(_showcase_soldier):
+		_showcase_soldier.free()
+	if GameConfig.appearance != 0:
+		_showcase_soldier = Wardrobe.create(GameConfig.appearance)
+		_showcase_soldier.position = Vector3(1.05, 0, 1.55)
+		_showcase_soldier.rotation.y = -0.3
+		_showcase_pivot.add_child(_showcase_soldier)
+		return
+	var soldier_s := load("res://assets/models/henry_soldier/scene.gltf") as PackedScene
+	if soldier_s:
+		var sol := soldier_s.instantiate()
+		_showcase_soldier = sol
+		sol.position = Vector3(1.05, 0.0, 1.55)
+		sol.rotation.y = 2.65
+		_showcase_pivot.add_child(sol)
+		var ap := sol.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if ap and ap.has_animation("rifle_idle_aiming"):
+			var anim := ap.get_animation("rifle_idle_aiming")
+			if anim: anim.loop_mode = Animation.LOOP_LINEAR
+			ap.play("rifle_idle_aiming")
+		CharacterCustomizer.apply_character_look(sol, GameConfig.char_preset, GameConfig.char_headgear, GameConfig.char_vest, GameConfig.char_tint)
+		var skel := sol.find_child("Skeleton3D", true, false) as Skeleton3D
+		var rifle_s := load("res://assets/models/t56_rifle.gltf") as PackedScene
+		if skel and rifle_s:
+			var ba := BoneAttachment3D.new()
+			ba.bone_name = "HandR_3"
+			skel.add_child(ba)
+			var rf := rifle_s.instantiate()
+			rf.position = Vector3(0.0, 0.06, 0.02)
+			rf.rotation_degrees = Vector3(85.0, 0.0, 0.0)
+			ba.add_child(rf)
 
 
 func _process(delta: float) -> void:

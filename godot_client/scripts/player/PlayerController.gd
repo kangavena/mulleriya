@@ -102,11 +102,15 @@ func _ready() -> void:
 
 
 func _build_visual_rig() -> void:
-	var s_scene := load("res://assets/models/henry_soldier/scene.gltf") as PackedScene
-	if s_scene:
-		_soldier_model = s_scene.instantiate()
+	_soldier_model = Wardrobe.create(GameConfig.appearance)
+	if _soldier_model:
+		_soldier_model.rotation.y = PI
+	else:
+		_soldier_model = load("res://assets/models/henry_soldier/scene.gltf").instantiate()
+	if _soldier_model:
 		_visual_root.add_child(_soldier_model)
-		CharacterCustomizer.apply_character_look(_soldier_model, GameConfig.char_preset, GameConfig.char_headgear, GameConfig.char_vest, GameConfig.char_tint)
+		if GameConfig.appearance == 0:
+			CharacterCustomizer.apply_character_look(_soldier_model, GameConfig.char_preset, GameConfig.char_headgear, GameConfig.char_vest, GameConfig.char_tint)
 		for ln in ["Torso", "Head", "ArmL", "ArmR", "LegL", "LegR"]:
 			var found := _soldier_model.find_child(ln, true, false)
 			if found:
@@ -116,7 +120,7 @@ func _build_visual_rig() -> void:
 		if _anim_player:
 			for aname in _anim_player.get_animation_list():
 				var anim := _anim_player.get_animation(aname)
-				if anim and not ("death" in aname) and not ("jump" in aname):
+				if anim and not ("death" in aname) and not ("jump" in aname.to_lower()):
 					anim.loop_mode = Animation.LOOP_LINEAR
 			if _anim_player.has_animation("rifle_idle"):
 				_anim_player.play("rifle_idle")
@@ -504,6 +508,8 @@ func _animate_soldier(delta: float) -> void:
 				target_anim = "rifle_run_right" if r_dot >= 0.0 else "rifle_run_left"
 		elif is_ads or touch_firing:
 			target_anim = "rifle_idle_aiming"
+		if GameConfig.appearance != 0:
+			target_anim = Wardrobe.motion(target_anim, speed2d)
 		if _anim_player.has_animation(target_anim) and _anim_player.current_animation != target_anim:
 			_anim_player.play(target_anim, 0.15)
 		return

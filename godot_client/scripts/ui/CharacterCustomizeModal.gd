@@ -1,6 +1,13 @@
 extends CanvasLayer
-## Interactive 3D Character Customization Studio (6 Sri Lankan Characters + Mix-and-Match Gear).
+## Modular avatar turntable and the six classic presets.
 
+var _kit_panel: VBoxContainer
+var _legacy_panel: VBoxContainer
+var _toggles: Array[CheckButton] = []
+var _body := 0
+var _mask := 0
+var _reset: Button
+var _dressed: Node3D
 var _root: Control
 var _preview_pivot: Node3D
 var _preview_soldier: Node3D
@@ -20,6 +27,8 @@ var _sel_tint: int = 0
 
 func _ready() -> void:
 	layer = 32
+	_body = 2 if GameConfig.appearance == 0 else int(GameConfig.appearance > 32)
+	_mask = maxi(0, GameConfig.appearance - 1) & Wardrobe.FULL
 	_sel_preset = GameConfig.char_preset
 	_sel_head = GameConfig.char_headgear
 	_sel_vest = GameConfig.char_vest
@@ -112,23 +121,56 @@ func _build_ui() -> void:
 	_char_sub_lbl.add_theme_color_override("font_color", Color(0.75, 0.82, 0.90))
 	right_vb.add_child(_char_sub_lbl)
 
+	var mode := OptionButton.new()
+	mode.add_item(Localization.tr_key("starter_male"))
+	mode.add_item(Localization.tr_key("starter_female"))
+	mode.add_item(Localization.tr_key("classic_presets"))
+	mode.select(_body)
+	mode.item_selected.connect(func(index: int):
+		_body = index
+		_refresh_preview()
+	)
+	right_vb.add_child(mode)
+
+	_kit_panel = VBoxContainer.new()
+	_kit_panel.add_theme_constant_override("separation", 8)
+	right_vb.add_child(_kit_panel)
+	for i in Wardrobe.SLOTS.size():
+		var toggle := CheckButton.new()
+		toggle.text = Localization.tr_key("kit_" + Wardrobe.SLOTS[i])
+		toggle.custom_minimum_size.y = 42
+		toggle.toggled.connect(func(on: bool):
+			_mask = (_mask | (1 << i)) if on else (_mask & ~(1 << i))
+			_refresh_preview()
+		)
+		_kit_panel.add_child(toggle)
+		_toggles.append(toggle)
+	var full := Button.new()
+	full.text = Localization.tr_key("kit_all")
+	full.pressed.connect(func():
+		_mask = Wardrobe.FULL
+		_refresh_preview()
+	)
+	_kit_panel.add_child(full)
+	_legacy_panel = VBoxContainer.new()
+	right_vb.add_child(_legacy_panel)
 	var sec1 := Label.new()
 	sec1.text = "SELECT SRI LANKAN FIGHTER (6 ICONIC PRESETS):"
 	sec1.add_theme_font_size_override("font_size", 14)
-	right_vb.add_child(sec1)
+	_legacy_panel.add_child(sec1)
 
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
-	right_vb.add_child(grid)
+	_legacy_panel.add_child(grid)
 
 	_preset_btns.clear()
 	for p in CharacterCustomizer.CHARACTER_PRESETS:
 		var idx: int = int(p["id"])
 		var b := Button.new()
 		b.text = str(p["name"])
-		b.custom_minimum_size = Vector2(290, 46)
+		b.custom_minimum_size = Vector2(290, 36)
 		b.pressed.connect(func():
 			AudioManager.play_sfx("ui_click", 0.5)
 			_sel_preset = idx
@@ -140,24 +182,24 @@ func _build_ui() -> void:
 	var sec2 := Label.new()
 	sec2.text = "CUSTOMIZE HEADGEAR, ARMOR & ACCENT TINT (MIX & MATCH):"
 	sec2.add_theme_font_size_override("font_size", 14)
-	right_vb.add_child(sec2)
+	_legacy_panel.add_child(sec2)
 
 	# Headgear row
-	_head_opt = _make_option_row(right_vb, "Headgear / Mask:", CharacterCustomizer.HEADGEAR_OPTIONS, _sel_head, func(val: int):
+	_head_opt = _make_option_row(_legacy_panel, "Headgear / Mask:", CharacterCustomizer.HEADGEAR_OPTIONS, _sel_head, func(val: int):
 		_sel_head = val
 		_refresh_preview()
 	)
-	_vest_opt = _make_option_row(right_vb, "Chest Armor / Vest:", CharacterCustomizer.VEST_OPTIONS, _sel_vest, func(val: int):
+	_vest_opt = _make_option_row(_legacy_panel, "Chest Armor / Vest:", CharacterCustomizer.VEST_OPTIONS, _sel_vest, func(val: int):
 		_sel_vest = val
 		_refresh_preview()
 	)
-	_tint_opt = _make_option_row(right_vb, "Color Accent Tint:", CharacterCustomizer.TINT_OPTIONS, _sel_tint, func(val: int):
+	_tint_opt = _make_option_row(_legacy_panel, "Color Accent Tint:", CharacterCustomizer.TINT_OPTIONS, _sel_tint, func(val: int):
 		_sel_tint = val
 		_refresh_preview()
 	)
 
 	var hint := Label.new()
-	hint.text = "Tip: Drag on the 3D character preview to inspect 360°!"
+	hint.text = Localization.tr_key("kit_hint")
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.add_theme_color_override("font_color", Color(0.65, 0.72, 0.80))
 	right_vb.add_child(hint)
@@ -168,10 +210,11 @@ func _build_ui() -> void:
 	main_vb.add_child(act_hb)
 
 	var reset_btn := Button.new()
-	reset_btn.text = "↺ RESET TO PRESET GEAR"
+	_reset = reset_btn
 	reset_btn.custom_minimum_size = Vector2(240, 46)
 	reset_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", 0.5)
+		_mask = 0
 		_sel_head = -1
 		_sel_vest = -1
 		_sel_tint = 0
@@ -187,11 +230,12 @@ func _build_ui() -> void:
 	act_hb.add_child(sp)
 
 	var save_btn := Button.new()
-	save_btn.text = "✓ EQUIP & SAVE CHARACTER"
+	save_btn.text = Localization.tr_key("kit_save")
 	save_btn.custom_minimum_size = Vector2(280, 48)
 	save_btn.modulate = Color(0.25, 0.95, 0.45)
 	save_btn.pressed.connect(func():
 		AudioManager.play_sfx("ui_click", 0.7)
+		GameConfig.appearance = 0 if _body == 2 else Wardrobe.encode(_body == 1, _mask)
 		GameConfig.char_preset = _sel_preset
 		GameConfig.char_headgear = _sel_head
 		GameConfig.char_vest = _sel_vest
@@ -264,6 +308,7 @@ func _build_preview_scene(svp: SubViewport) -> void:
 	root3d.add_child(rim_light)
 
 	var cam := Camera3D.new()
+	cam.fov = 40
 	cam.look_at_from_position(Vector3(0.0, 1.08, 3.15), Vector3(0.0, 0.96, 0.0), Vector3.UP)
 	cam.current = true
 	root3d.add_child(cam)
@@ -280,6 +325,8 @@ func _build_preview_scene(svp: SubViewport) -> void:
 	ped.position.y = -0.07
 	_preview_pivot.add_child(ped)
 
+
+func _load_classic() -> void:
 	var s_sc := load("res://assets/models/henry_soldier/scene.gltf") as PackedScene
 	if s_sc:
 		_preview_soldier = s_sc.instantiate()
@@ -303,6 +350,23 @@ func _build_preview_scene(svp: SubViewport) -> void:
 
 
 func _refresh_preview() -> void:
+	_kit_panel.visible = _body != 2
+	_legacy_panel.visible = _body == 2
+	_reset.text = Localization.tr_key("kit_reset") if _body != 2 else "RESET TO PRESET GEAR"
+	if _body != 2 and is_instance_valid(_preview_soldier):
+		_preview_soldier.free()
+	if is_instance_valid(_dressed):
+		_dressed.free()
+	if _body != 2:
+		_char_title_lbl.text = "01  ·  KOLAM"
+		_char_sub_lbl.text = Localization.tr_key("starter_female" if _body == 1 else "starter_male")
+		for i in _toggles.size():
+			_toggles[i].set_pressed_no_signal((_mask & (1 << i)) != 0)
+		_dressed = Wardrobe.create(Wardrobe.encode(_body == 1, _mask))
+		_preview_pivot.add_child(_dressed)
+		return
+	if not is_instance_valid(_preview_soldier):
+		_load_classic()
 	var p: Dictionary = CharacterCustomizer.CHARACTER_PRESETS[clampi(_sel_preset, 0, CharacterCustomizer.CHARACTER_PRESETS.size() - 1)]
 	_char_title_lbl.text = str(p["name"])
 	_char_sub_lbl.text = str(p["sub"])

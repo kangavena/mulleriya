@@ -33,9 +33,14 @@ def materials():
             "cotton",
             0.84,
             0.045 * noise + 0.08 * weave,
-            "hood:292931 rib:1a191f cargo:212126 pocket:303036 lime:c3f756 violet:8745a5",
+            "hood:292931 rib:1a191f cargo:212126 pocket:303036 lime:c3f756 violet:8745a5 ocean:24636b ink:192330 denim:334254 amber:ffae47",
         ),
-        ("leather", 0.52, 0.045 * noise, "boot:18171c plum:633573 sand:e3dbce skin:b97257 pad:483f36"),
+        (
+            "leather",
+            0.52,
+            0.045 * noise,
+            "boot:18171c plum:633573 sand:e3dbce skin:b97257 pad:483f36 lip:813d32 hair:211717",
+        ),
         (
             "lacquer",
             0.34,
@@ -70,7 +75,9 @@ def materials():
     return result
 
 
-def build_kolam_character():
+def build_kolam_character(female=False):
+    gender = "female" if female else "male"
+    kit_name = "kolam_female" if female else "kolam_character"
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = materials()
     parts = {}
@@ -529,6 +536,211 @@ def build_kolam_character():
             surface(crown, colors, rings)
     line(crown, "gold", [(0, 372, 89), (0, 305, 94), (0, 245, 99), (0, 185, 100)], [21, 35, 23, 2], None, 16)
 
+    # Five replacement regions share joint names, wrist, neck and ankle seams.
+    # A dressed starter avatar can be loaded on its own without the paid assets.
+    head, shirt, jeans, hand, trainer = "Base_Head", "Base_Top", "Base_Legs", "Base_Hands", "Base_Feet"
+    chin = 39 if female else 53
+    loft(
+        head,
+        "skin",
+        [
+            (334, 0, -12, 54, 64),
+            (371, 0, -8, 92, 95),
+            (424, 0, 0, 101, 108),
+            (470, 0, 2, 97, 105),
+            (514, 0, 9, 83, 94),
+            (558, 0, 24, chin + 12, 73),
+            (580, 0, 50, chin, 46),
+            (587, 0, 59, 24, 30),
+        ],
+        32,
+    )
+    loft(
+        head,
+        "hair",
+        [
+            (297, 0, -15, 29, 39),
+            (312, 0, -15, 82, 86),
+            (359, 0, -16, 108, 111),
+            (396, 0, -23, 106, 108),
+            (433, 0, -45, 103, 87),
+            (494, 0, -68, 82, 49),
+        ],
+        32,
+        2,
+    )
+    if female:
+        oval(head, "hair", 0, 342, -119, 79, 77, 75, 20)
+        line(head, "hair", [(-8, 336, 84), (22, 367, 101), (78, 394, 78), (97, 451, 39)], [27, 21, 14, 6], 16)
+    else:
+        line(
+            head,
+            "hair",
+            [(-85, 370, 44), (-36, 338, 81), (39, 339, 79), (88, 364, 42)],
+            [19, 35, 32, 14],
+            29,
+            16,
+        )
+    loft(
+        head,
+        "skin",
+        [(423, 0, 99, 8, 7), (478, 0, 111, 12, 17), (489, 0, 116, 17, 14), (496, 0, 111, 11, 8)],
+        12,
+    )
+    for s in (-1, 1):
+        oval(head, "skin", 98 * s, 458, 0, 15, 32, 20)
+        oval(head, "lip", 102 * s, 458, 15, 7, 18, 5)
+        oval(head, "sand", 39 * s, 443, 99, 20, 7, 5)
+        oval(head, "hair", 38 * s, 443, 103, 7, 7, 4)
+        oval(head, "shine", 36 * s, 441, 107, 1.6, 1.6, 1.5, 6)
+        line(head, "hair", [(18 * s, 425, 107), (46 * s, 415, 100), (69 * s, 422, 81)], [4, 6, 2], 5)
+        line(head, "hair", [(18 * s, 444, 104), (39 * s, 435, 104), (61 * s, 439, 97)], [1, 2, 1])
+        line(head, "lip", [(0, 523, 106), (9 * s, 520, 106), (32 * s, 517, 99)], [4, 5, 1])
+        line(head, "hair", [(86 * s, 370, 61), (98 * s, 402, 39), (96 * s, 443, 27)], [15, 11, 4])
+    oval(head, "lip", 0, 528, 103, 22, 5, 5)
+    loft(head, "skin", [(495, 0, 0, 68, 72), (595, 0, 0, 73, 81), (664, 0, 0, 119, 99)])
+    waist = 181 if female else 218
+    loft(
+        shirt,
+        "ocean",
+        [
+            (601, 0, 0, 92, 104),
+            (638, 0, 0, 204, 123),
+            (705, 0, 0, 269, 133),
+            (828, 0, 0, 251, 166 if female else 149),
+            (925, 0, 0, 234, 141),
+            (1065, 0, 0, waist, 125),
+            (1180, 0, 0, waist + 6, 133),
+            (1340, 0, 0, 249, 159),
+            (1396, 0, 0, 244, 154),
+        ],
+        32,
+        2,
+        0.92,
+    )
+    loft(shirt, "ink", [(594, 0, 0, 95, 105), (610, 0, 0, 108, 113), (621, 0, 0, 119, 116)], 24)
+    loft(shirt, "ink", [(1366, 0, 0, 252, 166), (1403, 0, 0, 255, 171)], 28)
+    line(
+        shirt, "amber", [(89, 801, 155), (114, 777, 148), (139, 801, 140), (114, 825, 148), (89, 801, 155)], 5
+    )
+    loft(
+        jeans,
+        "denim",
+        [(1365, 0, 0, 225, 112), (1450, 0, 0, 253, 144), (1550, 0, 0, 208, 93), (1580, 0, 0, 55, 55)],
+        28,
+    )
+    for s in (-1, 1):
+        arm = "Base_Arm" + str(s)
+        side(
+            arm,
+            "skin",
+            [
+                (745, 260, 0, 80, 87),
+                (871, 318, 0, 76, 80),
+                (1020, 373, 13, 60, 67),
+                (1098, 389, 21, 70, 72),
+                (1242, 402, 28, 53, 60),
+                (1390, 406, 38, 43, 48),
+            ],
+            20,
+        )
+        side(
+            arm,
+            "ocean",
+            [(650, 212, 0, 42, 61), (694, 244, 0, 79, 98), (778, 285, 4, 91, 103), (883, 321, 7, 86, 94)],
+            24,
+            2,
+        )
+        side(arm, "amber", [(857, 314, 7, 89, 99), (870, 318, 7, 89, 99)])
+        side(hand, "skin", [(1346, 406, 38, 43, 46), (1410, 406, 45, 57, 51), (1468, 408, 45, 49, 39)])
+        for j in range(5):
+            x = 350 if not j else 368 + 21 * j
+            y = 1431 if not j else 1495 - abs(2 - j) * 6
+            path(
+                hand,
+                "skin",
+                [
+                    (x + 14 if not j else x, 1405, 53),
+                    (x, y, 58),
+                    (x - 7, y + 24, 57),
+                    (x - 27, y + 42, 42),
+                    (x - 36, y + 46, 30),
+                ],
+                [15, 12, 11, 10, 5],
+            )
+        side(
+            jeans,
+            "denim",
+            [
+                (1378, 120, 0, 122, 127),
+                (1510, 133, 0, 134, 144),
+                (1690, 165, 0, 114, 118),
+                (1850, 188, 0, 86, 88),
+                (1935, 192, 0, 96, 96),
+                (2070, 202, 0, 83, 83),
+                (2213, 215, 0, 67, 66),
+            ],
+            24,
+            3,
+        )
+        side(jeans, "ink", [(2148, 211, 0, 74, 75), (2217, 215, 0, 69, 72)])
+        path(jeans, "ocean", [(231, 1490, 92), (259, 1690, 73), (257, 1860, 62), (267, 2077, 52)], 4)
+        side(trainer, "sand", [(2378, 250, 69, 94, 159), (2428, 250, 69, 95, 160)], 22, 0, 0.79)
+        side(
+            trainer,
+            "ink",
+            [
+                (2178, 217, 0, 69, 78),
+                (2250, 220, 12, 75, 92),
+                (2322, 249, 66, 92, 151),
+                (2386, 250, 69, 95, 161),
+            ],
+            24,
+            0,
+            0.82,
+        )
+        path(trainer, "amber", [(176, 2280, 88), (204, 2316, 185), (239, 2355, 215)], 11, 7)
+        for j in range(4):
+            path(
+                trainer,
+                "sand",
+                [
+                    (187 + 8 * j, 2246 + j * 23, 101 + j * 37),
+                    (223 + 8 * j, 2252 + j * 23, 111 + j * 37),
+                    (263 + 8 * j, 2246 + j * 23, 97 + j * 37),
+                ],
+                5,
+            )
+
+    # Fit the same design to the second body with a narrower shoulder line,
+    # shaped waist and a wider hip. Positions are shared across garment seams.
+    for name, (verts, _, _, _) in parts.items():
+        for v in verts:
+            y = 2435 - v.z / S
+            if name == boot:
+                # Narrow the last, turn the toes outward and preserve ankle alignment.
+                sign = 1 if v.x > 0 else -1
+                v.x = sign * (212 * S + (abs(v.x) - 212 * S) * 0.74)
+                v.y *= 0.82
+                v.z = (v.z - 9 * S) * 0.89 + 9 * S
+            if name in (boot, trainer):
+                sign = 1 if v.x > 0 else -1
+                dx = abs(v.x) - 215 * S
+                angle = 0.24
+                v.x = sign * (215 * S + math.cos(angle) * dx - math.sin(angle) * v.y)
+                v.y = math.sin(angle) * dx + math.cos(angle) * v.y
+            if female:
+                width = np.interp(
+                    y,
+                    [300, 570, 720, 1050, 1240, 1480, 1710, 2100, 2435],
+                    [0.94, 0.94, 0.87, 0.84, 0.9, 1.04, 1, 0.95, 0.94],
+                )
+                if name.startswith(("Sleeve", "Base_Arm")) or name in (hand, glove, "Body_Hands"):
+                    width = 0.887
+                v.x *= width
+                v.y *= 0.94
+                v.z *= 0.947
+
     modular_meshes = []
     for name, (verts, faces, keys, uvs) in parts.items():
         mesh = bpy.data.meshes.new(name)
@@ -557,7 +769,23 @@ def build_kolam_character():
     def add_bone(name, head, tail, parent=None, connect=False):
         b = eb.new(name)
         b.head = Vector(head)
+        if female:
+            b.head = Vector(
+                (
+                    head[0] * (0.98 if name.startswith(("Thigh", "Shin", "Foot")) else 0.89),
+                    head[1] * 0.94,
+                    head[2] * 0.947,
+                )
+            )
         b.tail = Vector(tail)
+        if female:
+            b.tail = Vector(
+                (
+                    tail[0] * (0.98 if name.startswith(("Thigh", "Shin", "Foot")) else 0.89),
+                    tail[1] * 0.94,
+                    tail[2] * 0.947,
+                )
+            )
         if parent:
             b.parent = parent
             b.use_connect = connect
@@ -570,21 +798,21 @@ def build_kolam_character():
     b_neck = add_bone("Neck_7", (0, -0.01, 1.35), (0, 0, 1.46), b_chest, True)
     b_head = add_bone("Head_6", (0, 0, 1.46), (0, 0, 1.72), b_neck, True)
 
-    b_arm_l = add_bone("ArmL_2", (-0.18, 0, 1.31), (-0.27, -0.01, 1.14), b_chest)
-    b_fore_l = add_bone("ForeL_1", (-0.27, -0.01, 1.14), (-0.345, -0.02, 0.92), b_arm_l, True)
-    b_hand_l = add_bone("HandL_0", (-0.345, -0.02, 0.92), (-0.365, -0.025, 0.80), b_fore_l, True)
+    b_arm_l = add_bone("ArmL_2", (-0.188, 0, 1.41), (-0.304, -0.01, 1.15), b_chest)
+    b_fore_l = add_bone("ForeL_1", (-0.304, -0.01, 1.15), (-0.33, -0.031, 0.888), b_arm_l, True)
+    b_hand_l = add_bone("HandL_0", (-0.33, -0.031, 0.888), (-0.365, -0.025, 0.80), b_fore_l, True)
 
-    b_arm_r = add_bone("ArmR_5", (0.18, 0, 1.31), (0.27, -0.01, 1.14), b_chest)
-    b_fore_r = add_bone("ForeR_4", (0.27, -0.01, 1.14), (0.345, -0.02, 0.92), b_arm_r, True)
-    b_hand_r = add_bone("HandR_3", (0.345, -0.02, 0.92), (0.365, -0.025, 0.80), b_fore_r, True)
+    b_arm_r = add_bone("ArmR_5", (0.188, 0, 1.41), (0.304, -0.01, 1.15), b_chest)
+    b_fore_r = add_bone("ForeR_4", (0.304, -0.01, 1.15), (0.33, -0.031, 0.888), b_arm_r, True)
+    b_hand_r = add_bone("HandR_3", (0.33, -0.031, 0.888), (0.365, -0.025, 0.80), b_fore_r, True)
 
-    b_thigh_l = add_bone("ThighL_12", (-0.11, 0, 0.78), (-0.125, 0, 0.45), b_hips)
-    b_shin_l = add_bone("ShinL_11", (-0.125, 0, 0.45), (-0.135, 0.01, 0.10), b_thigh_l, True)
-    b_foot_l = add_bone("FootL_10", (-0.135, 0.01, 0.10), (-0.135, -0.14, 0.02), b_shin_l, True)
+    b_thigh_l = add_bone("ThighL_12", (-0.11, 0, 0.78), (-0.15, 0, 0.47), b_hips)
+    b_shin_l = add_bone("ShinL_11", (-0.15, 0, 0.47), (-0.178, 0.01, 0.12), b_thigh_l, True)
+    b_foot_l = add_bone("FootL_10", (-0.178, 0.01, 0.12), (-0.21, -0.14, 0.02), b_shin_l, True)
 
-    b_thigh_r = add_bone("ThighR_15", (0.11, 0, 0.78), (0.125, 0, 0.45), b_hips)
-    b_shin_r = add_bone("ShinR_14", (0.125, 0, 0.45), (0.135, 0.01, 0.10), b_thigh_r, True)
-    b_foot_r = add_bone("FootR_13", (0.135, 0.01, 0.10), (0.135, -0.14, 0.02), b_shin_r, True)
+    b_thigh_r = add_bone("ThighR_15", (0.11, 0, 0.78), (0.15, 0, 0.47), b_hips)
+    b_shin_r = add_bone("ShinR_14", (0.15, 0, 0.47), (0.178, 0.01, 0.12), b_thigh_r, True)
+    b_foot_r = add_bone("FootR_13", (0.178, 0.01, 0.12), (0.21, -0.14, 0.02), b_shin_r, True)
 
     bpy.ops.object.mode_set(mode="OBJECT")
 
@@ -611,9 +839,9 @@ def build_kolam_character():
         amod.object = arm_obj
 
         # Rigid head-lock for mask pieces so the wooden mask never bends!
-        is_rigid_head = mobj.name.startswith("Mask_")
-        is_shoe = mobj.name == "Shoes_Sneakers"
-        is_hand = mobj.name in ("Body_Hands", "Gear_Gloves")
+        is_rigid_head = mobj.name.startswith("Mask_") or mobj.name == head
+        is_shoe = mobj.name in (boot, trainer)
+        is_hand = mobj.name in ("Body_Hands", glove, hand)
         is_chest_lace = mobj.name == "Cloth_Hoodie_Laces"
         is_strap = mobj.name == "Cloth_Pants_Straps"
 
@@ -622,7 +850,7 @@ def build_kolam_character():
 
         for v in mobj.data.vertices:
             co = v.co
-            if is_rigid_head:
+            if is_rigid_head or mobj.name == body and co.z > (1.42 if female else 1.5):
                 mobj.vertex_groups["Head_6"].add([v.index], 1.0, "REPLACE")
                 continue
             if is_shoe:
@@ -637,19 +865,37 @@ def build_kolam_character():
                 mobj.vertex_groups["Chest_8"].add([v.index], 0.85, "REPLACE")
                 mobj.vertex_groups["Spine_9"].add([v.index], 0.15, "REPLACE")
                 continue
+            # Blend through cuffs and shoulders by height. Nearest-bone weights
+            # alone can put the inner sleeve on a different joint from its piping.
+            row = 2435 - co.z / (S * (0.947 if female else 1))
+            if mobj.name.startswith(("Base_Arm", "Sleeve")):
+                arm, fore, wrist = (
+                    ("ArmL_2", "ForeL_1", "HandL_0") if co.x < 0 else ("ArmR_5", "ForeR_4", "HandR_3")
+                )
+                if row < 855:
+                    a, b, weight = "Chest_8", arm, (row - 641) / 148
+                elif row < 1200:
+                    a, b, weight = arm, fore, (row - 955) / 165
+                else:
+                    a, b, weight = fore, wrist, (row - 1285) / 79
+                weight = max(0, min(1, weight))
+                mobj.vertex_groups[a].add([v.index], 1 - weight, "REPLACE")
+                mobj.vertex_groups[b].add([v.index], weight, "REPLACE")
+                continue
             if is_strap:
-                mobj.vertex_groups["Hips_16"].add([v.index], 0.85, "REPLACE")
+                leg_weight = max(0, min(0.77, (row - 1430) / 540))
+                mobj.vertex_groups["Hips_16"].add([v.index], 1 - leg_weight, "REPLACE")
                 bthigh = "ThighL_12" if co.x < 0 else "ThighR_15"
-                mobj.vertex_groups[bthigh].add([v.index], 0.15, "REPLACE")
+                mobj.vertex_groups[bthigh].add([v.index], leg_weight, "REPLACE")
                 continue
 
             # Keep torso/chest/hoodie front chest area locked away from arm bones
-            torso_only = mobj.name == "Cloth_Hoodie"
+            torso_only = mobj.name in (top, shirt)
             dists = []
             for bname, ha, tb in bone_segs:
-                if mobj.name.startswith("Sleeve") and not bname.startswith(("Arm", "Fore", "Hand")):
+                if torso_only and not bname.startswith(("Chest", "Spine", "Hips", "Neck")):
                     continue
-                if torso_only and ("Arm" in bname or "Fore" in bname or "Hand" in bname):
+                if mobj.name in (pants, jeans) and not bname.startswith(("Hips", "Shin", "Thigh", "Foot")):
                     continue
                 d = pt_seg_dist(co, ha, tb)
                 dists.append((d, bname))
@@ -691,8 +937,8 @@ def build_kolam_character():
 
     def pose_idle(t):
         ph = 2.0 * math.pi * t
-        arm_obj.pose.bones["Hips_16"].location = (0, 0, math.sin(ph) * 0.010)
-        arm_obj.pose.bones["Chest_8"].rotation_euler = (math.sin(ph) * 0.03, 0, math.cos(ph * 0.5) * 0.015)
+        arm_obj.pose.bones["Hips_16"].location = (0, math.sin(ph) * 0.003, 0)
+        arm_obj.pose.bones["Chest_8"].rotation_euler = (math.sin(ph) * 0.03, 0, math.cos(ph) * 0.015)
         arm_obj.pose.bones["Head_6"].rotation_euler = (-math.sin(ph) * 0.02, 0, math.sin(ph) * 0.035)
         arm_obj.pose.bones["ArmL_2"].rotation_euler = (0.05 * math.sin(ph), 0, 0.03 * math.cos(ph))
         arm_obj.pose.bones["ArmR_5"].rotation_euler = (-0.05 * math.sin(ph), 0, -0.03 * math.cos(ph))
@@ -701,7 +947,7 @@ def build_kolam_character():
         ph = 2.0 * math.pi * t
         s = math.sin(ph)
         c = math.cos(ph)
-        arm_obj.pose.bones["Hips_16"].location = (0, 0, abs(s) * 0.028 - 0.014)
+        arm_obj.pose.bones["Hips_16"].location = (0, abs(s) * 0.022, 0)
         arm_obj.pose.bones["Hips_16"].rotation_euler = (0, 0, s * 0.06)
         arm_obj.pose.bones["Chest_8"].rotation_euler = (0.05, 0, -s * 0.08)
         arm_obj.pose.bones["Head_6"].rotation_euler = (-0.03, 0, s * 0.04)
@@ -710,15 +956,15 @@ def build_kolam_character():
         arm_obj.pose.bones["ThighR_15"].rotation_euler = (-s * 0.42, 0, 0)
         arm_obj.pose.bones["ShinR_14"].rotation_euler = (max(0.0, c) * 0.55, 0, 0)
         arm_obj.pose.bones["ArmL_2"].rotation_euler = (-s * 0.36, 0, 0)
-        arm_obj.pose.bones["ForeL_1"].rotation_euler = (0.25 + max(0.0, -s) * 0.2, 0, 0)
+        arm_obj.pose.bones["ForeL_1"].rotation_euler = (-0.25 - max(0.0, s) * 0.2, 0, 0)
         arm_obj.pose.bones["ArmR_5"].rotation_euler = (s * 0.36, 0, 0)
-        arm_obj.pose.bones["ForeR_4"].rotation_euler = (0.25 + max(0.0, s) * 0.2, 0, 0)
+        arm_obj.pose.bones["ForeR_4"].rotation_euler = (-0.25 - max(0.0, -s) * 0.2, 0, 0)
 
     def pose_run(t):
         ph = 2.0 * math.pi * t
         s = math.sin(ph)
         c = math.cos(ph)
-        arm_obj.pose.bones["Hips_16"].location = (0, 0, abs(s) * 0.055 - 0.03)
+        arm_obj.pose.bones["Hips_16"].location = (0, abs(s) * 0.043, 0)
         arm_obj.pose.bones["Spine_9"].rotation_euler = (0.14, 0, 0)
         arm_obj.pose.bones["Chest_8"].rotation_euler = (0.12, 0, -s * 0.14)
         arm_obj.pose.bones["Head_6"].rotation_euler = (-0.18, 0, s * 0.08)
@@ -727,19 +973,19 @@ def build_kolam_character():
         arm_obj.pose.bones["ThighR_15"].rotation_euler = (-s * 0.72, 0, 0)
         arm_obj.pose.bones["ShinR_14"].rotation_euler = (max(0.0, c) * 0.95 + 0.15, 0, 0)
         arm_obj.pose.bones["ArmL_2"].rotation_euler = (-s * 0.68, 0, 0.08)
-        arm_obj.pose.bones["ForeL_1"].rotation_euler = (0.85, 0, 0)
+        arm_obj.pose.bones["ForeL_1"].rotation_euler = (-0.96, 0, 0)
         arm_obj.pose.bones["ArmR_5"].rotation_euler = (s * 0.68, 0, -0.08)
-        arm_obj.pose.bones["ForeR_4"].rotation_euler = (0.85, 0, 0)
+        arm_obj.pose.bones["ForeR_4"].rotation_euler = (-0.96, 0, 0)
 
     def pose_jump(t):
         # Smooth airborne arc with knee tuck
         arc = math.sin(math.pi * t)
-        arm_obj.pose.bones["Hips_16"].location = (0, 0, arc * 0.42 - (1.0 - arc) * 0.08)
+        arm_obj.pose.bones["Hips_16"].location = (0, -0.035 * (1 - arc), 0)
         arm_obj.pose.bones["Spine_9"].rotation_euler = (0.12 * (1.0 - arc), 0, 0)
-        arm_obj.pose.bones["ThighL_12"].rotation_euler = (0.55 * arc + 0.25, 0, 0)
-        arm_obj.pose.bones["ShinL_11"].rotation_euler = (-0.85 * arc - 0.35, 0, 0)
-        arm_obj.pose.bones["ThighR_15"].rotation_euler = (0.35 * arc + 0.20, 0, 0)
-        arm_obj.pose.bones["ShinR_14"].rotation_euler = (-0.65 * arc - 0.30, 0, 0)
+        arm_obj.pose.bones["ThighL_12"].rotation_euler = (-0.55 * arc - 0.25, 0, 0)
+        arm_obj.pose.bones["ShinL_11"].rotation_euler = (0.85 * arc + 0.35, 0, 0)
+        arm_obj.pose.bones["ThighR_15"].rotation_euler = (-0.35 * arc - 0.20, 0, 0)
+        arm_obj.pose.bones["ShinR_14"].rotation_euler = (0.65 * arc + 0.30, 0, 0)
         arm_obj.pose.bones["ArmL_2"].rotation_euler = (0.85 * arc, 0, -0.35 * arc)
         arm_obj.pose.bones["ArmR_5"].rotation_euler = (0.85 * arc, 0, 0.35 * arc)
 
@@ -768,32 +1014,21 @@ def build_kolam_character():
 
     # Pack all generated PBR textures into the .blend / .glb
     bpy.ops.file.pack_all()
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, "kolam_character.blend"))
-
-    # Triangle audit
-    tot_tris = 0
-    for mobj in modular_meshes:
-        if mobj is None:
-            continue
-        t = sum(len(p.vertices) - 2 for p in mobj.data.polygons)
-        tot_tris += t
-        print(f"PART {mobj.name:20s}: {t:5d} tris")
-    print(f"TOTAL KOLAM TRIS: {tot_tris}")
-
-    # Export GLB with animations & skins
-    os.makedirs(os.path.dirname(OUT_GLB), exist_ok=True)
-    bpy.ops.export_scene.gltf(
-        filepath=OUT_GLB,
-        export_format="GLB",
-        export_apply=False,
-        export_texcoords=True,
-        export_normals=True,
-        export_materials="EXPORT",
-        export_animations=True,
-        export_skins=True,
-        export_def_bones=False,
-    )
-    print("Exported GLB ->", OUT_GLB, "size:", os.path.getsize(OUT_GLB))
+    for base in (True, False):
+        stem = "avatar_" + gender if base else kit_name
+        for obj in modular_meshes:
+            hidden = obj.name.startswith("Base_") != base
+            obj.hide_render = hidden
+            obj.hide_set(hidden)
+        bpy.ops.export_scene.gltf(
+            filepath=os.path.join(os.path.dirname(OUT_GLB), stem + ".glb"),
+            use_visible=True,
+            export_format="GLB",
+            export_animations=True,
+            export_skins=True,
+        )
+    bpy.context.preferences.filepaths.save_version = 0
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, kit_name + ".blend"))
 
     # Add studio lighting and backdrop only after the game export.
     os.makedirs(os.path.dirname(OUT_PREVIEW), exist_ok=True)
@@ -806,7 +1041,7 @@ def build_kolam_character():
 
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
-    scene.cycles.samples = 24
+    scene.cycles.samples = 16
     scene.cycles.use_denoising = False
     scene.cycles.max_bounces = 3
     scene.world = bpy.data.worlds.new("Studio")
@@ -828,9 +1063,17 @@ def build_kolam_character():
     cam_obj.rotation_euler = Vector((0, 6, -0.52)).to_track_quat("-Z", "Y").to_euler()
     scene.render.resolution_x = 680
     scene.render.resolution_y = 1080
-    scene.render.filepath = OUT_PREVIEW
-    bpy.ops.render.render(write_still=True)
+
+    for base in (False, True):
+        for obj in modular_meshes:
+            obj.hide_render = obj.name.startswith("Base_") != base
+        stem = "avatar_" + gender if base else kit_name
+        scene.render.filepath = (
+            OUT_PREVIEW if stem == "kolam_character" else os.path.join(ROOT, stem + ".png")
+        )
+        bpy.ops.render.render(write_still=True)
 
 
 if __name__ == "__main__":
     build_kolam_character()
+    build_kolam_character(True)
