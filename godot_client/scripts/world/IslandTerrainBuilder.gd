@@ -401,9 +401,11 @@ func apply_quality_settings() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var q := clampi(GameConfig.graphics_quality, 0, 3)
-	var chunk_dists := [650.0, 980.0, 1450.0, 2400.0]
-	var fol_dists := [170.0, 260.0, 380.0, 560.0]
-	var lm_dists := [480.0, 760.0, 1150.0, 1800.0]
+	# Browser and mobile defaults keep the nearest province detailed while
+	# preventing all 43 landmark scenes from rendering at once.
+	var chunk_dists := [520.0, 760.0, 1150.0, 1900.0]
+	var fol_dists := [120.0, 190.0, 300.0, 480.0]
+	var lm_dists := [340.0, 540.0, 850.0, 1400.0]
 
 	for c in _terrain_chunks:
 		if is_instance_valid(c):
