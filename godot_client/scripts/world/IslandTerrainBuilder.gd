@@ -53,6 +53,45 @@ func _build_real_road_network() -> void:
 	road.material_override = material
 	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(road)
+	_build_lakes_and_rivers()
+
+
+func _build_lakes_and_rivers() -> void:
+	var water := StandardMaterial3D.new()
+	water.albedo_color = Color("#17677a")
+	water.roughness = 0.18
+	water.metallic = 0.08
+	for lake in SriLankaGeo.lakes:
+		var mesh := CylinderMesh.new()
+		mesh.top_radius = 1.0
+		mesh.bottom_radius = 1.0
+		mesh.height = 0.16
+		mesh.radial_segments = 48
+		var surface := MeshInstance3D.new()
+		surface.name = "Water_" + str(lake.id)
+		surface.mesh = mesh
+		surface.scale = Vector3(float(lake.rx), 1.0, float(lake.rz))
+		surface.position = Vector3(float(lake.x), SriLankaGeo.get_height_at(float(lake.x), float(lake.z)) + 0.12, float(lake.z))
+		surface.material_override = water
+		add_child(surface)
+	# River centerlines share their GPS coordinates and terrain elevations.
+	for route in SriLankaGeo.rivers:
+		for i in range(route.size() - 1):
+			var a := Vector2(float(route[i]["x"]), float(route[i]["z"]))
+			var b := Vector2(float(route[i + 1]["x"]), float(route[i + 1]["z"]))
+			var d := b - a
+			var length := d.length()
+			if length < 1.0:
+				continue
+			var river := MeshInstance3D.new()
+			var strip := PlaneMesh.new()
+			strip.size = Vector2(5.5, length)
+			river.mesh = strip
+			river.position = Vector3((a.x + b.x) * .5, (SriLankaGeo.get_height_at(a.x, a.y) + SriLankaGeo.get_height_at(b.x, b.y)) * .5 + .18, (a.y + b.y) * .5)
+			river.rotation.y = atan2(d.x, d.y)
+			river.material_override = water
+			river.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(river)
 
 
 func _build_chunked_terrain() -> void:
@@ -191,19 +230,6 @@ func _build_ocean_and_lakes() -> void:
 	sm.set_shader_parameter("water_normal", load("res://assets/textures/water_normal.png"))
 	ocean.material_override = sm
 	add_child(ocean)
-
-	for lake in [
-		{"pos": Vector3(-115.0, 39.2, 558.0), "size": Vector2(46.0, 26.0)},
-		{"pos": Vector3(-410.0, 6.2, -485.0), "size": Vector2(75.0, 75.0)},
-	]:
-		var lm := MeshInstance3D.new()
-		var pm := PlaneMesh.new()
-		pm.size = lake["size"]
-		lm.mesh = pm
-		lm.position = lake["pos"]
-		lm.material_override = sm
-		add_child(lm)
-
 
 func _spawn_landmarks_outposts_and_loot() -> void:
 	SriLankaGeo.western_footprints.clear()

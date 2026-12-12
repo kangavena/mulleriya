@@ -15,6 +15,7 @@ var trees: Array = []
 var vehicles: Array = []
 var roads: Array = []
 var rivers: Array = []
+var lakes: Array = []
 var prov_lookup_w: int = 120
 var prov_lookup_h: int = 200
 var prov_lookup: PackedInt32Array = PackedInt32Array()
@@ -86,6 +87,7 @@ func _load_world_data() -> void:
 			vehicles = parsed.get("vehicles", [])
 			roads = parsed.get("roads", [])
 			rivers = parsed.get("rivers", [])
+			lakes = parsed.get("lakes", [])
 			prov_lookup_w = int(parsed.get("prov_lookup_w", 120))
 			prov_lookup_h = int(parsed.get("prov_lookup_h", 200))
 			var pl: Array = parsed.get("prov_lookup", [])

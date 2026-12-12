@@ -327,6 +327,15 @@ RIVERS = [
     [pt(8.220, 80.520), pt(8.350, 80.405), pt(8.620, 80.180), pt(8.860, 79.950)],
 ]
 
+# Major reservoirs and lakes represented in the shared world coordinate system.
+LAKES = [
+    {"id": "kandy_lake", "name": "Kandy Lake", "center": pt(7.292, 80.637), "radius": (10.0, 7.0)},
+    {"id": "tissa_wewa_lake", "name": "Tissa Wewa", "center": pt(8.332, 80.365), "radius": (38.0, 23.0)},
+    {"id": "parakrama_samudra", "name": "Parakrama Samudra", "center": pt(7.940, 81.015), "radius": (65.0, 30.0)},
+    {"id": "beira_lake", "name": "Beira Lake", "center": pt(6.923, 79.858), "radius": (23.0, 15.0)},
+    {"id": "batticaloa_lagoon", "name": "Batticaloa Lagoon", "center": pt(7.700, 81.680), "radius": (78.0, 13.0)},
+]
+
 
 def signed_distance_polygon_grid(xs, zs, poly_xz):
     gx, gz = np.meshgrid(xs, zs)
@@ -651,6 +660,12 @@ def generate_all(out_dir: str):
         # can render the same A-road network used by the splatmap and minimap.
         "roads": [[{"x": round(float(x), 1), "z": round(float(z), 1)} for x, z in route] for route in HIGHWAYS],
         "rivers": [[{"x": round(float(x), 1), "z": round(float(z), 1)} for x, z in route] for route in RIVERS],
+        "lakes": [
+            {"id": lake["id"], "name": lake["name"],
+             "x": round(float(lake["center"][0]), 1), "z": round(float(lake["center"][1]), 1),
+             "rx": lake["radius"][0], "rz": lake["radius"][1]}
+            for lake in LAKES
+        ],
         "prov_lookup_w": 120,
         "prov_lookup_h": 200,
         "prov_lookup": prov_lookup.ravel().tolist(),
