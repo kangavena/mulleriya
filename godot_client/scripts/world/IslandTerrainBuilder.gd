@@ -175,7 +175,7 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 	var loot_scene := load("res://assets/models/loot_crate.gltf") as PackedScene
 	var sandbag_scene := load("res://assets/models/sandbag_wall.gltf") as PackedScene
 	var flag_scene := load("res://assets/models/outpost_flag.gltf") as PackedScene
-	var skyline_scene := load("res://assets/models/colombo_skyline.gltf") as PackedScene
+	var skyline_scene := _load_model_scene("colombo_skyline")
 	var rock_scene := load("res://assets/models/cc0_rock/rock_boulder_dry.gltf") as PackedScene
 	var rail_scene := load("res://assets/models/road_guardrail.gltf") as PackedScene
 
@@ -187,16 +187,14 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 		var lz := float(lm["z"])
 		var ly := SriLankaGeo.get_height_at(lx, lz)
 		var model_name := str(lm.get("model", "clock_tower_plaza"))
-		var path := "res://assets/models/%s.gltf" % model_name
-		if ResourceLoader.exists(path):
-			var pscene := load(path) as PackedScene
-			if pscene:
-				var inst := pscene.instantiate()
-				inst.name = "LM_" + str(lm["id"])
-				inst.position = Vector3(lx, ly - 1.2, lz)
-				add_child(inst)
-				_add_trimesh_colliders(inst)
-				_landmark_nodes.append(inst)
+		var pscene := _load_model_scene(model_name)
+		if pscene:
+			var inst := pscene.instantiate()
+			inst.name = "LM_" + str(lm["id"])
+			inst.position = Vector3(lx, ly - 1.2, lz)
+			add_child(inst)
+			_add_trimesh_colliders(inst)
+			_landmark_nodes.append(inst)
 
 		# Tactical sandbags & crates
 		if loot_scene:
@@ -292,6 +290,16 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 					add_child(rl)
 					_add_trimesh_colliders(rl)
 					_landmark_nodes.append(rl)
+
+
+func _load_model_scene(model_name: String) -> PackedScene:
+	var glb_path := "res://assets/models/%s.glb" % model_name
+	if ResourceLoader.exists(glb_path):
+		return load(glb_path) as PackedScene
+	var gltf_path := "res://assets/models/%s.gltf" % model_name
+	if ResourceLoader.exists(gltf_path):
+		return load(gltf_path) as PackedScene
+	return null
 
 
 func _add_trimesh_colliders(node: Node) -> void:

@@ -109,13 +109,15 @@ func _build_3d_lobby_showcase() -> void:
 		ocean.material_override = o_mat
 	add_child(ocean)
 
-	var lotus_s := load("res://assets/models/lotus_tower.gltf") as PackedScene
+	var lotus_path := "res://assets/models/lotus_tower.glb" if ResourceLoader.exists("res://assets/models/lotus_tower.glb") else "res://assets/models/lotus_tower.gltf"
+	var lotus_s := load(lotus_path) as PackedScene
 	if lotus_s:
 		var lt := lotus_s.instantiate()
 		lt.position = Vector3(6.5, -1.65, -44.0)
 		lt.scale = Vector3.ONE * 0.28
 		add_child(lt)
-	var skyline_s := load("res://assets/models/colombo_skyline.gltf") as PackedScene
+	var skyline_path := "res://assets/models/colombo_skyline.glb" if ResourceLoader.exists("res://assets/models/colombo_skyline.glb") else "res://assets/models/colombo_skyline.gltf"
+	var skyline_s := load(skyline_path) as PackedScene
 	if skyline_s:
 		for sk_spec in [
 			{"pos": Vector3(-5.5, -1.65, -46.0), "ry": 0.25, "sc": 0.24},
