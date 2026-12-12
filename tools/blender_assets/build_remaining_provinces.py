@@ -58,6 +58,26 @@ def wind():
  clear(); box('Wind farm ground',(0,0,.2),(40,30,.4),green)
  for x in (-12,0,12): cyl('Turbine mast',(x,0,8),.35,16,white,16,r2=.15); cyl('Rotor',(x,-.4,16),2.2,.2,steel,16)
  export('wind_turbine_farm')
+def tea():
+ clear(); box('Tea estate base',(0,0,.4),(30,24,.8),green); box('Tea factory',(0,0,5),(16,10,8),stone); box('Factory roof',(0,0,10),(19,13,.8),roof)
+ for x in (-6,0,6): cyl('Factory chimney',(x,2,13),.8,7,stone,20,r2=.45)
+ for x in range(-12,13,4): box('Tea bush',(x,8,.9),(2.2,2.2,1.4),green)
+ export('tea_factory_tower')
+def oil():
+ clear(); box('Tank farm apron',(0,0,.25),(36,28,.5),stone)
+ for x,y in [(-10,-7),(0,-7),(10,-7),(-10,7),(0,7),(10,7)]:
+  cyl('Oil tank',(x,y,5),4.3,9,steel,32); cyl('Tank roof',(x,y,9.7),4.3,1,steel,32,r2=.2)
+ export('oil_tank_farm')
+def gem():
+ clear(); box('Gem pit ground',(0,0,.25),(28,22,.5),stone)
+ for x in (-7,0,7): cyl('Gem pit',(x,0,1.5),3.2,2,dark,24); box('Pit shelter',(x,5,3),(5,4,4),wood); box('Shelter roof',(x,5,5.3),(6,5,.3),roof)
+ export('gem_pit_camp')
+def arch():
+ clear(); box('Rail embankment',(0,0,.35),(38,12,.7),stone)
+ for x in range(-15,16,5):
+  for z in (2,5): cyl('Nine Arch pier',(x,0,z),1.2,4,stone,20)
+  box('Arch span',(x,0,6),(5,3,1),stone)
+ box('Rail track',(0,0,7),(38,2,.4),steel); export('nine_arch_bridge')
 def main():
- fort(); gopuram(); library(); bridge(); tank(); stupa(); tower('clock_tower_plaza'); tower('ratnapura_clock_tower'); watch('jungle_watchtower'); citadel(); wind()
+ fort(); gopuram(); library(); bridge(); tank(); stupa(); tower('clock_tower_plaza'); tower('ratnapura_clock_tower'); watch('jungle_watchtower'); citadel(); wind(); tea(); oil(); gem(); arch()
 if __name__=='__main__': main()
