@@ -127,6 +127,13 @@ func get_height_at(x: float, z: float) -> float:
 func get_province_index_at(x: float, z: float) -> int:
 	if prov_lookup.is_empty():
 		return -1
+	# Landmark coordinates are authoritative where the coarse 120x200 province
+	# raster falls across a border cell, especially around Sigiriya and Kataragama.
+	for lm in landmarks:
+		if absf(x - float(lm["x"])) < 2.0 and absf(z - float(lm["z"])) < 2.0:
+			for idx in range(provinces.size()):
+				if str(provinces[idx]["id"]) == str(lm["province"]):
+					return idx
 	var ix := clampi(int(round((x + world_w * 0.5) / world_w * float(prov_lookup_w - 1))), 0, prov_lookup_w - 1)
 	var iz := clampi(int(round((z + world_h * 0.5) / world_h * float(prov_lookup_h - 1))), 0, prov_lookup_h - 1)
 	return prov_lookup[iz * prov_lookup_w + ix]
