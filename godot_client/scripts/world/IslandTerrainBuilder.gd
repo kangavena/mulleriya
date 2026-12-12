@@ -23,36 +23,45 @@ func build_island() -> void:
 func _build_real_road_network() -> void:
 	if DisplayServer.get_name() == "headless" or SriLankaGeo.roads.is_empty():
 		return
-	var verts := PackedVector3Array()
-	var indices := PackedInt32Array()
-	var road_width := 7.0
+	var road_chunks: Dictionary = {}
+	var road_width := 5.0
 	for route in SriLankaGeo.roads:
 		for i in range(route.size() - 1):
 			var a := Vector2(float(route[i]["x"]), float(route[i]["z"]))
 			var b := Vector2(float(route[i + 1]["x"]), float(route[i + 1]["z"]))
 			var d := (b - a).normalized()
 			var n := Vector2(-d.y, d.x) * road_width * 0.5
-			var base := verts.size()
-			verts.append(Vector3(a.x + n.x, SriLankaGeo.get_height_at(a.x + n.x, a.y + n.y) + 0.16, a.y + n.y))
-			verts.append(Vector3(a.x - n.x, SriLankaGeo.get_height_at(a.x - n.x, a.y - n.y) + 0.16, a.y - n.y))
-			verts.append(Vector3(b.x - n.x, SriLankaGeo.get_height_at(b.x - n.x, b.y - n.y) + 0.16, b.y - n.y))
-			verts.append(Vector3(b.x + n.x, SriLankaGeo.get_height_at(b.x + n.x, b.y + n.y) + 0.16, b.y + n.y))
-			indices.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var road := MeshInstance3D.new()
-	road.name = "AuthenticAClassRoadNetwork"
-	road.mesh = mesh
+			var key := "%d_%d" % [floori((a.x + b.x) * .5 / 200.0), floori((a.y + b.y) * .5 / 200.0)]
+			if not road_chunks.has(key):
+				road_chunks[key] = PackedVector3Array()
+			var verts: PackedVector3Array = road_chunks[key]
+			verts.append(Vector3(a.x + n.x, SriLankaGeo.get_height_at(a.x + n.x, a.y + n.y) + 0.12, a.y + n.y))
+			verts.append(Vector3(a.x - n.x, SriLankaGeo.get_height_at(a.x - n.x, a.y - n.y) + 0.12, a.y - n.y))
+			verts.append(Vector3(b.x - n.x, SriLankaGeo.get_height_at(b.x - n.x, b.y - n.y) + 0.12, b.y - n.y))
+			verts.append(Vector3(b.x + n.x, SriLankaGeo.get_height_at(b.x + n.x, b.y + n.y) + 0.12, b.y + n.y))
+			road_chunks[key] = verts
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color("#25282b")
 	material.roughness = 0.9
-	road.material_override = material
-	road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(road)
+	for key in road_chunks:
+		var verts: PackedVector3Array = road_chunks[key]
+		var chunk_arrays := []
+		chunk_arrays.resize(Mesh.ARRAY_MAX)
+		var chunk_indices := PackedInt32Array()
+		for i in range(verts.size() / 4):
+			var base := i * 4
+			chunk_indices.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
+		chunk_arrays[Mesh.ARRAY_VERTEX] = verts
+		chunk_arrays[Mesh.ARRAY_INDEX] = chunk_indices
+		var chunk_mesh := ArrayMesh.new()
+		chunk_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, chunk_arrays)
+		var road := MeshInstance3D.new()
+		road.name = "RoadMesh_" + key
+		road.mesh = chunk_mesh
+		road.material_override = material
+		road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		road.visibility_range_end = 1800.0
+		add_child(road)
 	_build_lakes_and_rivers()
 
 

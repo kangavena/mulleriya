@@ -12,6 +12,12 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import map_coordinates, gaussian_filter, distance_transform_edt
 
+try:
+    with open(os.path.join(os.path.dirname(__file__), "..", "godot_client", "assets", "data", "srilanka_osm_roads.json"), encoding="utf-8") as _road_file:
+        OSM_ROADS = json.load(_road_file)
+except (OSError, json.JSONDecodeError):
+    OSM_ROADS = []
+
 WORLD_W = 2400.0  # X: -1200 .. +1200 (West to East)
 WORLD_H = 4000.0  # Z: -2000 .. +2000 (North to South)
 
@@ -659,6 +665,7 @@ def generate_all(out_dir: str):
         # GPS-derived road centerlines are kept in world coordinates so the 3D client
         # can render the same A-road network used by the splatmap and minimap.
         "roads": [[{"x": round(float(x), 1), "z": round(float(z), 1)} for x, z in route] for route in HIGHWAYS],
+        "osm_roads_file": "srilanka_osm_roads.json",
         "rivers": [[{"x": round(float(x), 1), "z": round(float(z), 1)} for x, z in route] for route in RIVERS],
         "lakes": [
             {"id": lake["id"], "name": lake["name"],
@@ -672,7 +679,7 @@ def generate_all(out_dir: str):
     }
     with open(os.path.join(out_dir, "srilanka_world.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False)
-    print(f"Updated Sri Lanka map data cleanly in {out_dir} ({len(LANDMARKS)} landmarks, 9 airtight provinces).")
+    print(f"Updated Sri Lanka map data cleanly in {out_dir} ({len(LANDMARKS)} landmarks, 9 airtight provinces, {len(OSM_ROADS)} OSM roads).")
 
 
 if __name__ == "__main__":

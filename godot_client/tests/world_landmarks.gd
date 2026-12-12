@@ -10,7 +10,9 @@ func _check() -> void:
 	var geo := root.get_node("SriLankaGeo")
 	assert(geo.provinces.size() == 9)
 	assert(geo.landmarks.size() == 43)
-	assert(geo.roads.size() == 11)
+	assert(geo.roads.size() >= 11)
+	assert(geo.rivers.size() >= 5)
+	assert(geo.lakes.size() >= 5)
 	for lm in geo.landmarks:
 		var path := "res://assets/models/%s.gltf" % str(lm.model)
 		if not ResourceLoader.exists(path):

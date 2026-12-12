@@ -86,6 +86,15 @@ func _load_world_data() -> void:
 			trees = parsed.get("trees", [])
 			vehicles = parsed.get("vehicles", [])
 			roads = parsed.get("roads", [])
+			var osm_path := "res://assets/data/srilanka_osm_roads.json"
+			if FileAccess.file_exists(osm_path):
+				var osm_file := FileAccess.open(osm_path, FileAccess.READ)
+				var osm_data: Variant = JSON.parse_string(osm_file.get_as_text())
+				if osm_data is Array:
+					for route in osm_data:
+						var points: Array = route.get("points", [])
+						if points.size() >= 2:
+							roads.append(points)
 			rivers = parsed.get("rivers", [])
 			lakes = parsed.get("lakes", [])
 			prov_lookup_w = int(parsed.get("prov_lookup_w", 120))
