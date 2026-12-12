@@ -50,7 +50,9 @@ func _build_real_road_network() -> void:
 		var chunk_indices := PackedInt32Array()
 		for i in range(verts.size() / 4):
 			var base := i * 4
-			chunk_indices.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
+			# Winding follows the terrain's upward normal so Compatibility renders
+			# asphalt consistently instead of exposing the dark back face.
+			chunk_indices.append_array([base, base + 2, base + 1, base, base + 3, base + 2])
 		chunk_arrays[Mesh.ARRAY_VERTEX] = verts
 		chunk_arrays[Mesh.ARRAY_INDEX] = chunk_indices
 		var chunk_mesh := ArrayMesh.new()
