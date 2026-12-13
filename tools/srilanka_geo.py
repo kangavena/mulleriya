@@ -290,7 +290,7 @@ LANDMARKS = [
 
     # Eastern Province (Nagenahira)
     _lm("fort_frederick", "nagenahira", "Trinco Fort Frederick", "ත්‍රිකුණාමලය කොටුව", "திருகோணமலை கோட்டை", 8.57894, 81.24276, "fort_frederick", 85.0, True),
-    _lm("trinco_tanks", "nagenahira", "Trinco Oil Tank Farm", "තෙල් ටැංකි සංකීර්ණය", "எண்ணெய் தளம்", 8.5360, 81.1830, "oil_tank_farm", 90.0, True),
+    _lm("trinco_tanks", "nagenahira", "Trinco Oil Tank Farm", "තෙල් ටැංකි සංකීර්ණය", "எண்ணெய் தளம்", 8.55245, 81.18606, "oil_tank_farm", 90.0, True),
     _lm("batticaloa_bridge", "nagenahira", "Batticaloa Lagoon Bridge", "මඩකලපුව පාලම", "மட்டக்களப்பு பாலம்", 7.719444, 81.706944, "kallady_lady_manning_bridge", 85.0, True),
     _lm("arugam_bay", "nagenahira", "Arugam Bay Outpost", "ආරුගම්බේ කඳවුර", "அறுகம் பே தளம்", 6.8404, 81.8368, "arugam_bay_scene", 75.0, True),
     _lm("koneswaram_temple", "nagenahira", "Koneswaram Temple", "කෝනේශ්වරම් කෝවිල", "கோணேஸ்வரம் கோயில்", 8.58250, 81.24556, "koneswaram_temple", 75.0, False),

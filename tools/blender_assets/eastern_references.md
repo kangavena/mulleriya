@@ -9,6 +9,7 @@
 - [Parliament of Sri Lanka: 2024 performance report](https://www.parliament.lk/uploads/documents/paperspresented/1758100268013138.pdf#page=60) describes the historic upper tank farm as a 99-tank installation.
 - [Ceylon Petroleum Corporation: tank farm agreement](https://ceypetco.gov.lk/wp-content/uploads/2025/08/MODALITIES-FOR-THE-POSSESSION-DEVELOPMENT-AND-USE-OF-THE-CHINA-BAY-OIL-TANK-FARM-BY-CEYLON-PETROLEUM-CORPORATION-CPC-LANKA-IOC-PLC-LIOC-AND-TRINCO-PETROLEUM-TERMINAL-PVT-LIMITED-JVC.pdf) provides current official information about the China Bay tank farm.
 - Model uses a 9×11 representative tank grid with steel shells, roofs, vents, bands and pump buildings.
+- The map anchor is at the center of the OSM-mapped `Abandoned British Oil Tank Farm` footprint (8.55245, 81.18606), rather than the earlier offshore point.
 
 ## Kallady / Lady Manning Bridge
 - [Batticaloa Urban Development Plan](https://www.uda.gov.lk/attachments/devplan_detailed/Development%20Plans%202019-2030/Batticaloa/Batticaloa1.pdf#page=117) identifies the historic steel bridge crossing Batticaloa Lagoon and dates it to 1924.
