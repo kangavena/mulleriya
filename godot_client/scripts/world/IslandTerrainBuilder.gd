@@ -274,9 +274,12 @@ func _build_real_road_network() -> void:
 	if DisplayServer.get_name() == "headless" or SriLankaGeo.roads.is_empty():
 		return
 	var road_chunks: Dictionary = {}
+	var bridge_chunks: Dictionary = {}
 	for route_index in range(SriLankaGeo.roads.size()):
 		var route: Array = SriLankaGeo.roads[route_index]
 		var road_width := float(SriLankaGeo.road_widths[route_index]) if route_index < SriLankaGeo.road_widths.size() else 5.0
+		var is_bridge := route_index < SriLankaGeo.road_bridge_flags.size() and SriLankaGeo.road_bridge_flags[route_index]
+		var is_tunnel := route_index < SriLankaGeo.road_tunnel_flags.size() and SriLankaGeo.road_tunnel_flags[route_index]
 		for i in range(route.size() - 1):
 			var a := Vector2(float(route[i]["x"]), float(route[i]["z"]))
 			var b := Vector2(float(route[i + 1]["x"]), float(route[i + 1]["z"]))
@@ -290,11 +293,25 @@ func _build_real_road_network() -> void:
 			if not road_chunks.has(key):
 				road_chunks[key] = PackedVector3Array()
 			var verts: PackedVector3Array = road_chunks[key]
-			verts.append(Vector3(a.x + n.x, SriLankaGeo.get_height_at(a.x + n.x, a.y + n.y) + 0.12, a.y + n.y))
-			verts.append(Vector3(a.x - n.x, SriLankaGeo.get_height_at(a.x - n.x, a.y - n.y) + 0.12, a.y - n.y))
-			verts.append(Vector3(b.x - n.x, SriLankaGeo.get_height_at(b.x - n.x, b.y - n.y) + 0.12, b.y - n.y))
-			verts.append(Vector3(b.x + n.x, SriLankaGeo.get_height_at(b.x + n.x, b.y + n.y) + 0.12, b.y + n.y))
+			var surface_offset := 0.12 + (0.8 if is_bridge else 0.0) - (0.5 if is_tunnel else 0.0)
+			var bridge_clearance := 1.1 if is_bridge else -10000.0
+			var ya_left := maxf(SriLankaGeo.get_height_at(a.x + n.x, a.y + n.y) + surface_offset, bridge_clearance)
+			var ya_right := maxf(SriLankaGeo.get_height_at(a.x - n.x, a.y - n.y) + surface_offset, bridge_clearance)
+			var yb_right := maxf(SriLankaGeo.get_height_at(b.x - n.x, b.y - n.y) + surface_offset, bridge_clearance)
+			var yb_left := maxf(SriLankaGeo.get_height_at(b.x + n.x, b.y + n.y) + surface_offset, bridge_clearance)
+			verts.append(Vector3(a.x + n.x, ya_left, a.y + n.y))
+			verts.append(Vector3(a.x - n.x, ya_right, a.y - n.y))
+			verts.append(Vector3(b.x - n.x, yb_right, b.y - n.y))
+			verts.append(Vector3(b.x + n.x, yb_left, b.y + n.y))
 			road_chunks[key] = verts
+			if is_bridge:
+				if not bridge_chunks.has(key):
+					bridge_chunks[key] = PackedVector3Array()
+				var barriers: PackedVector3Array = bridge_chunks[key]
+				var barrier_offset := road_width * 0.5 + 0.15
+				_append_road_barrier(barriers, a, b, d, barrier_offset, ya_left + 0.05, yb_left + 0.05, 0.75)
+				_append_road_barrier(barriers, a, b, d, -barrier_offset, ya_right + 0.05, yb_right + 0.05, 0.75)
+				bridge_chunks[key] = barriers
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color("#25282b")
 	material.roughness = 0.9
@@ -319,7 +336,40 @@ func _build_real_road_network() -> void:
 		road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		road.visibility_range_end = 2200.0
 		add_child(road)
+	var bridge_material := StandardMaterial3D.new()
+	bridge_material.albedo_color = Color("#827c71")
+	bridge_material.roughness = 0.88
+	bridge_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for key in bridge_chunks:
+		var bridge_verts: PackedVector3Array = bridge_chunks[key]
+		var bridge_arrays := []
+		bridge_arrays.resize(Mesh.ARRAY_MAX)
+		var bridge_indices := PackedInt32Array()
+		for i in range(bridge_verts.size() / 4):
+			var base := i * 4
+			bridge_indices.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
+		bridge_arrays[Mesh.ARRAY_VERTEX] = bridge_verts
+		bridge_arrays[Mesh.ARRAY_INDEX] = bridge_indices
+		var bridge_mesh := ArrayMesh.new()
+		bridge_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, bridge_arrays)
+		var rails := MeshInstance3D.new()
+		rails.name = "RoadBridgeRails_" + key
+		rails.mesh = bridge_mesh
+		rails.material_override = bridge_material
+		rails.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rails.visibility_range_end = 1800.0
+		add_child(rails)
 	_build_lakes_and_rivers()
+
+
+func _append_road_barrier(vertices: PackedVector3Array, a: Vector2, b: Vector2, direction: Vector2, offset: float, base_a: float, base_b: float, height: float) -> void:
+	var across := Vector2(-direction.y, direction.x)
+	var side_a := a + across * offset
+	var side_b := b + across * offset
+	vertices.append(Vector3(side_a.x, base_a, side_a.y))
+	vertices.append(Vector3(side_a.x, base_a + height, side_a.y))
+	vertices.append(Vector3(side_b.x, base_b + height, side_b.y))
+	vertices.append(Vector3(side_b.x, base_b, side_b.y))
 
 
 func _build_rail_network() -> void:

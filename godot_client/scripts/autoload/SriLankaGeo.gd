@@ -15,6 +15,8 @@ var trees: Array = []
 var vehicles: Array = []
 var roads: Array = []
 var road_widths: Array = []
+var road_bridge_flags: Array[bool] = []
+var road_tunnel_flags: Array[bool] = []
 var railways: Array = []
 var buildings: Array = []
 var rivers: Array = []
@@ -58,6 +60,10 @@ func _load_world_data() -> void:
 			roads = parsed.get("roads", [])
 			road_widths.resize(roads.size())
 			road_widths.fill(5.0)
+			road_bridge_flags.resize(roads.size())
+			road_bridge_flags.fill(false)
+			road_tunnel_flags.resize(roads.size())
+			road_tunnel_flags.fill(false)
 			# OSM routes are already merged into world.json by tools/srilanka_geo.py.
 			# Preserve their class widths from the sidecar without appending duplicates.
 			var osm_path := "res://assets/data/srilanka_osm_roads.json"
@@ -71,6 +77,8 @@ func _load_world_data() -> void:
 						var points: Array = route.get("points", [])
 						if points.size() >= 2 and route_offset + route_index < road_widths.size():
 							road_widths[route_offset + route_index] = _road_width_for_type(str(route.get("type", "residential")))
+							road_bridge_flags[route_offset + route_index] = bool(route.get("bridge", false))
+							road_tunnel_flags[route_offset + route_index] = bool(route.get("tunnel", false))
 			var buildings_path := "res://assets/data/srilanka_buildings.json"
 			if FileAccess.file_exists(buildings_path):
 				var buildings_file := FileAccess.open(buildings_path, FileAccess.READ)

@@ -1,6 +1,6 @@
 # Map data sources
 
-- Sri Lanka main road geometry is derived from the [Geofabrik Sri Lanka OpenStreetMap extract](https://download.geofabrik.de/asia/sri-lanka.html).
+- Sri Lanka main road geometry is derived from the [Geofabrik Sri Lanka OpenStreetMap extract](https://download.geofabrik.de/asia/sri-lanka.html). Road bridge, tunnel, layer, class, and surface tags are kept on the road sidecar; the renderer raises bridge decks above water and adds parapets.
 - OpenStreetMap data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
 - The mobile settlement layer is derived from OSM building footprints using `tools/import_osm_buildings.py`. It groups the compressed island's footprints into 10 m game cells and preserves local density, known storeys, orientation, and major use classes. Current data represents about 3.4 million source footprints as 24,195 GLB archetype instances across six local building styles; it is not a one-to-one survey model of every OSM building.
 - Rivers, canals, streams, and large mapped lake/reservoir outlines are extracted with `tools/import_osm_waterways.py`; waterway lines are merged into spatial meshes at runtime.

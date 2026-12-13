@@ -28,7 +28,16 @@ class Roads(osmium.SimpleHandler):
             if last is None or math.hypot((lon-last[0])*1000,(lat-last[1])*1000)>=11:
                 points.append(project(lon,lat));last=(lon,lat)
         if len(points)>=2:
-            self.items.append({"type":highway,"name":w.tags.get("name", ""),"points":[{"x":p[0],"z":p[1]} for p in points]})
+            self.items.append({
+                "type":highway,
+                "name":w.tags.get("name", ""),
+                "bridge":w.tags.get("bridge", "no") not in {"no", ""},
+                "bridge_type":w.tags.get("bridge", ""),
+                "tunnel":w.tags.get("tunnel", "no") not in {"no", ""},
+                "layer":int(w.tags.get("layer", "0")) if w.tags.get("layer", "0").lstrip("-").isdigit() else 0,
+                "surface":w.tags.get("surface", ""),
+                "points":[{"x":p[0],"z":p[1]} for p in points],
+            })
 
 handler=Roads()
 handler.apply_file(PBF, locations=True, idx="flex_mem")
@@ -40,4 +49,6 @@ for way in handler.items:
  coords=[(int((p["x"]+1200)/2400*(width-1)),int((p["z"]+2000)/4000*(height-1))) for p in way["points"]]
  if len(coords)>1: draw.line(coords,fill=255,width=pixels[way["type"]])
 mask.save(OUT.replace('.json','_mask.png'))
-print("OSM roads exported",len(handler.items),"to",OUT,"and mask",mask.size)
+print("OSM roads exported",len(handler.items),"to",OUT,"and mask",mask.size,
+      "bridges",sum(route["bridge"] for route in handler.items),
+      "tunnels",sum(route["tunnel"] for route in handler.items))
