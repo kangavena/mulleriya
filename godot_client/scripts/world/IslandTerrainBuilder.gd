@@ -35,9 +35,12 @@ func _build_osm_settlements() -> void:
 		"settlement_civic", "settlement_religious", "settlement_transport",
 		"settlement_residential_north", "settlement_residential_highland",
 		"settlement_residential_urban", "settlement_residential_south",
+		"settlement_residential_wayamba", "settlement_residential_dryzone",
+		"settlement_residential_eastern", "settlement_residential_sabaragamuwa",
+		"settlement_residential_uva",
 	]
-	var model_sizes := [Vector2(8.35, 7.3), Vector2(8.2, 6.5), Vector2(8.2, 8.0), Vector2(8.2, 7.1), Vector2(8.0, 7.2), Vector2(8.2, 7.0), Vector2(8.3, 7.4), Vector2(8.4, 7.5), Vector2(7.7, 6.4), Vector2(8.3, 7.4)]
-	var model_heights := [5.3, 6.7, 6.5, 4.9, 7.2, 4.2, 5.3, 6.5, 7.8, 5.0]
+	var model_sizes := [Vector2(8.35, 7.3), Vector2(8.2, 6.5), Vector2(8.2, 8.0), Vector2(8.2, 7.1), Vector2(8.0, 7.2), Vector2(8.2, 7.0), Vector2(8.3, 7.4), Vector2(8.4, 7.5), Vector2(7.7, 6.4), Vector2(8.3, 7.4), Vector2(8.5, 6.7), Vector2(8.5, 7.2), Vector2(8.4, 6.8), Vector2(8.3, 7.1), Vector2(8.4, 7.0)]
+	var model_heights := [5.3, 6.7, 6.5, 4.9, 7.2, 4.2, 5.3, 6.5, 7.8, 5.0, 4.9, 5.1, 4.8, 5.2, 5.5]
 	for model_name in model_names:
 		var packed := _load_model_scene(model_name)
 		var source_mesh: Mesh = null
@@ -64,10 +67,20 @@ func _build_osm_settlements() -> void:
 			var province_index := int(record[7])
 			if province_index == 0:
 				model_index = 6
+			elif province_index == 1:
+				model_index = 10
+			elif province_index == 2:
+				model_index = 11
+			elif province_index == 3:
+				model_index = 12
 			elif province_index == 4:
 				model_index = 7
 			elif province_index == 5:
 				model_index = 8
+			elif province_index == 6:
+				model_index = 13
+			elif province_index == 7:
+				model_index = 14
 			elif province_index == 8:
 				model_index = 9
 		var near_landmark := false
