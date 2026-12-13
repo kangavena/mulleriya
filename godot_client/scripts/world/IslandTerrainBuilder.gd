@@ -2,7 +2,7 @@ extends Node3D
 ## High-performance Chunked Sri Lanka 3D World Builder:
 ## - 8x12 frustum-culled terrain chunks with baked slope/biome AO + chunked physics colliders
 ## - 6x10 sector-culled MultiMesh foliage batches with quality-driven draw distance
-## - 32 landmarks, 27 capture outposts, and interactive Ground Loot Pickups
+## - Reference landmarks, OSM transport corridors, capture outposts, and loot
 
 var outpost_nodes: Dictionary = {}
 var _terrain_chunks: Array[MeshInstance3D] = []
@@ -13,6 +13,7 @@ var _foliage_batches: Array[MultiMeshInstance3D] = []
 func build_island() -> void:
 	_build_chunked_terrain()
 	_build_real_road_network()
+	_build_rail_network()
 	_build_osm_settlements()
 	_build_ocean_and_lakes()
 	_spawn_landmarks_outposts_and_loot()
@@ -271,6 +272,94 @@ func _build_real_road_network() -> void:
 		road.visibility_range_end = 2200.0
 		add_child(road)
 	_build_lakes_and_rivers()
+
+
+func _build_rail_network() -> void:
+	if DisplayServer.get_name() == "headless" or SriLankaGeo.railways.is_empty():
+		return
+	var chunks: Dictionary = {}
+	var sleepers := 0
+	for route in SriLankaGeo.railways:
+		if bool(route.get("tunnel", false)):
+			continue
+		var points: Array = route.get("points", [])
+		if points.size() < 2:
+			continue
+		var bridge_lift := 0.45 if bool(route.get("bridge", false)) else 0.0
+		var sleeper_spacing := 8.0
+		var sleeper_phase := 0.0
+		for i in range(points.size() - 1):
+			var a := Vector2(float(points[i]["x"]), float(points[i]["z"]))
+			var b := Vector2(float(points[i + 1]["x"]), float(points[i + 1]["z"]))
+			var segment_length := a.distance_to(b)
+			if segment_length < 0.15:
+				continue
+			var direction := (b - a) / segment_length
+			var across := Vector2(-direction.y, direction.x)
+			var midpoint := (a + b) * 0.5
+			var key := "%d_%d" % [floori(midpoint.x / 800.0), floori(midpoint.y / 800.0)]
+			if not chunks.has(key):
+				chunks[key] = {"vertices": PackedVector3Array(), "normals": PackedVector3Array(), "colors": PackedColorArray(), "indices": PackedInt32Array()}
+			var chunk: Dictionary = chunks[key]
+			var base_y_a := SriLankaGeo.get_height_at(a.x, a.y) + 0.18 + bridge_lift
+			var base_y_b := SriLankaGeo.get_height_at(b.x, b.y) + 0.18 + bridge_lift
+			for rail_index in range(2):
+				var rail_offset: float = -0.62 if rail_index == 0 else 0.62
+				var rail_a: Vector2 = a + across * (rail_offset - 0.07)
+				var rail_b: Vector2 = a + across * (rail_offset + 0.07)
+				var rail_c: Vector2 = b + across * (rail_offset + 0.07)
+				var rail_d: Vector2 = b + across * (rail_offset - 0.07)
+				_append_rail_quad(chunk, [Vector3(rail_a.x, base_y_a, rail_a.y), Vector3(rail_b.x, base_y_a, rail_b.y), Vector3(rail_c.x, base_y_b, rail_c.y), Vector3(rail_d.x, base_y_b, rail_d.y)], Color("#59636a"))
+			var next_sleeper := sleeper_spacing - sleeper_phase
+			while next_sleeper <= segment_length:
+				var t := next_sleeper / segment_length
+				var sleeper_center := a.lerp(b, t)
+				var sleeper_y := lerpf(base_y_a, base_y_b, t) - 0.08
+				var along := direction * 0.13
+				var across_half := across * 1.05
+				_append_rail_quad(chunk, [Vector3(sleeper_center.x - along.x - across_half.x, sleeper_y, sleeper_center.y - along.y - across_half.y), Vector3(sleeper_center.x - along.x + across_half.x, sleeper_y, sleeper_center.y - along.y + across_half.y), Vector3(sleeper_center.x + along.x + across_half.x, sleeper_y, sleeper_center.y + along.y + across_half.y), Vector3(sleeper_center.x + along.x - across_half.x, sleeper_y, sleeper_center.y + along.y - across_half.y)], Color("#493a2b"))
+				next_sleeper += sleeper_spacing
+				sleepers += 1
+			sleeper_phase = fposmod(sleeper_phase + segment_length, sleeper_spacing)
+	for key in chunks:
+		var chunk: Dictionary = chunks[key]
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = chunk["vertices"]
+		arrays[Mesh.ARRAY_NORMAL] = chunk["normals"]
+		arrays[Mesh.ARRAY_COLOR] = chunk["colors"]
+		arrays[Mesh.ARRAY_INDEX] = chunk["indices"]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var material := StandardMaterial3D.new()
+		material.vertex_color_use_as_albedo = true
+		material.roughness = 0.72
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var track := MeshInstance3D.new()
+		track.name = "RailCorridor_" + key
+		track.mesh = mesh
+		track.material_override = material
+		track.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		track.visibility_range_end = 2100.0
+		add_child(track)
+	print("[MULLERIYA] Rendered %d OSM railway corridors with %d sleepers." % [chunks.size(), sleepers])
+
+
+func _append_rail_quad(chunk: Dictionary, points: Array, color: Color) -> void:
+	var vertices: PackedVector3Array = chunk["vertices"]
+	var normals: PackedVector3Array = chunk["normals"]
+	var colors: PackedColorArray = chunk["colors"]
+	var indices: PackedInt32Array = chunk["indices"]
+	var base := vertices.size()
+	for point in points:
+		vertices.append(point)
+		normals.append(Vector3.UP)
+		colors.append(color)
+	indices.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+	chunk["vertices"] = vertices
+	chunk["normals"] = normals
+	chunk["colors"] = colors
+	chunk["indices"] = indices
 
 
 func _build_lakes_and_rivers() -> void:

@@ -15,6 +15,7 @@ var trees: Array = []
 var vehicles: Array = []
 var roads: Array = []
 var road_widths: Array = []
+var railways: Array = []
 var buildings: Array = []
 var rivers: Array = []
 var waterways: Array = []
@@ -76,6 +77,12 @@ func _load_world_data() -> void:
 				var buildings_data: Variant = JSON.parse_string(buildings_file.get_as_text())
 				if buildings_data is Dictionary:
 					buildings = buildings_data.get("buildings", [])
+			var railway_path := "res://assets/data/srilanka_railways.json"
+			if FileAccess.file_exists(railway_path):
+				var railway_file := FileAccess.open(railway_path, FileAccess.READ)
+				var railway_data: Variant = JSON.parse_string(railway_file.get_as_text())
+				if railway_data is Dictionary:
+					railways = railway_data.get("routes", [])
 			rivers = parsed.get("rivers", [])
 			lakes = parsed.get("lakes", [])
 			var water_path := "res://assets/data/srilanka_waterways.json"
