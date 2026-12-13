@@ -3,8 +3,8 @@
 
 Input: Geofabrik Sri Lanka OSM PBF (ODbL). Output uses the same compressed map
 projection as tools/srilanka_geo.py and groups footprints into 5 m game cells.
-Each occupied cell carries the local footprint count, tallest known storey count,
-and dominant building use so the runtime can draw one low-cost building mass per cell.
+Each occupied cell carries the local footprint count, representative footprint
+dimensions and orientation, tallest known storey count, and dominant use class.
 """
 import json
 import math
@@ -122,7 +122,8 @@ class Buildings(osmium.SimpleHandler):
 
         cell = self.cells.setdefault((gx, gz), {
             "n": 0, "levels": 1, "kind": 0, "priority": -1,
-            "score": -1.0, "x": cx, "z": cz, "aspect": 1.0, "angle": 0.0, "province": province_id,
+            "score": -1.0, "x": cx, "z": cz, "aspect": 1.0, "angle": 0.0,
+            "span_long": 0.0, "span_short": 0.0, "province": province_id,
         })
         cell["n"] += 1
         cell["levels"] = max(cell["levels"], floors)
@@ -132,6 +133,7 @@ class Buildings(osmium.SimpleHandler):
             cell["score"] = score
             cell["x"], cell["z"] = cx, cz
             cell["aspect"], cell["angle"] = min(6.0, aspect), angle
+            cell["span_long"], cell["span_short"] = max(span_a, span_b), min(span_a, span_b)
             cell["province"] = province_id
         self.seen += 1
 
@@ -145,11 +147,12 @@ def main(pbf_path: str, output_path: str):
     kinds = Counter()
     for (gx, gz), cell in sorted(handler.cells.items()):
         kinds[cell["kind"]] += 1
-        # x, z, count, floors, use, aspect, long-axis angle, province index.
+        # x, z, count, floors, use, aspect, angle, province, long/short footprint spans.
         result.append([
             round(cell["x"], 1), round(cell["z"], 1),
             min(255, cell["n"]), cell["levels"], cell["kind"],
             round(cell["aspect"], 2), round(cell["angle"], 3), cell["province"],
+            round(cell["span_long"], 3), round(cell["span_short"], 3),
         ])
     with open(output_path, "w", encoding="utf-8") as out:
         json.dump({"source": "OpenStreetMap contributors (ODbL)", "cell_m": CELL,

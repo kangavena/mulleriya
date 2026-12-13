@@ -119,8 +119,10 @@ def main() -> None:
     if float(building_data.get("cell_m", 0.0)) != 5.0:
         fail(f"settlement layer should use 5 m cells, got {building_data.get('cell_m')}")
     buildings = building_data["buildings"]
-    if not buildings or any(len(row) < 8 for row in buildings):
-        fail("building rows are empty or missing province assignments")
+    if not buildings or any(len(row) < 10 for row in buildings):
+        fail("building rows are empty or missing province/dimension fields")
+    if any(float(row[8]) <= 0.0 or float(row[9]) <= 0.0 for row in buildings):
+        fail("building rows contain invalid footprint dimensions")
     residential_provinces = {row[7] for row in buildings if row[4] == 0 and row[7] >= 0}
     if residential_provinces != set(range(9)):
         fail(f"residential regional styles are missing provinces: {sorted(set(range(9)) - residential_provinces)}")

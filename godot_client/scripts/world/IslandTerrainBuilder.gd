@@ -55,7 +55,7 @@ func _build_osm_settlements() -> void:
 		Color("#d2c19e"), Color("#d6c6a5"), Color("#8c9697"),
 	]
 	for record in SriLankaGeo.buildings:
-		if not record is Array or record.size() < 7:
+		if not record is Array or record.size() < 10:
 			continue
 		var x := float(record[0])
 		var z := float(record[1])
@@ -105,9 +105,10 @@ func _build_osm_settlements() -> void:
 		var chunk: Dictionary = collision_chunks[collision_key]
 		# Count is the number of OSM footprints represented in this cell.
 		var density := log(float(count) + 1.0) / log(2.0)
-		var width := clampf(2.2 + density * 0.22, 2.2, 4.0)
-		var aspect := clampf(float(record[5]), 1.0, 6.0)
-		var depth := clampf(width / aspect, 1.0, 3.7)
+		# Projection compresses real geography; scale the mapped span for
+		# ordinary buildings gameplay-sized while retaining OSM size variation.
+		var width := clampf(float(record[8]) * 14.0, 1.4, 4.4)
+		var depth := clampf(float(record[9]) * 14.0, 0.9, 4.0)
 		var height := clampf(3.0 + float(maxi(levels - 1, 0)) * 0.38 + density * 0.25, 3.0, 14.0)
 		# OSM importer keeps the selected source footprint's actual center and axis.
 		var center_x := x
