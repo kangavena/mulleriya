@@ -115,7 +115,10 @@ def main() -> None:
     bridge_count = sum(bool(route.get("bridge")) for route in osm_roads)
     tunnel_count = sum(bool(route.get("tunnel")) for route in osm_roads)
 
-    buildings = json.loads((DATA / "srilanka_buildings.json").read_text(encoding="utf-8"))["buildings"]
+    building_data = json.loads((DATA / "srilanka_buildings.json").read_text(encoding="utf-8"))
+    if float(building_data.get("cell_m", 0.0)) != 5.0:
+        fail(f"settlement layer should use 5 m cells, got {building_data.get('cell_m')}")
+    buildings = building_data["buildings"]
     if not buildings or any(len(row) < 8 for row in buildings):
         fail("building rows are empty or missing province assignments")
     residential_provinces = {row[7] for row in buildings if row[4] == 0 and row[7] >= 0}

@@ -1,6 +1,6 @@
 # Settlement archetype references
 
-These are stylized 10 m-cell game archetypes, selected from the building-use class and geoBoundaries province index. They do not assert that every residential building in a province follows one style; contemporary OSM building rows remain mixed by use and cell aggregation.
+These are stylized 5 m-cell game archetypes, selected from the building-use class and geoBoundaries province index. They do not assert that every residential building in a province follows one style; contemporary OSM building rows remain mixed by use and cell aggregation.
 
 - Jaffna / Northern Province courtyard house: the [CIDA Journal of Construction](https://www.cida.gov.lk/content/files/publications/journal/2015%20journal.pdf#page=41) describes central courtyards, thinnai raised platforms, nadai walkways, open space, and low eaves in Jaffna house forms.
 - Central Province highland bungalow: [Archnet's Manager's Bungalow entry](https://www.archnet.org/sites/4152) documents Geoffrey Bawa and Ulrik Plesner's tea-country bungalow at Strathspey Estate, Maskeliya.

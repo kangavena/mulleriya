@@ -26,7 +26,7 @@ func _build_osm_settlements() -> void:
 	if DisplayServer.get_name() == "headless" or SriLankaGeo.buildings.is_empty():
 		return
 	# OSM has millions of footprints. The importer keeps local shape/use/density in
-	# 10 m cells; reusable GLB archetypes draw the cells through sector MultiMeshes.
+	# 5 m cells; reusable GLB archetypes draw the cells through sector MultiMeshes.
 	var collision_chunks: Dictionary = {}
 	var visual_batches: Dictionary = {}
 	var model_meshes: Array[Mesh] = []
@@ -105,15 +105,13 @@ func _build_osm_settlements() -> void:
 		var chunk: Dictionary = collision_chunks[collision_key]
 		# Count is the number of OSM footprints represented in this cell.
 		var density := log(float(count) + 1.0) / log(2.0)
-		var width := clampf(3.2 + density * 0.35, 3.2, 6.4)
+		var width := clampf(2.2 + density * 0.22, 2.2, 4.0)
 		var aspect := clampf(float(record[5]), 1.0, 6.0)
-		var depth := clampf(width / aspect, 1.8, 5.5)
+		var depth := clampf(width / aspect, 1.0, 3.7)
 		var height := clampf(3.0 + float(maxi(levels - 1, 0)) * 0.38 + density * 0.25, 3.0, 14.0)
-		var seed := int(absf(x * 13.17 + z * 31.71))
-		var jitter_x := float(seed % 400) / 100.0 - 2.0
-		var jitter_z := float((seed / 7) % 400) / 100.0 - 2.0
-		var center_x := x + jitter_x
-		var center_z := z + jitter_z
+		# OSM importer keeps the selected source footprint's actual center and axis.
+		var center_x := x
+		var center_z := z
 		var base_y := SriLankaGeo.get_height_at(center_x, center_z)
 		var rotation := float(record[6])
 		_append_building_box(chunk, Vector3(center_x, base_y, center_z), width, depth, height, rotation, palette[kind], kind)
