@@ -96,10 +96,18 @@ func _load_world_data() -> void:
 							lakes.append(lake)
 			prov_lookup_w = int(parsed.get("prov_lookup_w", 120))
 			prov_lookup_h = int(parsed.get("prov_lookup_h", 200))
-			var pl: Array = parsed.get("prov_lookup", [])
-			prov_lookup.resize(pl.size())
-			for i in range(pl.size()):
-				prov_lookup[i] = int(pl[i])
+			var lookup_path := "res://assets/data/%s" % str(parsed.get("prov_lookup_file", ""))
+			if FileAccess.file_exists(lookup_path):
+				var lookup_file := FileAccess.open(lookup_path, FileAccess.READ)
+				var raw_lookup := lookup_file.get_buffer(lookup_file.get_length())
+				prov_lookup.resize(raw_lookup.size())
+				for i in range(raw_lookup.size()):
+					prov_lookup[i] = int(raw_lookup[i]) - 1
+			else:
+				var pl: Array = parsed.get("prov_lookup", [])
+				prov_lookup.resize(pl.size())
+				for i in range(pl.size()):
+					prov_lookup[i] = int(pl[i])
 
 
 func _road_width_for_type(road_type: String) -> float:

@@ -1,36 +1,34 @@
 """Convert geoBoundaries ADM1 and Natural Earth land shapes into game masks."""
 import json, sys, os
-from shapely.geometry import shape, Point
-from shapely.ops import unary_union
-from shapely.prepared import prep
+from shapely.geometry import shape
 from shapely import points, covers
-from PIL import Image
+from PIL import Image, ImageDraw
 import numpy as np
 
 SOURCE=sys.argv[1]
 COAST_SOURCE=sys.argv[2]
 OUT=sys.argv[3]
-WIDTH,HEIGHT=480,800
+WIDTH,HEIGHT=960,1600
 MAP_WIDTH,MAP_HEIGHT=1024,1536
 mapping={"Northern Province":"uthura","North Western Province":"wayamba","North Central Province":"uthuru_mada","Eastern Province":"nagenahira","Central Province":"madhyama","Western Province":"basnahira","Sabaragamuwa Province":"sabaragamuwa","Uva Province":"uva","Southern Province":"dakuna"}
-doc=json.load(open(SOURCE,encoding="utf-8")); by_name={f['properties']['shapeName']:shape(f['geometry']) for f in doc['features']}
+doc=json.load(open(SOURCE,encoding="utf-8")); by_name={f['properties']['shapeName']:f['geometry'] for f in doc['features']}
 if set(by_name)!=set(mapping): raise SystemExit("Expected all 9 named Sri Lanka provinces")
-country=unary_union(list(by_name.values()))
-xs=np.linspace(79.64,81.89,WIDTH); ys=np.linspace(9.84,5.91,HEIGHT)
-mask=np.zeros((HEIGHT,WIDTH),dtype=np.uint8)
-prepared={name:prep(geom) for name,geom in by_name.items()}
-for iy,lat in enumerate(ys):
- for ix,lon in enumerate(xs):
-  for name,poly in prepared.items():
-   if poly.covers(Point(float(lon),float(lat))):
-    mask[iy,ix]=list(mapping).index(name)+1; break
-Image.fromarray(mask,mode='L').save(OUT)
+mask_img=Image.new('L',(WIDTH,HEIGHT),0); draw=ImageDraw.Draw(mask_img)
+lon_center=(79.64+81.89)*.5; lat_center=(5.91+9.84)*.5
+def project_ring(ring):
+ return [((lon-lon_center)*920.0+1200.0)/2400.0*(WIDTH-1) for lon,lat,*_ in ring], [((lat_center-lat)*920.0+2000.0)/4000.0*(HEIGHT-1) for lon,lat,*_ in ring]
+for name,geom in by_name.items():
+ polygons=geom['coordinates'] if geom['type']=='MultiPolygon' else [geom['coordinates']]
+ province_id=list(mapping).index(name)+1
+ for polygon in polygons:
+  for ring_index,ring in enumerate(polygon):
+   px,py=project_ring(ring); coords=list(zip(px,py))
+   draw.polygon(coords,fill=province_id if ring_index==0 else 0)
+mask=np.asarray(mask_img,dtype=np.uint8)
+mask_img.save(OUT)
 print('Rendered province boundary mask',WIDTH,'x',HEIGHT,'coverage',int(np.count_nonzero(mask)))
 base=os.path.dirname(OUT)
-lon0,lat0=79.64,5.91
-lon1,lat1=81.89,9.84
 world_w,world_h=2400.0,4000.0
-lon_center=(lon0+lon1)*.5; lat_center=(lat0+lat1)*.5
 xs=np.linspace(-world_w*.5,world_w*.5,MAP_WIDTH)
 zs=np.linspace(-world_h*.5,world_h*.5,MAP_HEIGHT)
 gx,gz=np.meshgrid(xs,zs)

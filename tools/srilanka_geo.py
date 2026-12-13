@@ -591,7 +591,8 @@ def generate_all(out_dir: str):
         bgy, bgx = np.meshgrid(by, bx, indexing="ij")
         prov_id_map = map_coordinates(boundary, [bgy, bgx], order=0, mode="nearest").astype(np.int16) - 1
         prov_id_map[prov_id_map < 0] = -1
-        prov_id_map[~land] = -1
+        # ADM1 geometry already follows the local coastline. Do not clip it
+        # against a coarser Natural Earth outline that can erase peninsulas.
     else:
         # Fallback keeps offline regeneration possible when boundary source is absent.
         prov_id_map = np.full((MZ, MX), -1, dtype=np.int16)
@@ -627,15 +628,23 @@ def generate_all(out_dir: str):
     Image.fromarray(mm_arr, mode="RGB").save(os.path.join(out_dir, "srilanka_minimap.png"))
     Image.fromarray(wm_arr, mode="RGB").save(os.path.join(out_dir, "srilanka_warmap.png"))
 
-    # Use a 480x800 province lookup so border towns are assigned from the
-    # geoBoundaries mask at the source raster's native resolution.
-    lookup_w, lookup_h = 480, 800
-    px_xs = np.linspace(-WORLD_W * 0.5, WORLD_W * 0.5, lookup_w, dtype=np.float32)
-    px_zs = np.linspace(-WORLD_H * 0.5, WORLD_H * 0.5, lookup_h, dtype=np.float32)
-    pgx, pgz = np.meshgrid(px_xs, px_zs)
-    sy = np.clip(((pgz + WORLD_H * 0.5) / WORLD_H * (MZ - 1)).astype(int), 0, MZ - 1)
-    sx = np.clip(((pgx + WORLD_W * 0.5) / WORLD_W * (MX - 1)).astype(int), 0, MX - 1)
-    prov_lookup = prov_id_map[sy, sx]
+    boundary_path = os.path.join(out_dir, "srilanka_province_boundary.png")
+    if os.path.exists(boundary_path):
+        boundary_native = np.asarray(Image.open(boundary_path).convert("L"), dtype=np.uint8)
+        lookup_w, lookup_h = boundary_native.shape[1], boundary_native.shape[0]
+        prov_lookup = boundary_native.astype(np.int16) - 1
+        prov_lookup[boundary_native == 0] = -1
+    else:
+        lookup_w, lookup_h = 120, 200
+        px_xs = np.linspace(-WORLD_W * 0.5, WORLD_W * 0.5, lookup_w, dtype=np.float32)
+        px_zs = np.linspace(-WORLD_H * 0.5, WORLD_H * 0.5, lookup_h, dtype=np.float32)
+        pgx, pgz = np.meshgrid(px_xs, px_zs)
+        sy = np.clip(((pgz + WORLD_H * 0.5) / WORLD_H * (MZ - 1)).astype(int), 0, MZ - 1)
+        sx = np.clip(((pgx + WORLD_W * 0.5) / WORLD_W * (MX - 1)).astype(int), 0, MX - 1)
+        prov_lookup = prov_id_map[sy, sx]
+    # Store indices as compact bytes (0 = sea, 1..9 = province); a JSON list
+    # would inflate this lookup by an order of magnitude.
+    (prov_lookup + 1).astype(np.uint8).tofile(os.path.join(out_dir, "srilanka_province_lookup.bin"))
 
     rng = np.random.default_rng(777)
     trees = []
@@ -729,7 +738,7 @@ def generate_all(out_dir: str):
         ],
         "prov_lookup_w": lookup_w,
         "prov_lookup_h": lookup_h,
-        "prov_lookup": prov_lookup.ravel().tolist(),
+        "prov_lookup_file": "srilanka_province_lookup.bin",
     }
     with open(os.path.join(out_dir, "srilanka_world.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False)
