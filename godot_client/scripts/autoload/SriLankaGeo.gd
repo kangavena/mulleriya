@@ -14,6 +14,7 @@ var western_footprints: Dictionary = {}
 var trees: Array = []
 var vehicles: Array = []
 var roads: Array = []
+var road_widths: Array = []
 var buildings: Array = []
 var rivers: Array = []
 var lakes: Array = []
@@ -53,6 +54,8 @@ func _load_world_data() -> void:
 			trees = parsed.get("trees", [])
 			vehicles = parsed.get("vehicles", [])
 			roads = parsed.get("roads", [])
+			road_widths.resize(roads.size())
+			road_widths.fill(5.0)
 			var osm_path := "res://assets/data/srilanka_osm_roads.json"
 			if FileAccess.file_exists(osm_path):
 				var osm_file := FileAccess.open(osm_path, FileAccess.READ)
@@ -62,6 +65,7 @@ func _load_world_data() -> void:
 						var points: Array = route.get("points", [])
 						if points.size() >= 2:
 							roads.append(points)
+							road_widths.append(_road_width_for_type(str(route.get("type", "residential"))))
 			var buildings_path := "res://assets/data/srilanka_buildings.json"
 			if FileAccess.file_exists(buildings_path):
 				var buildings_file := FileAccess.open(buildings_path, FileAccess.READ)
@@ -76,6 +80,18 @@ func _load_world_data() -> void:
 			prov_lookup.resize(pl.size())
 			for i in range(pl.size()):
 				prov_lookup[i] = int(pl[i])
+
+
+func _road_width_for_type(road_type: String) -> float:
+	match road_type:
+		"motorway": return 7.0
+		"trunk": return 6.3
+		"primary": return 5.5
+		"secondary": return 4.4
+		"tertiary": return 3.4
+		"living_street": return 2.0
+		"residential", "unclassified": return 2.6
+		_: return 3.0
 
 	var bf := FileAccess.open("res://assets/data/srilanka_heightmap.bin", FileAccess.READ)
 	if bf:

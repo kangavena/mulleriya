@@ -176,8 +176,9 @@ func _build_real_road_network() -> void:
 	if DisplayServer.get_name() == "headless" or SriLankaGeo.roads.is_empty():
 		return
 	var road_chunks: Dictionary = {}
-	var road_width := 5.0
-	for route in SriLankaGeo.roads:
+	for route_index in range(SriLankaGeo.roads.size()):
+		var route: Array = SriLankaGeo.roads[route_index]
+		var road_width := float(SriLankaGeo.road_widths[route_index]) if route_index < SriLankaGeo.road_widths.size() else 5.0
 		for i in range(route.size() - 1):
 			var a := Vector2(float(route[i]["x"]), float(route[i]["z"]))
 			var b := Vector2(float(route[i + 1]["x"]), float(route[i + 1]["z"]))
