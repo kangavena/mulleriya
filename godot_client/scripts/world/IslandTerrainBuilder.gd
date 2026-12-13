@@ -526,10 +526,18 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 		if pscene:
 			var inst := pscene.instantiate()
 			inst.name = "LM_" + str(lm["id"])
-			if western:
+			if western or (model_name in ["koneswaram_temple", "fort_frederick"]):
 				# Preserve actual GPS spacing inside dense Colombo while keeping its
-				# landmark silhouettes recognizable in the compressed island world.
-				inst.scale = Vector3.ONE * (0.34 if model_name == "lotus_tower" else 0.46)
+				# landmark silhouettes recognizable in compressed city clusters.
+				var dense_scale := 0.34 if model_name == "lotus_tower" else 0.46
+				if model_name in ["koneswaram_temple", "fort_frederick"]:
+					dense_scale = 0.42
+				inst.scale = Vector3.ONE * dense_scale
+			elif model_name in ["jetavanaramaya", "ruwanwelisaya_great_stupa"]:
+				# The two Anuradhapura stupas are nearby; reduce both to preserve their silhouettes.
+				inst.scale = Vector3.ONE * 0.58
+			elif model_name in ["muthiyangana_vihara", "clock_tower_plaza", "waterfall_outpost"] and lm.province == "uva":
+				inst.scale = Vector3.ONE * 0.58
 			inst.position = Vector3(lx, ly - (0.01 if western else 1.2), lz)
 			add_child(inst)
 			if western:
@@ -537,7 +545,7 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 			# Decorative landmark GLBs contain high-detail meshes and are costly as
 			# convex triangle colliders in mobile/WebGL. Keep collision on nearby
 			# combat geometry only; landmarks remain fully visible and interactive.
-			if western:
+			if western or model_name in ["koneswaram_temple", "fort_frederick"]:
 				_add_trimesh_colliders(inst)
 			_landmark_nodes.append(inst)
 
@@ -708,7 +716,7 @@ func apply_quality_settings() -> void:
 		return
 	var q := clampi(GameConfig.graphics_quality, 0, 3)
 	# Browser and mobile defaults keep the nearest province detailed while
-	# preventing all 43 landmark scenes from rendering at once.
+	# preventing all 52 landmark scenes from rendering at once.
 	var chunk_dists := [300.0, 500.0, 850.0, 1450.0]
 	var fol_dists := [90.0, 140.0, 230.0, 380.0]
 	var lm_dists := [220.0, 400.0, 700.0, 1200.0]
