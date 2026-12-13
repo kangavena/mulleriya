@@ -1,6 +1,7 @@
 """Build six lightweight, textured-ready GLB archetypes for OSM settlement cells."""
 import bpy
 import os
+import sys
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "godot_client", "assets", "models"))
 
@@ -95,6 +96,58 @@ def residential():
     finish("settlement_residential")
 
 
+def residential_north():
+    clear()
+    box("raised northern house plinth", (0, 0, 0.3), (7.8, 7.0, 0.6), BRICK)
+    box("courtyard house lime walls", (0, 0.0, 2.15), (6.9, 6.0, 3.1), WHITE)
+    box("shaded entrance veranda", (0, -3.1, 1.7), (7.5, 1.4, 0.25), TILE)
+    for x in (-2.8, 2.8): box("veranda timber post", (x, -3.45, 1.4), (.2, .2, 2.5), WOOD)
+    for x in (-2.1, 0, 2.1): box("deep set shutter window", (x, -3.05, 2.1), (.7, .12, 1.0), WOOD)
+    roof("red clay pitched roof", (0, 4.1, 0), (8.3, 7.4, .3), TILE)
+    box("courtyard compound wall", (0, 0, .8), (8.1, .2, .6), PLASTER)
+    finish("settlement_residential_north")
+
+
+def residential_highland():
+    clear()
+    box("stone bungalow plinth", (0, 0, .4), (8.0, 7.2, .8), BRICK)
+    box("upcountry bungalow body", (0, 0, 2.7), (7.2, 6.4, 3.8), WOOD)
+    box("lime wall panels", (0, .1, 2.5), (6.8, 5.9, 3.2), PLASTER)
+    roof("wide bungalow eaves", (0, 4.7, 0), (8.4, 7.5, .35), TILE)
+    for x in (-3, -1.5, 0, 1.5, 3):
+        box("deep verandah column", (x, -3.4, 2.2), (.22, .22, 3.6), WOOD)
+        box("verandah balustrade", (x, -3.4, 1.1), (.12, .12, .65), WHITE)
+    box("stone chimney", (2.5, 1.7, 5.5), (.7, .8, 2.0), BRICK)
+    finish("settlement_residential_highland")
+
+
+def residential_urban():
+    clear()
+    box("urban row house ground", (0, 0, 1.6), (7.7, 6.4, 2.6), BRICK)
+    box("urban row house first floor", (0, 0, 4.0), (7.5, 6.2, 2.4), PLASTER)
+    box("urban row house upper floor", (0, 0, 6.25), (7.3, 6.0, 2.1), WHITE)
+    box("shopfront glazing", (0, -3.25, 1.3), (5.8, .12, 1.8), GLASS)
+    for y,z,width in [(-3.2, 3.8, 6.9), (-3.15, 6.0, 6.6)]:
+        box("projecting concrete balcony", (0, y, z), (width, .5, .22), BRICK)
+        for x in (-2.8, -1.4, 0, 1.4, 2.8): box("balcony rail post", (x, y-.1, z+.35), (.08, .08, .65), WOOD)
+    for z in (4.8, 7.0):
+        for x in (-2.2, 0, 2.2): box("urban window", (x, -3.14, z), (1.0, .12, .8), GLASS)
+    box("flat roof parapet", (0, 0, 7.55), (7.6, 6.3, .35), WHITE)
+    finish("settlement_residential_urban")
+
+
+def residential_south():
+    clear()
+    box("coastal house foundation", (0, 0, .3), (7.7, 6.8, .6), BRICK)
+    box("coastal lime plaster walls", (0, 0, 2.1), (6.9, 5.9, 3.0), WHITE)
+    box("shaded coastal veranda", (0, -3.15, 1.8), (7.6, 1.3, .25), TILE)
+    for x in (-2.7, -1.0, 1.0, 2.7): box("veranda post", (x, -3.45, 1.45), (.18, .18, 2.6), WOOD)
+    for x in (-2.2, 0, 2.2): box("timber shutter", (x, -3.02, 2.0), (.72, .12, .95), WOOD)
+    roof("coastal terracotta roof", (0, 4.0, 0), (8.3, 7.4, .32), TILE)
+    cone("air vent finial", (0, 0, 5.0), .4, .1, 1.0, WHITE, 8)
+    finish("settlement_residential_south")
+
+
 def commercial():
     clear()
     box("shop base", (0, 0, 0.25), (7.8, 6.5, 0.5), BRICK)
@@ -157,5 +210,14 @@ def transport():
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    for build in (residential, commercial, industrial, civic, religious, transport):
-        build()
+    builders = {
+        build.__name__: build
+        for build in (residential, commercial, industrial, civic, religious, transport, residential_north, residential_highland, residential_urban, residential_south)
+    }
+    requested = set(sys.argv[sys.argv.index("--") + 1:]) if "--" in sys.argv else set()
+    unknown = requested - builders.keys()
+    if unknown:
+        raise SystemExit("Unknown settlement archetype(s): " + ", ".join(sorted(unknown)))
+    for name, build in builders.items():
+        if not requested or name in requested:
+            build()

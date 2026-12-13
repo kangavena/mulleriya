@@ -33,9 +33,11 @@ func _build_osm_settlements() -> void:
 	var model_names := [
 		"settlement_residential", "settlement_commercial", "settlement_industrial",
 		"settlement_civic", "settlement_religious", "settlement_transport",
+		"settlement_residential_north", "settlement_residential_highland",
+		"settlement_residential_urban", "settlement_residential_south",
 	]
-	var model_sizes := [Vector2(8.35, 7.3), Vector2(8.2, 6.5), Vector2(8.2, 8.0), Vector2(8.2, 7.1), Vector2(8.0, 7.2), Vector2(8.2, 7.0)]
-	var model_heights := [5.3, 6.7, 6.5, 4.9, 7.2, 4.2]
+	var model_sizes := [Vector2(8.35, 7.3), Vector2(8.2, 6.5), Vector2(8.2, 8.0), Vector2(8.2, 7.1), Vector2(8.0, 7.2), Vector2(8.2, 7.0), Vector2(8.3, 7.4), Vector2(8.4, 7.5), Vector2(7.7, 6.4), Vector2(8.3, 7.4)]
+	var model_heights := [5.3, 6.7, 6.5, 4.9, 7.2, 4.2, 5.3, 6.5, 7.8, 5.0]
 	for model_name in model_names:
 		var packed := _load_model_scene(model_name)
 		var source_mesh: Mesh = null
@@ -57,6 +59,17 @@ func _build_osm_settlements() -> void:
 		var count := int(record[2])
 		var levels := int(record[3])
 		var kind := clampi(int(record[4]), 0, palette.size() - 1)
+		var model_index := kind
+		if kind == 0 and record.size() > 7:
+			var province_index := int(record[7])
+			if province_index == 0:
+				model_index = 6
+			elif province_index == 4:
+				model_index = 7
+			elif province_index == 5:
+				model_index = 8
+			elif province_index == 8:
+				model_index = 9
 		var near_landmark := false
 		for landmark in SriLankaGeo.landmarks:
 			var clear_radius := clampf(float(landmark.get("pad_r", 70.0)) * 0.3, 20.0, 28.0)
@@ -92,14 +105,14 @@ func _build_osm_settlements() -> void:
 		var rotation := float(record[6])
 		_append_building_box(chunk, Vector3(center_x, base_y, center_z), width, depth, height, rotation, palette[kind], kind)
 		collision_chunks[collision_key] = chunk
-		if kind < model_meshes.size() and model_meshes[kind]:
-			var batch_key := "%s_%d" % [sector_key, kind]
+		if model_index < model_meshes.size() and model_meshes[model_index]:
+			var batch_key := "%s_%d" % [sector_key, model_index]
 			if not visual_batches.has(batch_key):
-				visual_batches[batch_key] = {"mesh": model_meshes[kind], "transforms": [], "sector_x": bucket_x, "sector_z": bucket_z}
-			var source_size: Vector2 = model_sizes[kind]
+				visual_batches[batch_key] = {"mesh": model_meshes[model_index], "transforms": [], "sector_x": bucket_x, "sector_z": bucket_z}
+			var source_size: Vector2 = model_sizes[model_index]
 			var sx := width / source_size.x
 			var sz := depth / source_size.y
-			var sy: float = height / float(model_heights[kind])
+			var sy: float = height / float(model_heights[model_index])
 			var sector_origin := Vector3((float(bucket_x) + 0.5) * 400.0, 0.0, (float(bucket_z) + 0.5) * 400.0)
 			var basis := Basis(Vector3.UP, rotation).scaled(Vector3(sx, sy, sz))
 			var batch: Dictionary = visual_batches[batch_key]

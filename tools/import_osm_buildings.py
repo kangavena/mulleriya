@@ -12,6 +12,9 @@ import sys
 from collections import Counter
 
 import osmium
+import os
+import numpy as np
+from PIL import Image
 
 WORLD_W, WORLD_H = 2400.0, 4000.0
 CELL = 10.0
@@ -56,10 +59,20 @@ def levels(tags) -> int:
 
 
 class Buildings(osmium.SimpleHandler):
-    def __init__(self):
+    def __init__(self, province_mask=None):
         super().__init__()
         self.cells: dict[tuple[int, int], dict] = {}
         self.seen = 0
+        self.province_mask = province_mask
+
+    def province_at(self, x, z):
+        if self.province_mask is None:
+            return -1
+        height, width = self.province_mask.shape
+        ix = int(round((x + WORLD_W * 0.5) / WORLD_W * (width - 1)))
+        iz = int(round((z + WORLD_H * 0.5) / WORLD_H * (height - 1)))
+        value = int(self.province_mask[iz, ix])
+        return value - 1 if value > 0 else -1
 
     def way(self, way):
         if not way.tags.get("building"):
@@ -84,6 +97,7 @@ class Buildings(osmium.SimpleHandler):
         raw_kind = tags.get("building", "yes")
         kind = KIND_BY_TAG.get(raw_kind, KIND_BY_TAG.get(tags.get("amenity", ""), 0))
         floors = levels(tags)
+        province_id = self.province_at(cx, cz)
         # Keep the meaningful civic/industrial use when several footprints share a cell.
         # Preserve the dominant axis and aspect ratio of an actual OSM footprint.
         longest = (0.0, 0.0)
@@ -108,7 +122,7 @@ class Buildings(osmium.SimpleHandler):
 
         cell = self.cells.setdefault((gx, gz), {
             "n": 0, "levels": 1, "kind": 0, "priority": -1,
-            "score": -1.0, "x": cx, "z": cz, "aspect": 1.0, "angle": 0.0,
+            "score": -1.0, "x": cx, "z": cz, "aspect": 1.0, "angle": 0.0, "province": province_id,
         })
         cell["n"] += 1
         cell["levels"] = max(cell["levels"], floors)
@@ -118,21 +132,24 @@ class Buildings(osmium.SimpleHandler):
             cell["score"] = score
             cell["x"], cell["z"] = cx, cz
             cell["aspect"], cell["angle"] = min(6.0, aspect), angle
+            cell["province"] = province_id
         self.seen += 1
 
 
 def main(pbf_path: str, output_path: str):
-    handler = Buildings()
+    boundary_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "godot_client", "assets", "data", "srilanka_province_boundary.png"))
+    province_mask = np.asarray(Image.open(boundary_path).convert("L"), dtype=np.uint8) if os.path.exists(boundary_path) else None
+    handler = Buildings(province_mask)
     handler.apply_file(pbf_path, locations=True, idx="flex_mem")
     result = []
     kinds = Counter()
     for (gx, gz), cell in sorted(handler.cells.items()):
         kinds[cell["kind"]] += 1
-        # x, z, count, tallest known levels, dominant use, footprint aspect, long-axis angle.
+        # x, z, count, floors, use, aspect, long-axis angle, province index.
         result.append([
             round(cell["x"], 1), round(cell["z"], 1),
             min(255, cell["n"]), cell["levels"], cell["kind"],
-            round(cell["aspect"], 2), round(cell["angle"], 3),
+            round(cell["aspect"], 2), round(cell["angle"], 3), cell["province"],
         ])
     with open(output_path, "w", encoding="utf-8") as out:
         json.dump({"source": "OpenStreetMap contributors (ODbL)", "cell_m": CELL,
