@@ -85,17 +85,39 @@ class Buildings(osmium.SimpleHandler):
         kind = KIND_BY_TAG.get(raw_kind, KIND_BY_TAG.get(tags.get("amenity", ""), 0))
         floors = levels(tags)
         # Keep the meaningful civic/industrial use when several footprints share a cell.
+        # Preserve the dominant axis and aspect ratio of an actual OSM footprint.
+        longest = (0.0, 0.0)
+        for i, point in enumerate(points):
+            following = points[(i + 1) % len(points)]
+            dx, dz = following[0] - point[0], following[1] - point[1]
+            length = dx * dx + dz * dz
+            if length > longest[0]:
+                longest = (length, math.atan2(dz, dx))
+        angle = longest[1]
+        cosine, sine = math.cos(angle), math.sin(angle)
+        along = [p[0] * cosine + p[1] * sine for p in points]
+        across = [-p[0] * sine + p[1] * cosine for p in points]
+        span_a = max(along) - min(along)
+        span_b = max(across) - min(across)
+        aspect = max(span_a, span_b) / max(min(span_a, span_b), 0.01)
+        footprint_area = abs(sum(
+            points[i][0] * points[(i + 1) % len(points)][1]
+            - points[(i + 1) % len(points)][0] * points[i][1]
+            for i in range(len(points))
+        )) * 0.5
+
         cell = self.cells.setdefault((gx, gz), {
             "n": 0, "levels": 1, "kind": 0, "priority": -1,
-            "score": -1.0, "x": cx, "z": cz,
+            "score": -1.0, "x": cx, "z": cz, "aspect": 1.0, "angle": 0.0,
         })
         cell["n"] += 1
         cell["levels"] = max(cell["levels"], floors)
-        score = KIND_PRIORITY[kind] * 100000.0 + floors * 1000.0 + len(points)
+        score = KIND_PRIORITY[kind] * 1_000_000.0 + floors * 10_000.0 + footprint_area * 100.0 + len(points)
         if score > cell["score"]:
             cell["kind"] = kind
             cell["score"] = score
             cell["x"], cell["z"] = cx, cz
+            cell["aspect"], cell["angle"] = min(6.0, aspect), angle
         self.seen += 1
 
 
@@ -106,10 +128,11 @@ def main(pbf_path: str, output_path: str):
     kinds = Counter()
     for (gx, gz), cell in sorted(handler.cells.items()):
         kinds[cell["kind"]] += 1
-        # x, z, number of mapped footprints, tallest known levels, dominant use.
+        # x, z, count, tallest known levels, dominant use, footprint aspect, long-axis angle.
         result.append([
             round(cell["x"], 1), round(cell["z"], 1),
             min(255, cell["n"]), cell["levels"], cell["kind"],
+            round(cell["aspect"], 2), round(cell["angle"], 3),
         ])
     with open(output_path, "w", encoding="utf-8") as out:
         json.dump({"source": "OpenStreetMap contributors (ODbL)", "cell_m": CELL,

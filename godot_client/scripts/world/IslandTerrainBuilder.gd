@@ -27,18 +27,27 @@ func _build_osm_settlements() -> void:
 	# OSM contains millions of footprints. They are aggregated into occupied 20 m
 	# game cells so the compressed island remains readable and mobile friendly.
 	var chunks: Dictionary = {}
+	var rendered_buildings := 0
 	var palette := [
 		Color("#a9977d"), Color("#a7a5a0"), Color("#888d8b"),
 		Color("#d2c19e"), Color("#d6c6a5"), Color("#8c9697"),
 	]
 	for record in SriLankaGeo.buildings:
-		if not record is Array or record.size() < 5:
+		if not record is Array or record.size() < 7:
 			continue
 		var x := float(record[0])
 		var z := float(record[1])
 		var count := int(record[2])
 		var levels := int(record[3])
 		var kind := clampi(int(record[4]), 0, palette.size() - 1)
+		var near_landmark := false
+		for landmark in SriLankaGeo.landmarks:
+			var clear_radius := clampf(float(landmark.get("pad_r", 70.0)) * 0.3, 20.0, 28.0)
+			if Vector2(x, z).distance_squared_to(Vector2(float(landmark["x"]), float(landmark["z"]))) < clear_radius * clear_radius:
+				near_landmark = true
+				break
+		if near_landmark:
+			continue
 		var bucket_x := floori(x / 400.0)
 		var bucket_z := floori(z / 400.0)
 		var key := "%d_%d" % [bucket_x, bucket_z]
@@ -54,7 +63,8 @@ func _build_osm_settlements() -> void:
 		# adjusts massing while keeping a single draw-ready mesh per map sector.
 		var density := log(float(count) + 1.0) / log(2.0)
 		var width := clampf(4.0 + density * 0.45, 4.0, 8.5)
-		var depth := clampf(3.8 + density * 0.40, 3.8, 8.0)
+		var aspect := clampf(float(record[5]), 1.0, 6.0)
+		var depth := clampf(width / aspect, 2.4, 8.0)
 		var height := clampf(3.0 + float(maxi(levels - 1, 0)) * 0.38 + density * 0.25, 3.0, 14.0)
 		var seed := int(absf(x * 13.17 + z * 31.71))
 		var jitter_x := float(seed % 400) / 100.0 - 2.0
@@ -62,9 +72,10 @@ func _build_osm_settlements() -> void:
 		var center_x := x + jitter_x
 		var center_z := z + jitter_z
 		var base_y := SriLankaGeo.get_height_at(center_x, center_z)
-		var rotation := float(seed % 628) / 100.0
+		var rotation := float(record[6])
 		_append_building_box(chunk, Vector3(center_x, base_y, center_z), width, depth, height, rotation, palette[kind], kind)
 		chunks[key] = chunk
+		rendered_buildings += 1
 	for key in chunks:
 		var chunk: Dictionary = chunks[key]
 		var arrays := []
@@ -94,7 +105,7 @@ func _build_osm_settlements() -> void:
 		building_shape.shape = mesh.create_trimesh_shape()
 		building_body.add_child(building_shape)
 		add_child(building_body)
-	print("[MULLERIYA] Rendered %d OSM-derived building blocks across %d map sectors." % [SriLankaGeo.buildings.size(), chunks.size()])
+	print("[MULLERIYA] Rendered %d OSM building masses across %d map sectors." % [rendered_buildings, chunks.size()])
 
 
 func _append_building_box(chunk: Dictionary, origin: Vector3, width: float, depth: float, height: float, angle: float, color: Color, kind: int) -> void:
@@ -149,6 +160,23 @@ func _append_building_box(chunk: Dictionary, origin: Vector3, width: float, dept
 			Vector3(0.4, door_height, -hz - 0.03), Vector3(-0.4, door_height, -hz - 0.03),
 		]
 		_append_detail_quad(chunk, origin, door_points, angle, Color("#594536"), Vector3.FORWARD)
+	if kind == 0:
+		# Small pitched roofs preserve the common low-rise house silhouette found
+		# throughout Sri Lankan towns; civic and high-rise masses keep flat roofs.
+		var ridge := minf(1.35, hz * 0.38)
+		var roof_color := color.darkened(0.18)
+		var roof_front := [
+			Vector3(-hx, height, -hz), Vector3(hx, height, -hz),
+			Vector3(hx, height + ridge, 0), Vector3(-hx, height + ridge, 0),
+		]
+		var roof_back := [
+			Vector3(-hx, height, hz), Vector3(hx, height, hz),
+			Vector3(hx, height + ridge, 0), Vector3(-hx, height + ridge, 0),
+		]
+		_append_detail_quad(chunk, origin, roof_front, angle, roof_color, Vector3(0, hz, -ridge).normalized())
+		_append_detail_quad(chunk, origin, roof_back, angle, roof_color, Vector3(0, hz, ridge).normalized())
+		_append_detail_triangle(chunk, origin, [Vector3(-hx, height, -hz), Vector3(-hx, height, hz), Vector3(-hx, height + ridge, 0)], angle, roof_color, Vector3.LEFT)
+		_append_detail_triangle(chunk, origin, [Vector3(hx, height, -hz), Vector3(hx, height + ridge, 0), Vector3(hx, height, hz)], angle, roof_color, Vector3.RIGHT)
 
 
 func _append_detail_quad(chunk: Dictionary, origin: Vector3, points: Array, angle: float, color: Color, normal: Vector3) -> void:
@@ -166,6 +194,27 @@ func _append_detail_quad(chunk: Dictionary, origin: Vector3, points: Array, angl
 		normals.append(turned_normal)
 		colors.append(color)
 	indices.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+	chunk["vertices"] = verts
+	chunk["normals"] = normals
+	chunk["colors"] = colors
+	chunk["indices"] = indices
+
+
+func _append_detail_triangle(chunk: Dictionary, origin: Vector3, points: Array, angle: float, color: Color, normal: Vector3) -> void:
+	var verts: PackedVector3Array = chunk["vertices"]
+	var normals: PackedVector3Array = chunk["normals"]
+	var colors: PackedColorArray = chunk["colors"]
+	var indices: PackedInt32Array = chunk["indices"]
+	var base := verts.size()
+	var cosine := cos(angle)
+	var sine := sin(angle)
+	var turned_normal := Vector3(normal.x * cosine - normal.z * sine, normal.y, normal.x * sine + normal.z * cosine)
+	for point in points:
+		var turned := Vector3(point.x * cosine - point.z * sine, point.y, point.x * sine + point.z * cosine)
+		verts.append(origin + turned)
+		normals.append(turned_normal)
+		colors.append(color)
+	indices.append_array(PackedInt32Array([base, base + 1, base + 2]))
 	chunk["vertices"] = verts
 	chunk["normals"] = normals
 	chunk["colors"] = colors

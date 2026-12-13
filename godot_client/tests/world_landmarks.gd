@@ -19,6 +19,9 @@ func _check() -> void:
 	assert(geo.buildings.size() >= 8000)
 	var building_cells_by_province: Dictionary = {}
 	for cell in geo.buildings:
+		assert(cell.size() >= 7)
+		assert(float(cell[5]) >= 1.0 and float(cell[5]) <= 6.0)
+		assert(absf(float(cell[6])) <= 3.15)
 		var province_id: String = geo.get_province_id_at(float(cell[0]), float(cell[1]))
 		if not province_id.is_empty():
 			building_cells_by_province[province_id] = int(building_cells_by_province.get(province_id, 0)) + 1
