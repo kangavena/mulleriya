@@ -14,6 +14,7 @@ var western_footprints: Dictionary = {}
 var trees: Array = []
 var vehicles: Array = []
 var roads: Array = []
+var buildings: Array = []
 var rivers: Array = []
 var lakes: Array = []
 var prov_lookup_w: int = 120
@@ -61,6 +62,12 @@ func _load_world_data() -> void:
 						var points: Array = route.get("points", [])
 						if points.size() >= 2:
 							roads.append(points)
+			var buildings_path := "res://assets/data/srilanka_buildings.json"
+			if FileAccess.file_exists(buildings_path):
+				var buildings_file := FileAccess.open(buildings_path, FileAccess.READ)
+				var buildings_data: Variant = JSON.parse_string(buildings_file.get_as_text())
+				if buildings_data is Dictionary:
+					buildings = buildings_data.get("buildings", [])
 			rivers = parsed.get("rivers", [])
 			lakes = parsed.get("lakes", [])
 			prov_lookup_w = int(parsed.get("prov_lookup_w", 120))

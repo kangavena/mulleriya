@@ -2,7 +2,14 @@
 
 - Sri Lanka main road geometry is derived from the [Geofabrik Sri Lanka OpenStreetMap extract](https://download.geofabrik.de/asia/sri-lanka.html).
 - OpenStreetMap data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
+- The mobile settlement layer is derived from OSM building footprints using `tools/import_osm_buildings.py`. It groups the compressed island's footprints into 20 m game cells and preserves local density, known storeys, and major use classes; it is a game-scale massing layer, not a one-to-one survey model of every OSM building.
 - Province boundaries and the coastline are derived from the [geoBoundaries Sri Lanka ADM1 release](https://www.geoboundaries.org/api/), sourced from OpenStreetMap / Wambacher (2017), ODbL 1.0.
 - The land-only coastline comes from [Natural Earth 1:10m Admin 0](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/), public domain. Province marine extents are clipped to that land mask.
 - Terrain elevations use public [SRTM 1 arc-second tiles](https://elevation-tiles-prod.s3.amazonaws.com/skadi/), distributed by AWS Terrain Tiles.
 - Province boundaries, landmark coordinates, river routes, and major lake approximations are maintained in `tools/srilanka_geo.py` and exported to the Godot world data.
+
+To regenerate the settlement data from a Geofabrik extract, install the Python `osmium` package and run:
+
+```sh
+python3 tools/import_osm_buildings.py sri-lanka-latest.osm.pbf godot_client/assets/data/srilanka_buildings.json
+```

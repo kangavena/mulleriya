@@ -13,11 +13,163 @@ var _foliage_batches: Array[MultiMeshInstance3D] = []
 func build_island() -> void:
 	_build_chunked_terrain()
 	_build_real_road_network()
+	_build_osm_settlements()
 	_build_ocean_and_lakes()
 	_spawn_landmarks_outposts_and_loot()
 	_spawn_chunked_foliage()
 	apply_quality_settings()
 	GameConfig.settings_changed.connect(apply_quality_settings)
+
+
+func _build_osm_settlements() -> void:
+	if DisplayServer.get_name() == "headless" or SriLankaGeo.buildings.is_empty():
+		return
+	# OSM contains millions of footprints. They are aggregated into occupied 20 m
+	# game cells so the compressed island remains readable and mobile friendly.
+	var chunks: Dictionary = {}
+	var palette := [
+		Color("#a9977d"), Color("#a7a5a0"), Color("#888d8b"),
+		Color("#d2c19e"), Color("#d6c6a5"), Color("#8c9697"),
+	]
+	for record in SriLankaGeo.buildings:
+		if not record is Array or record.size() < 5:
+			continue
+		var x := float(record[0])
+		var z := float(record[1])
+		var count := int(record[2])
+		var levels := int(record[3])
+		var kind := clampi(int(record[4]), 0, palette.size() - 1)
+		var bucket_x := floori(x / 400.0)
+		var bucket_z := floori(z / 400.0)
+		var key := "%d_%d" % [bucket_x, bucket_z]
+		if not chunks.has(key):
+			chunks[key] = {
+				"vertices": PackedVector3Array(),
+				"normals": PackedVector3Array(),
+				"colors": PackedColorArray(),
+				"indices": PackedInt32Array(),
+			}
+		var chunk: Dictionary = chunks[key]
+		# Count is the number of source footprints represented in this cell; it
+		# adjusts massing while keeping a single draw-ready mesh per map sector.
+		var density := log(float(count) + 1.0) / log(2.0)
+		var width := clampf(4.0 + density * 0.45, 4.0, 8.5)
+		var depth := clampf(3.8 + density * 0.40, 3.8, 8.0)
+		var height := clampf(3.0 + float(maxi(levels - 1, 0)) * 0.38 + density * 0.25, 3.0, 14.0)
+		var seed := int(absf(x * 13.17 + z * 31.71))
+		var jitter_x := float(seed % 400) / 100.0 - 2.0
+		var jitter_z := float((seed / 7) % 400) / 100.0 - 2.0
+		var center_x := x + jitter_x
+		var center_z := z + jitter_z
+		var base_y := SriLankaGeo.get_height_at(center_x, center_z)
+		var rotation := float(seed % 628) / 100.0
+		_append_building_box(chunk, Vector3(center_x, base_y, center_z), width, depth, height, rotation, palette[kind], kind)
+		chunks[key] = chunk
+	for key in chunks:
+		var chunk: Dictionary = chunks[key]
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = chunk["vertices"]
+		arrays[Mesh.ARRAY_NORMAL] = chunk["normals"]
+		arrays[Mesh.ARRAY_COLOR] = chunk["colors"]
+		arrays[Mesh.ARRAY_INDEX] = chunk["indices"]
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.roughness = 0.88
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var settlement := MeshInstance3D.new()
+		settlement.name = "OSM_BuildingSector_" + key
+		settlement.mesh = mesh
+		settlement.material_override = mat
+		settlement.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		settlement.visibility_range_end = 1450.0
+		add_child(settlement)
+		var building_body := StaticBody3D.new()
+		building_body.name = "BuildingCollision_" + key
+		building_body.collision_layer = 1
+		building_body.collision_mask = 0
+		var building_shape := CollisionShape3D.new()
+		building_shape.shape = mesh.create_trimesh_shape()
+		building_body.add_child(building_shape)
+		add_child(building_body)
+	print("[MULLERIYA] Rendered %d OSM-derived building blocks across %d map sectors." % [SriLankaGeo.buildings.size(), chunks.size()])
+
+
+func _append_building_box(chunk: Dictionary, origin: Vector3, width: float, depth: float, height: float, angle: float, color: Color, kind: int) -> void:
+	var hx := width * 0.5
+	var hz := depth * 0.5
+	var local := [
+		Vector3(-hx, 0, -hz), Vector3(hx, 0, -hz), Vector3(hx, 0, hz), Vector3(-hx, 0, hz),
+		Vector3(-hx, height, -hz), Vector3(hx, height, -hz), Vector3(hx, height, hz), Vector3(-hx, height, hz),
+	]
+	var face_indices := [
+		[0, 4, 5, 1], [3, 2, 6, 7], [0, 3, 7, 4], [1, 5, 6, 2], [4, 7, 6, 5],
+	]
+	var face_normals := [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT, Vector3.UP]
+	var verts: PackedVector3Array = chunk["vertices"]
+	var normals: PackedVector3Array = chunk["normals"]
+	var colors: PackedColorArray = chunk["colors"]
+	var indices: PackedInt32Array = chunk["indices"]
+	var cosine := cos(angle)
+	var sine := sin(angle)
+	for face in range(face_indices.size()):
+		var base := verts.size()
+		var side_color := color.lightened(0.13) if face == 4 else color.darkened(0.12 + float(face % 2) * 0.08)
+		var normal: Vector3 = face_normals[face]
+		var turned_normal := Vector3(normal.x * cosine - normal.z * sine, normal.y, normal.x * sine + normal.z * cosine)
+		for vertex_idx in face_indices[face]:
+			var p: Vector3 = local[vertex_idx]
+			var turned := Vector3(p.x * cosine - p.z * sine, p.y, p.x * sine + p.z * cosine)
+			verts.append(origin + turned)
+			normals.append(turned_normal)
+			colors.append(side_color)
+		indices.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+	chunk["vertices"] = verts
+	chunk["normals"] = normals
+	chunk["colors"] = colors
+	chunk["indices"] = indices
+	if kind != 4:
+		var window_w := minf(0.8, width * 0.14)
+		var window_h := minf(0.9, height * 0.17)
+		var window_color := Color("#38515a")
+		for window_y in [height * 0.48, height * 0.76]:
+			for window_x in [-width * 0.23, width * 0.23]:
+				var window_points := [
+					Vector3(window_x - window_w * 0.5, window_y - window_h * 0.5, -hz - 0.025),
+					Vector3(window_x + window_w * 0.5, window_y - window_h * 0.5, -hz - 0.025),
+					Vector3(window_x + window_w * 0.5, window_y + window_h * 0.5, -hz - 0.025),
+					Vector3(window_x - window_w * 0.5, window_y + window_h * 0.5, -hz - 0.025),
+				]
+				_append_detail_quad(chunk, origin, window_points, angle, window_color, Vector3.FORWARD)
+		var door_height := minf(1.7, height * 0.45)
+		var door_points := [
+			Vector3(-0.4, 0.03, -hz - 0.03), Vector3(0.4, 0.03, -hz - 0.03),
+			Vector3(0.4, door_height, -hz - 0.03), Vector3(-0.4, door_height, -hz - 0.03),
+		]
+		_append_detail_quad(chunk, origin, door_points, angle, Color("#594536"), Vector3.FORWARD)
+
+
+func _append_detail_quad(chunk: Dictionary, origin: Vector3, points: Array, angle: float, color: Color, normal: Vector3) -> void:
+	var verts: PackedVector3Array = chunk["vertices"]
+	var normals: PackedVector3Array = chunk["normals"]
+	var colors: PackedColorArray = chunk["colors"]
+	var indices: PackedInt32Array = chunk["indices"]
+	var base := verts.size()
+	var cosine := cos(angle)
+	var sine := sin(angle)
+	var turned_normal := Vector3(normal.x * cosine - normal.z * sine, normal.y, normal.x * sine + normal.z * cosine)
+	for point in points:
+		var turned := Vector3(point.x * cosine - point.z * sine, point.y, point.x * sine + point.z * cosine)
+		verts.append(origin + turned)
+		normals.append(turned_normal)
+		colors.append(color)
+	indices.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+	chunk["vertices"] = verts
+	chunk["normals"] = normals
+	chunk["colors"] = colors
+	chunk["indices"] = indices
 
 
 func _build_real_road_network() -> void:

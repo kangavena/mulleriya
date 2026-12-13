@@ -13,7 +13,14 @@ func _check() -> void:
 	assert(geo.roads.size() >= 11)
 	assert(geo.rivers.size() >= 5)
 	assert(geo.lakes.size() >= 5)
+	assert(geo.buildings.size() >= 8000)
+	var building_cells_by_province: Dictionary = {}
+	for cell in geo.buildings:
+		var province_id: String = geo.get_province_id_at(float(cell[0]), float(cell[1]))
+		if not province_id.is_empty():
+			building_cells_by_province[province_id] = int(building_cells_by_province.get(province_id, 0)) + 1
 	for province in geo.provinces:
+		assert(int(building_cells_by_province.get(str(province.id), 0)) > 0)
 		var sx := float(province.seed_x)
 		var sz := float(province.seed_z)
 		var lookup_idx: int = geo.get_province_index_at(sx, sz)
@@ -51,5 +58,5 @@ func _check() -> void:
 		if not geo._has_land_clearance(Vector2(lm_spawn.x, lm_spawn.z)):
 			push_error("No capsule-safe land near landmark %s" % str(lm.id))
 			failures += 1
-	print("Sri Lanka world integrity: landmarks=%d roads=%d failures=%d" % [geo.landmarks.size(), geo.roads.size(), failures])
+	print("Sri Lanka world integrity: landmarks=%d roads=%d building_cells=%d provinces=%d failures=%d" % [geo.landmarks.size(), geo.roads.size(), geo.buildings.size(), building_cells_by_province.size(), failures])
 	quit(1 if failures else 0)
