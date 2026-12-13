@@ -24,7 +24,18 @@ def cyl(n, loc, r, depth, m, v=24, r2=None):
 def sphere(n,loc,scale,m):
     bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,location=loc); o=bpy.context.object; o.name=n; o.scale=scale; bpy.ops.object.transform_apply(location=False,rotation=False,scale=True); o.data.materials.append(m); bpy.ops.object.shade_smooth(); return o
 def export(name):
-    os.makedirs(OUT,exist_ok=True); bpy.ops.object.select_all(action='SELECT')
+    os.makedirs(OUT,exist_ok=True)
+    for obj in bpy.context.scene.objects:
+        if obj.type != 'MESH' or obj.data.uv_layers:
+            continue
+        bpy.ops.object.select_all(action='DESELECT')
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(island_margin=0.02)
+        bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.object.select_all(action='SELECT')
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,name+'.glb'),export_format='GLB',use_selection=True,export_apply=True,export_materials='EXPORT',export_texcoords=True,export_normals=True,export_cameras=False,export_lights=False)
 
 def arch_ring(name,cx,y,base,rx_outer,rz_outer,rx_inner,rz_inner,depth,material):

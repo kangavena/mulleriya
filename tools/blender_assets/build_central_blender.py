@@ -109,6 +109,16 @@ def window(name, x, y, z, width=1.1, height=2.1, material=FACTORY, frame=TIMBER)
 
 def export(name):
     os.makedirs(OUT, exist_ok=True)
+    for obj in bpy.context.scene.objects:
+        if obj.type != 'MESH' or obj.data.uv_layers:
+            continue
+        bpy.ops.object.select_all(action='DESELECT')
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(island_margin=0.02)
+        bpy.ops.object.mode_set(mode='OBJECT')
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name+'.glb'), export_format='GLB', use_selection=True,
                               export_apply=True, export_materials='EXPORT', export_texcoords=True,

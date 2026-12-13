@@ -39,6 +39,7 @@ Every model receives separate geometry parts, UV coordinates, albedo, normal and
 
 ## Stage 4. Verification and release
 
+- Run `python3 tools/validate_srilanka_map.py` to check all province boundaries, landmark GLB/PBR/UV assets, settlement coverage, roads, and vegetation data.
 - Run map integrity tests for all 9 provinces and all landmark assets.
 - Play each province in defend and attack modes.
 - Test walk, sprint, jump, vehicles, bots, loot, spawn clearance and multiplayer synchronization.
