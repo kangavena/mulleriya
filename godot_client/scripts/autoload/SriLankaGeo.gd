@@ -15,6 +15,7 @@ var trees: Array = []
 var vehicles: Array = []
 var roads: Array = []
 var road_widths: Array = []
+var road_surface_classes: Array[String] = []
 var road_bridge_flags: Array[bool] = []
 var road_tunnel_flags: Array[bool] = []
 var railways: Array = []
@@ -60,6 +61,8 @@ func _load_world_data() -> void:
 			roads = parsed.get("roads", [])
 			road_widths.resize(roads.size())
 			road_widths.fill(5.0)
+			road_surface_classes.resize(roads.size())
+			road_surface_classes.fill("paved")
 			road_bridge_flags.resize(roads.size())
 			road_bridge_flags.fill(false)
 			road_tunnel_flags.resize(roads.size())
@@ -77,6 +80,7 @@ func _load_world_data() -> void:
 						var points: Array = route.get("points", [])
 						if points.size() >= 2 and route_offset + route_index < road_widths.size():
 							road_widths[route_offset + route_index] = _road_width_for_type(str(route.get("type", "residential")))
+							road_surface_classes[route_offset + route_index] = _road_surface_class(str(route.get("type", "residential")), str(route.get("surface", "")))
 							road_bridge_flags[route_offset + route_index] = bool(route.get("bridge", false))
 							road_tunnel_flags[route_offset + route_index] = bool(route.get("tunnel", false))
 			var buildings_path := "res://assets/data/srilanka_buildings.json"
@@ -123,6 +127,15 @@ func _load_world_data() -> void:
 				prov_lookup.resize(pl.size())
 				for i in range(pl.size()):
 					prov_lookup[i] = int(pl[i])
+	var bf := FileAccess.open("res://assets/data/srilanka_heightmap.bin", FileAccess.READ)
+	if bf:
+		var _nx := bf.get_32()
+		var _nz := bf.get_32()
+		var _ww := bf.get_float()
+		var _wh := bf.get_float()
+		var count := grid_nx * grid_nz
+		var raw := bf.get_buffer(count * 4)
+		heights = raw.to_float32_array()
 
 
 func _road_width_for_type(road_type: String) -> float:
@@ -134,17 +147,20 @@ func _road_width_for_type(road_type: String) -> float:
 		"tertiary": return 3.4
 		"living_street": return 2.0
 		"residential", "unclassified": return 2.6
+		"road": return 2.4
+		"service": return 1.8
+		"track": return 1.6
+		"cycleway": return 1.1
+		"footway", "path", "steps", "bridleway", "pedestrian": return 0.9
 		_: return 3.0
 
-	var bf := FileAccess.open("res://assets/data/srilanka_heightmap.bin", FileAccess.READ)
-	if bf:
-		var _nx := bf.get_32()
-		var _nz := bf.get_32()
-		var _ww := bf.get_float()
-		var _wh := bf.get_float()
-		var count := grid_nx * grid_nz
-		var raw := bf.get_buffer(count * 4)
-		heights = raw.to_float32_array()
+
+func _road_surface_class(road_type: String, surface: String) -> String:
+	if road_type in ["footway", "path", "cycleway", "steps", "bridleway", "pedestrian"]:
+		return "path"
+	if road_type in ["track", "service"] or surface in ["dirt", "earth", "gravel", "fine_gravel", "ground", "mud", "sand"]:
+		return "track"
+	return "paved"
 
 
 func get_height_at(x: float, z: float) -> float:

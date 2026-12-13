@@ -2,7 +2,7 @@
 
 ## Current map status
 
-- Geographic layer: 9 provinces, source-aligned geoBoundaries mask, stitched OSM coastline with 236 closed rings, compact province ownership lookup, 14,352 road routes (including 23 tagged bridges and 2 tunnels), 665 railway segments, 10,815 OSM waterways, OSM landcover ways, and merged major lake layers.
+- Geographic layer: 9 provinces, source-aligned geoBoundaries mask, stitched OSM coastline with 236 closed rings, compact province ownership lookup, 17,596 road routes (including 24 tagged bridges and 2 tunnels), 665 railway segments, 10,815 OSM waterways, OSM landcover ways, and merged major lake layers.
 - Landmark layer: 61 reference-placed landmark entries have matching GLB assets. These are reference-guided, gameplay-scale models, not photogrammetric survey replicas.
 - Settlement layer: about 3.4 million OSM footprints are represented by 24,195 10 m-cell building instances using ten PBR GLB archetypes, including four province-specific residential forms. Rebuilding every individual building and local street block accurately remains unfinished.
 - Vegetation layer: 7,000 province-balanced, instanced trees and tea bushes use OSM forest, plantation, scrub, wetland, and park ways and assembled multipolygon relations as placement signals.

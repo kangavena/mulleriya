@@ -291,6 +291,7 @@ func _build_real_road_network() -> void:
 	for route_index in range(SriLankaGeo.roads.size()):
 		var route: Array = SriLankaGeo.roads[route_index]
 		var road_width := float(SriLankaGeo.road_widths[route_index]) if route_index < SriLankaGeo.road_widths.size() else 5.0
+		var road_class := SriLankaGeo.road_surface_classes[route_index] if route_index < SriLankaGeo.road_surface_classes.size() else "paved"
 		var is_bridge := route_index < SriLankaGeo.road_bridge_flags.size() and SriLankaGeo.road_bridge_flags[route_index]
 		var is_tunnel := route_index < SriLankaGeo.road_tunnel_flags.size() and SriLankaGeo.road_tunnel_flags[route_index]
 		for i in range(route.size() - 1):
@@ -302,7 +303,7 @@ func _build_real_road_network() -> void:
 			var n := Vector2(-d.y, d.x) * road_width * 0.5
 			# Group the national road network into a small number of spatial batches.
 			# 200 m buckets created thousands of WebGL mesh submissions from OSM data.
-			var key := "%d_%d" % [floori((a.x + b.x) * .5 / 800.0), floori((a.y + b.y) * .5 / 800.0)]
+			var key := "%d_%d_%s" % [floori((a.x + b.x) * .5 / 800.0), floori((a.y + b.y) * .5 / 800.0), road_class]
 			if not road_chunks.has(key):
 				road_chunks[key] = PackedVector3Array()
 			var verts: PackedVector3Array = road_chunks[key]
@@ -325,9 +326,12 @@ func _build_real_road_network() -> void:
 				_append_road_barrier(barriers, a, b, d, barrier_offset, ya_left + 0.05, yb_left + 0.05, 0.75)
 				_append_road_barrier(barriers, a, b, d, -barrier_offset, ya_right + 0.05, yb_right + 0.05, 0.75)
 				bridge_chunks[key] = barriers
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#25282b")
-	material.roughness = 0.9
+	var road_materials := {}
+	for surface_class in ["paved", "track", "path"]:
+		var road_mat := StandardMaterial3D.new()
+		road_mat.albedo_color = Color("#25282b") if surface_class == "paved" else (Color("#514a3d") if surface_class == "track" else Color("#756b58"))
+		road_mat.roughness = 0.9
+		road_materials[surface_class] = road_mat
 	for key in road_chunks:
 		var verts: PackedVector3Array = road_chunks[key]
 		var chunk_arrays := []
@@ -345,7 +349,7 @@ func _build_real_road_network() -> void:
 		var road := MeshInstance3D.new()
 		road.name = "RoadMesh_" + key
 		road.mesh = chunk_mesh
-		road.material_override = material
+		road.material_override = road_materials[str(key).get_slice("_", 2)]
 		road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		road.visibility_range_end = 2200.0
 		add_child(road)

@@ -9,7 +9,18 @@ OUT = sys.argv[2]
 LON_CENTER = (79.64 + 81.89) * 0.5
 LAT_CENTER = (5.91 + 9.84) * 0.5
 SCALE = 920.0
-INCLUDE = {"motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
+INCLUDE = {
+    "motorway", "trunk", "primary", "secondary", "tertiary", "residential",
+    "unclassified", "living_street", "road", "service", "track", "footway",
+    "path", "cycleway", "steps", "bridleway", "pedestrian",
+}
+RASTER_WIDTH = {
+    "motorway": 5, "trunk": 4, "primary": 3, "secondary": 3,
+    "tertiary": 2, "residential": 1, "unclassified": 1,
+    "living_street": 1, "road": 1, "service": 1, "track": 1,
+    "footway": 1, "path": 1, "cycleway": 1, "steps": 1,
+    "bridleway": 1, "pedestrian": 1,
+}
 
 def project(lon, lat):
     return [round((lon-LON_CENTER)*SCALE, 1), round((LAT_CENTER-lat)*SCALE, 1)]
@@ -44,10 +55,9 @@ handler.apply_file(PBF, locations=True, idx="flex_mem")
 with open(OUT,"w") as f: json.dump(handler.items,f,separators=(",",":"))
 width,height=1024,1536
 mask=Image.new("L",(width,height),0); draw=ImageDraw.Draw(mask)
-pixels={"motorway":5,"trunk":4,"primary":3,"secondary":3,"tertiary":2,"residential":1,"unclassified":1,"living_street":1}
 for way in handler.items:
  coords=[(int((p["x"]+1200)/2400*(width-1)),int((p["z"]+2000)/4000*(height-1))) for p in way["points"]]
- if len(coords)>1: draw.line(coords,fill=255,width=pixels[way["type"]])
+ if len(coords)>1: draw.line(coords,fill=255,width=RASTER_WIDTH[way["type"]])
 mask.save(OUT.replace('.json','_mask.png'))
 print("OSM roads exported",len(handler.items),"to",OUT,"and mask",mask.size,
       "bridges",sum(route["bridge"] for route in handler.items),
