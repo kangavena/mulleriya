@@ -25,9 +25,25 @@ func build_island() -> void:
 func _build_osm_settlements() -> void:
 	if DisplayServer.get_name() == "headless" or SriLankaGeo.buildings.is_empty():
 		return
-	# OSM contains millions of footprints. They are aggregated into occupied 20 m
-	# game cells so the compressed island remains readable and mobile friendly.
-	var chunks: Dictionary = {}
+	# OSM has millions of footprints. The importer keeps local shape/use/density in
+	# 10 m cells; reusable GLB archetypes draw the cells through sector MultiMeshes.
+	var collision_chunks: Dictionary = {}
+	var visual_batches: Dictionary = {}
+	var model_meshes: Array[Mesh] = []
+	var model_names := [
+		"settlement_residential", "settlement_commercial", "settlement_industrial",
+		"settlement_civic", "settlement_religious", "settlement_transport",
+	]
+	var model_sizes := [Vector2(8.35, 7.3), Vector2(8.2, 6.5), Vector2(8.2, 8.0), Vector2(8.2, 7.1), Vector2(8.0, 7.2), Vector2(8.2, 7.0)]
+	var model_heights := [5.3, 6.7, 6.5, 4.9, 7.2, 4.2]
+	for model_name in model_names:
+		var packed := _load_model_scene(model_name)
+		var source_mesh: Mesh = null
+		if packed:
+			var model_root := packed.instantiate()
+			source_mesh = _find_first_mesh(model_root)
+			model_root.free()
+		model_meshes.append(source_mesh)
 	var rendered_buildings := 0
 	var palette := [
 		Color("#a9977d"), Color("#a7a5a0"), Color("#888d8b"),
@@ -51,21 +67,21 @@ func _build_osm_settlements() -> void:
 			continue
 		var bucket_x := floori(x / 400.0)
 		var bucket_z := floori(z / 400.0)
-		var key := "%d_%d" % [bucket_x, bucket_z]
-		if not chunks.has(key):
-			chunks[key] = {
+		var sector_key := "%d_%d" % [bucket_x, bucket_z]
+		var collision_key := sector_key
+		if not collision_chunks.has(collision_key):
+			collision_chunks[collision_key] = {
 				"vertices": PackedVector3Array(),
 				"normals": PackedVector3Array(),
 				"colors": PackedColorArray(),
 				"indices": PackedInt32Array(),
 			}
-		var chunk: Dictionary = chunks[key]
-		# Count is the number of source footprints represented in this cell; it
-		# adjusts massing while keeping a single draw-ready mesh per map sector.
+		var chunk: Dictionary = collision_chunks[collision_key]
+		# Count is the number of OSM footprints represented in this cell.
 		var density := log(float(count) + 1.0) / log(2.0)
-		var width := clampf(4.0 + density * 0.45, 4.0, 8.5)
+		var width := clampf(3.2 + density * 0.35, 3.2, 6.4)
 		var aspect := clampf(float(record[5]), 1.0, 6.0)
-		var depth := clampf(width / aspect, 2.4, 8.0)
+		var depth := clampf(width / aspect, 1.8, 5.5)
 		var height := clampf(3.0 + float(maxi(levels - 1, 0)) * 0.38 + density * 0.25, 3.0, 14.0)
 		var seed := int(absf(x * 13.17 + z * 31.71))
 		var jitter_x := float(seed % 400) / 100.0 - 2.0
@@ -75,10 +91,43 @@ func _build_osm_settlements() -> void:
 		var base_y := SriLankaGeo.get_height_at(center_x, center_z)
 		var rotation := float(record[6])
 		_append_building_box(chunk, Vector3(center_x, base_y, center_z), width, depth, height, rotation, palette[kind], kind)
-		chunks[key] = chunk
+		collision_chunks[collision_key] = chunk
+		if kind < model_meshes.size() and model_meshes[kind]:
+			var batch_key := "%s_%d" % [sector_key, kind]
+			if not visual_batches.has(batch_key):
+				visual_batches[batch_key] = {"mesh": model_meshes[kind], "transforms": [], "sector_x": bucket_x, "sector_z": bucket_z}
+			var source_size: Vector2 = model_sizes[kind]
+			var sx := width / source_size.x
+			var sz := depth / source_size.y
+			var sy: float = height / float(model_heights[kind])
+			var sector_origin := Vector3((float(bucket_x) + 0.5) * 400.0, 0.0, (float(bucket_z) + 0.5) * 400.0)
+			var basis := Basis(Vector3.UP, rotation).scaled(Vector3(sx, sy, sz))
+			var batch: Dictionary = visual_batches[batch_key]
+			var transforms: Array = batch["transforms"]
+			transforms.append(Transform3D(basis, Vector3(center_x, base_y, center_z) - sector_origin))
+			batch["transforms"] = transforms
+			visual_batches[batch_key] = batch
 		rendered_buildings += 1
-	for key in chunks:
-		var chunk: Dictionary = chunks[key]
+	for batch_key in visual_batches:
+		var batch: Dictionary = visual_batches[batch_key]
+		var sector_origin := Vector3((float(batch["sector_x"]) + 0.5) * 400.0, 0.0, (float(batch["sector_z"]) + 0.5) * 400.0)
+		var multimesh := MultiMesh.new()
+		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.mesh = batch["mesh"]
+		var transforms: Array = batch["transforms"]
+		multimesh.instance_count = transforms.size()
+		for i in range(transforms.size()):
+			multimesh.set_instance_transform(i, transforms[i])
+		var instances := MultiMeshInstance3D.new()
+		instances.name = "OSM_BuildingModels_" + str(batch_key)
+		instances.multimesh = multimesh
+		instances.position = sector_origin
+		instances.custom_aabb = AABB(Vector3(-205, -8, -205), Vector3(410, 180, 410))
+		instances.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		instances.visibility_range_end = 1450.0
+		add_child(instances)
+	for key in collision_chunks:
+		var chunk: Dictionary = collision_chunks[key]
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = chunk["vertices"]
@@ -87,17 +136,6 @@ func _build_osm_settlements() -> void:
 		arrays[Mesh.ARRAY_INDEX] = chunk["indices"]
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		var mat := StandardMaterial3D.new()
-		mat.vertex_color_use_as_albedo = true
-		mat.roughness = 0.88
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		var settlement := MeshInstance3D.new()
-		settlement.name = "OSM_BuildingSector_" + key
-		settlement.mesh = mesh
-		settlement.material_override = mat
-		settlement.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		settlement.visibility_range_end = 1450.0
-		add_child(settlement)
 		var building_body := StaticBody3D.new()
 		building_body.name = "BuildingCollision_" + key
 		building_body.collision_layer = 1
@@ -106,7 +144,17 @@ func _build_osm_settlements() -> void:
 		building_shape.shape = mesh.create_trimesh_shape()
 		building_body.add_child(building_shape)
 		add_child(building_body)
-	print("[MULLERIYA] Rendered %d OSM building masses across %d map sectors." % [rendered_buildings, chunks.size()])
+	print("[MULLERIYA] Rendered %d OSM model instances in %d sector batches." % [rendered_buildings, visual_batches.size()])
+
+
+func _find_first_mesh(node: Node) -> Mesh:
+	if node is MeshInstance3D and node.mesh:
+		return node.mesh
+	for child in node.get_children():
+		var found := _find_first_mesh(child)
+		if found:
+			return found
+	return null
 
 
 func _append_building_box(chunk: Dictionary, origin: Vector3, width: float, depth: float, height: float, angle: float, color: Color, kind: int) -> void:

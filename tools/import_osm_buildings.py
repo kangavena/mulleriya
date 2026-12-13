@@ -2,7 +2,7 @@
 """Reduce OSM building footprints to a mobile-friendly Sri Lanka settlement layer.
 
 Input: Geofabrik Sri Lanka OSM PBF (ODbL). Output uses the same compressed map
-projection as tools/srilanka_geo.py and groups footprints into 20 m game cells.
+projection as tools/srilanka_geo.py and groups footprints into 10 m game cells.
 Each occupied cell carries the local footprint count, tallest known storey count,
 and dominant building use so the runtime can draw one low-cost building mass per cell.
 """
@@ -14,7 +14,7 @@ from collections import Counter
 import osmium
 
 WORLD_W, WORLD_H = 2400.0, 4000.0
-CELL = 20.0
+CELL = 10.0
 LON_MIN, LON_MAX = 79.64, 81.89
 LAT_MIN, LAT_MAX = 5.91, 9.84
 LON_CENTER = (LON_MIN + LON_MAX) * 0.5
