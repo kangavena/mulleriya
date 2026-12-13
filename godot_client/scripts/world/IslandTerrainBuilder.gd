@@ -274,6 +274,8 @@ func _build_real_road_network() -> void:
 
 
 func _build_lakes_and_rivers() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	var water := StandardMaterial3D.new()
 	water.albedo_color = Color("#17677a")
 	water.roughness = 0.18
@@ -291,24 +293,63 @@ func _build_lakes_and_rivers() -> void:
 		surface.position = Vector3(float(lake.x), SriLankaGeo.get_height_at(float(lake.x), float(lake.z)) + 0.12, float(lake.z))
 		surface.material_override = water
 		add_child(surface)
-	# River centerlines share their GPS coordinates and terrain elevations.
+	var water_chunks: Dictionary = {}
 	for route in SriLankaGeo.rivers:
-		for i in range(route.size() - 1):
-			var a := Vector2(float(route[i]["x"]), float(route[i]["z"]))
-			var b := Vector2(float(route[i + 1]["x"]), float(route[i + 1]["z"]))
-			var d := b - a
-			var length := d.length()
-			if length < 1.0:
-				continue
-			var river := MeshInstance3D.new()
-			var strip := PlaneMesh.new()
-			strip.size = Vector2(5.5, length)
-			river.mesh = strip
-			river.position = Vector3((a.x + b.x) * .5, (SriLankaGeo.get_height_at(a.x, a.y) + SriLankaGeo.get_height_at(b.x, b.y)) * .5 + .18, (a.y + b.y) * .5)
-			river.rotation.y = atan2(d.x, d.y)
-			river.material_override = water
-			river.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(river)
+		var manual_points := PackedVector2Array()
+		for point in route:
+			manual_points.append(Vector2(float(point["x"]), float(point["z"])))
+		_append_water_route(water_chunks, manual_points, 5.5)
+	for waterway in SriLankaGeo.waterways:
+		var osm_points := PackedVector2Array()
+		for point in waterway.get("points", []):
+			if point is Array and point.size() >= 2:
+				osm_points.append(Vector2(float(point[0]), float(point[1])))
+		var width := 4.8
+		match str(waterway.get("type", "stream")):
+			"canal": width = 3.2
+			"stream": width = 1.5
+		_append_water_route(water_chunks, osm_points, width)
+	for key in water_chunks:
+		var verts: PackedVector3Array = water_chunks[key]
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		var indices := PackedInt32Array()
+		for i in range(verts.size() / 4):
+			var base := i * 4
+			indices.append_array(PackedInt32Array([base, base + 2, base + 1, base, base + 3, base + 2]))
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		arrays[Mesh.ARRAY_INDEX] = indices
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var river := MeshInstance3D.new()
+		river.name = "OSM_Waterway_" + key
+		river.mesh = mesh
+		river.material_override = water
+		river.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		river.visibility_range_end = 2000.0
+		add_child(river)
+	print("[MULLERIYA] Rendered %d OSM water routes and %d reservoirs/lakes." % [SriLankaGeo.waterways.size(), SriLankaGeo.lakes.size()])
+
+
+func _append_water_route(chunks: Dictionary, points: PackedVector2Array, width: float) -> void:
+	if points.size() < 2:
+		return
+	for i in range(points.size() - 1):
+		var a := points[i]
+		var b := points[i + 1]
+		var d := b - a
+		if d.length_squared() < 0.04:
+			continue
+		var n := Vector2(-d.y, d.x).normalized() * width * 0.5
+		var key := "%d_%d" % [floori((a.x + b.x) * 0.5 / 800.0), floori((a.y + b.y) * 0.5 / 800.0)]
+		if not chunks.has(key):
+			chunks[key] = PackedVector3Array()
+		var verts: PackedVector3Array = chunks[key]
+		verts.append(Vector3(a.x + n.x, SriLankaGeo.get_height_at(a.x + n.x, a.y + n.y) + 0.2, a.y + n.y))
+		verts.append(Vector3(a.x - n.x, SriLankaGeo.get_height_at(a.x - n.x, a.y - n.y) + 0.2, a.y - n.y))
+		verts.append(Vector3(b.x - n.x, SriLankaGeo.get_height_at(b.x - n.x, b.y - n.y) + 0.2, b.y - n.y))
+		verts.append(Vector3(b.x + n.x, SriLankaGeo.get_height_at(b.x + n.x, b.y + n.y) + 0.2, b.y + n.y))
+		chunks[key] = verts
 
 
 func _build_chunked_terrain() -> void:

@@ -17,6 +17,7 @@ var roads: Array = []
 var road_widths: Array = []
 var buildings: Array = []
 var rivers: Array = []
+var waterways: Array = []
 var lakes: Array = []
 var prov_lookup_w: int = 120
 var prov_lookup_h: int = 200
@@ -74,6 +75,22 @@ func _load_world_data() -> void:
 					buildings = buildings_data.get("buildings", [])
 			rivers = parsed.get("rivers", [])
 			lakes = parsed.get("lakes", [])
+			var water_path := "res://assets/data/srilanka_waterways.json"
+			if FileAccess.file_exists(water_path):
+				var water_file := FileAccess.open(water_path, FileAccess.READ)
+				var water_data: Variant = JSON.parse_string(water_file.get_as_text())
+				if water_data is Dictionary:
+					waterways = water_data.get("routes", [])
+					for lake in water_data.get("lakes", []):
+						var duplicate := false
+						for current_lake in lakes:
+							var dx := float(lake.get("x", 0.0)) - float(current_lake.get("x", 0.0))
+							var dz := float(lake.get("z", 0.0)) - float(current_lake.get("z", 0.0))
+							if dx * dx + dz * dz < 55.0 * 55.0:
+								duplicate = true
+								break
+						if not duplicate:
+							lakes.append(lake)
 			prov_lookup_w = int(parsed.get("prov_lookup_w", 120))
 			prov_lookup_h = int(parsed.get("prov_lookup_h", 200))
 			var pl: Array = parsed.get("prov_lookup", [])

@@ -15,7 +15,9 @@ func _check() -> void:
 	assert(geo.road_widths.min() <= 2.6)
 	assert(geo.road_widths.max() >= 7.0)
 	assert(geo.rivers.size() >= 5)
-	assert(geo.lakes.size() >= 5)
+	assert(geo.waterways.size() >= 10000)
+	print("Hydro data: %d OSM routes, %d lakes after duplicate filtering" % [geo.waterways.size(), geo.lakes.size()])
+	assert(geo.lakes.size() >= 50)
 	assert(geo.buildings.size() >= 8000)
 	var building_cells_by_province: Dictionary = {}
 	for cell in geo.buildings:
@@ -64,5 +66,5 @@ func _check() -> void:
 		if not geo._has_land_clearance(Vector2(lm_spawn.x, lm_spawn.z)):
 			push_error("No capsule-safe land near landmark %s" % str(lm.id))
 			failures += 1
-	print("Sri Lanka world integrity: landmarks=%d roads=%d building_cells=%d provinces=%d failures=%d" % [geo.landmarks.size(), geo.roads.size(), geo.buildings.size(), building_cells_by_province.size(), failures])
+	print("Sri Lanka world integrity: landmarks=%d roads=%d building_cells=%d water_routes=%d lakes=%d provinces=%d failures=%d" % [geo.landmarks.size(), geo.roads.size(), geo.buildings.size(), geo.waterways.size(), geo.lakes.size(), building_cells_by_province.size(), failures])
 	quit(1 if failures else 0)
