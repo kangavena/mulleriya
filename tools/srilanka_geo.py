@@ -666,47 +666,55 @@ def generate_all(out_dir: str):
         landcover_map = map_coordinates(landcover_native, [lc_gy, lc_gx], order=0, mode="nearest")
     else:
         landcover_map = np.zeros((MZ, MX), dtype=np.uint8)
-    attempts = 0
-    while len(trees) < 7000 and attempts < 90000:
-        attempts += 1
-        tx = float(rng.uniform(-1080.0, 1080.0))
-        tz = float(rng.uniform(-1860.0, 1860.0))
-        mx_i = int((tx + WORLD_W * 0.5) / WORLD_W * (MX - 1))
-        mz_i = int((tz + WORLD_H * 0.5) / WORLD_H * (MZ - 1))
-        if msd_org[mz_i, mx_i] < 14.0 or mroad_dist[mz_i, mx_i] < 13.0 or urban_w[mz_i, mx_i] > 0.15:
+    tree_target = 7000
+    eligible = (msd_org >= 14.0) & (mroad_dist >= 8.0) & (urban_w <= 0.15) & (prov_id_map >= 0)
+    province_area = np.bincount(prov_id_map[prov_id_map >= 0], minlength=len(PROVINCES)).astype(np.float64)
+    exact_quotas = province_area / max(1.0, province_area.sum()) * tree_target
+    tree_quotas = np.floor(exact_quotas).astype(np.int32)
+    for pid in np.argsort(-(exact_quotas - tree_quotas))[:tree_target - int(tree_quotas.sum())]:
+        tree_quotas[pid] += 1
+    for pid, quota in enumerate(tree_quotas):
+        candidates = np.argwhere(eligible & (prov_id_map == pid))
+        if candidates.size == 0:
             continue
-        landcover_kind = int(landcover_map[mz_i, mx_i])
-        if landcover_kind == 0 and rng.random() < 0.42:
-            continue
-        hx = int(np.clip((tx + WORLD_W * 0.5) / WORLD_W * (NX - 1), 0, NX - 1))
-        hz = int(np.clip((tz + WORLD_H * 0.5) / WORLD_H * (NZ - 1), 0, NZ - 1))
-        ty = float(height_f32[hz, hx])
-        pid = int(prov_id_map[mz_i, mx_i])
-        if pid < 0:
-            continue
-        pname = PROVINCES[pid]["id"]
-        if landcover_kind == 1:
-            kind = "tropical_tree" if rng.random() < 0.82 else "coconut"
-        elif landcover_kind == 2:
-            kind = "tea_bush" if ty > 38.0 else ("coconut" if rng.random() < 0.65 else "tropical_tree")
-        elif landcover_kind == 4:
-            kind = "coconut" if rng.random() < 0.55 else "tropical_tree"
-        elif pname == "uthura":
-            kind = "palmyra" if rng.random() < 0.8 else "coconut"
-        elif msd_org[mz_i, mx_i] < 85.0:
-            kind = "coconut" if rng.random() < 0.72 else "tropical_tree"
-        elif ty > 45.0:
-            kind = "tea_bush" if rng.random() < 0.55 else "tropical_tree"
-        else:
-            kind = "tropical_tree" if rng.random() < 0.75 else "coconut"
-        trees.append({
-            "x": round(tx, 1),
-            "y": round(ty, 2),
-            "z": round(tz, 1),
-            "k": kind,
-            "s": round(float(rng.uniform(0.85, 1.35)), 2),
-            "r": round(float(rng.uniform(0, 6.28)), 2),
-        })
+        selected = rng.choice(candidates.shape[0], size=int(quota), replace=int(quota) > candidates.shape[0])
+        for selected_index in selected:
+            mz_i, mx_i = candidates[int(selected_index)]
+            tx = float(mxs[mx_i] + rng.uniform(-WORLD_W / (MX - 1) * 0.45, WORLD_W / (MX - 1) * 0.45))
+            tz = float(mzs[mz_i] + rng.uniform(-WORLD_H / (MZ - 1) * 0.45, WORLD_H / (MZ - 1) * 0.45))
+            landcover_kind = int(landcover_map[mz_i, mx_i])
+            hx = int(np.clip((tx + WORLD_W * 0.5) / WORLD_W * (NX - 1), 0, NX - 1))
+            hz = int(np.clip((tz + WORLD_H * 0.5) / WORLD_H * (NZ - 1), 0, NZ - 1))
+            ty = float(height_f32[hz, hx])
+            pname = PROVINCES[pid]["id"]
+            if pname == "uthura":
+                if landcover_kind == 1 and rng.random() < 0.30:
+                    kind = "tropical_tree"
+                else:
+                    kind = "palmyra" if rng.random() < 0.82 else "coconut"
+            elif pname in {"madhyama", "uva", "sabaragamuwa"} and ty > 32.0 and landcover_kind not in {1, 4}:
+                tea_probability = 0.58 if pname == "madhyama" else (0.46 if pname == "uva" else 0.34)
+                kind = "tea_bush" if landcover_kind == 2 or rng.random() < tea_probability else "tropical_tree"
+            elif landcover_kind == 1:
+                kind = "tropical_tree" if rng.random() < 0.82 else "coconut"
+            elif landcover_kind == 2:
+                kind = "tea_bush" if ty > 38.0 else ("coconut" if rng.random() < 0.65 else "tropical_tree")
+            elif landcover_kind == 4:
+                kind = "coconut" if rng.random() < 0.55 else "tropical_tree"
+            elif msd_org[mz_i, mx_i] < 85.0:
+                kind = "coconut" if rng.random() < 0.72 else "tropical_tree"
+            elif ty > 45.0:
+                kind = "tea_bush" if rng.random() < 0.55 else "tropical_tree"
+            else:
+                kind = "tropical_tree" if rng.random() < 0.75 else "coconut"
+            trees.append({
+                "x": round(tx, 1),
+                "y": round(ty, 2),
+                "z": round(tz, 1),
+                "k": kind,
+                "s": round(float(rng.uniform(0.85, 1.35)), 2),
+                "r": round(float(rng.uniform(0, 6.28)), 2),
+            })
 
     vehicles = []
     v_types = ["tuktuk", "tuktuk", "trail_bike", "express_bus"]
