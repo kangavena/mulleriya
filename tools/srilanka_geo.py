@@ -657,14 +657,26 @@ def generate_all(out_dir: str):
 
     rng = np.random.default_rng(777)
     trees = []
+    landcover_path = os.path.join(out_dir, "srilanka_landcover.png")
+    if os.path.exists(landcover_path):
+        landcover_native = np.asarray(Image.open(landcover_path).convert("L"), dtype=np.uint8)
+        lc_y = np.linspace(0, landcover_native.shape[0] - 1, MZ, dtype=np.float32)
+        lc_x = np.linspace(0, landcover_native.shape[1] - 1, MX, dtype=np.float32)
+        lc_gy, lc_gx = np.meshgrid(lc_y, lc_x, indexing="ij")
+        landcover_map = map_coordinates(landcover_native, [lc_gy, lc_gx], order=0, mode="nearest")
+    else:
+        landcover_map = np.zeros((MZ, MX), dtype=np.uint8)
     attempts = 0
-    while len(trees) < 1800 and attempts < 16000:
+    while len(trees) < 7000 and attempts < 90000:
         attempts += 1
         tx = float(rng.uniform(-1080.0, 1080.0))
         tz = float(rng.uniform(-1860.0, 1860.0))
         mx_i = int((tx + WORLD_W * 0.5) / WORLD_W * (MX - 1))
         mz_i = int((tz + WORLD_H * 0.5) / WORLD_H * (MZ - 1))
         if msd_org[mz_i, mx_i] < 14.0 or mroad_dist[mz_i, mx_i] < 13.0 or urban_w[mz_i, mx_i] > 0.15:
+            continue
+        landcover_kind = int(landcover_map[mz_i, mx_i])
+        if landcover_kind == 0 and rng.random() < 0.42:
             continue
         hx = int(np.clip((tx + WORLD_W * 0.5) / WORLD_W * (NX - 1), 0, NX - 1))
         hz = int(np.clip((tz + WORLD_H * 0.5) / WORLD_H * (NZ - 1), 0, NZ - 1))
@@ -673,7 +685,13 @@ def generate_all(out_dir: str):
         if pid < 0:
             continue
         pname = PROVINCES[pid]["id"]
-        if pname == "uthura":
+        if landcover_kind == 1:
+            kind = "tropical_tree" if rng.random() < 0.82 else "coconut"
+        elif landcover_kind == 2:
+            kind = "tea_bush" if ty > 38.0 else ("coconut" if rng.random() < 0.65 else "tropical_tree")
+        elif landcover_kind == 4:
+            kind = "coconut" if rng.random() < 0.55 else "tropical_tree"
+        elif pname == "uthura":
             kind = "palmyra" if rng.random() < 0.8 else "coconut"
         elif msd_org[mz_i, mx_i] < 85.0:
             kind = "coconut" if rng.random() < 0.72 else "tropical_tree"

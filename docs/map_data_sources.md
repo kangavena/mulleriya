@@ -4,6 +4,7 @@
 - OpenStreetMap data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the Open Database License (ODbL).
 - The mobile settlement layer is derived from OSM building footprints using `tools/import_osm_buildings.py`. It groups the compressed island's footprints into 10 m game cells and preserves local density, known storeys, orientation, and major use classes. Current data represents about 3.4 million source footprints as 24,195 GLB archetype instances across six local building styles; it is not a one-to-one survey model of every OSM building.
 - Rivers, canals, streams, and large mapped lake/reservoir outlines are extracted with `tools/import_osm_waterways.py`; waterway lines are merged into spatial meshes at runtime.
+- Mapped OSM forest/wood, plantation/orchard, scrub/grass, wetland, and public green-space ways are rasterized by `tools/import_osm_landcover.py`. The map currently places 6,392 sector-instanced palms, tropical trees, and tea bushes with landcover and elevation influencing species; OSM multipolygon landcover relations are not yet comprehensively sampled.
 - Railway centerlines are extracted with `tools/import_osm_railways.py`; the game renders sector-merged rails and sleepers and raises mapped bridge segments slightly above terrain.
 - Province boundaries are derived from the [geoBoundaries Sri Lanka ADM1 release](https://www.geoboundaries.org/api/), sourced from OpenStreetMap / Wambacher (2017), ODbL 1.0.
 - The high-resolution land-only coastline is stitched from OSM `natural=coastline` ways with `tools/import_osm_coastline.py`. Closed rings preserve the Jaffna peninsula, islands, and coastal lagoon outlines; it drives terrain and ocean edges independently from ADM1 province ownership.
@@ -19,4 +20,5 @@ python3 tools/import_osm_buildings.py sri-lanka-latest.osm.pbf godot_client/asse
 python3 tools/import_osm_waterways.py sri-lanka-latest.osm.pbf godot_client/assets/data/srilanka_waterways.json
 python3 tools/import_osm_railways.py sri-lanka-latest.osm.pbf godot_client/assets/data/srilanka_railways.json
 python3 tools/import_osm_coastline.py sri-lanka-latest.osm.pbf godot_client/assets/data/srilanka_coastline.png
+python3 tools/import_osm_landcover.py sri-lanka-latest.osm.pbf godot_client/assets/data/srilanka_landcover.png
 ```
