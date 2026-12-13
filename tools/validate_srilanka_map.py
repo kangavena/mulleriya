@@ -112,6 +112,8 @@ def main() -> None:
     road_types = Counter(route["type"] for route in osm_roads)
     if len(roads) < len(osm_roads) or not {"motorway", "primary", "residential", "track", "footway"}.issubset(road_types):
         fail("OSM route layer is incomplete or missing expected road/path classes")
+    bridge_count = sum(bool(route.get("bridge")) for route in osm_roads)
+    tunnel_count = sum(bool(route.get("tunnel")) for route in osm_roads)
 
     buildings = json.loads((DATA / "srilanka_buildings.json").read_text(encoding="utf-8"))["buildings"]
     if not buildings or any(len(row) < 8 for row in buildings):
@@ -125,6 +127,19 @@ def main() -> None:
     expected_trees = 7000
     if len(world["trees"]) != expected_trees:
         fail(f"expected {expected_trees} tree placements, found {len(world['trees'])}")
+    tree_provinces: Counter[int] = Counter()
+    province_lookup = lookup.reshape((lookup_h, lookup_w))
+    for tree in world["trees"]:
+        x, z = float(tree["x"]), float(tree["z"])
+        if not np.any(sample_grid(coast, x, z, world_w, world_h) == 255):
+            fail(f"vegetation at ({x:.1f}, {z:.1f}) is outside the coastline")
+        province_sample = sample_grid(province_lookup, x, z, world_w, world_h)
+        province_value = int(province_sample[province_sample > 0][0]) if np.any(province_sample > 0) else 0
+        if province_value == 0:
+            fail(f"vegetation at ({x:.1f}, {z:.1f}) has no province assignment")
+        tree_provinces[province_value - 1] += 1
+    if set(tree_provinces) != set(range(9)):
+        fail(f"vegetation is not distributed across all provinces: {dict(tree_provinces)}")
     if not (DATA / "srilanka_heightmap.bin").is_file():
         fail("terrain heightmap is missing")
 
@@ -132,8 +147,10 @@ def main() -> None:
         "Sri Lanka map integrity OK: "
         f"{len(province_ids)} provinces, {len(world['landmarks'])} PBR landmark GLBs, "
         f"{len(SETTLEMENT_MODELS)} PBR settlement GLBs, "
-        f"{len(roads)} road routes ({len(osm_roads)} OSM classes: {dict(sorted(road_types.items()))}), "
-        f"{len(buildings)} settlement cells, {len(world['trees'])} vegetation placements."
+        f"{len(roads)} road routes ({bridge_count} bridges, {tunnel_count} tunnels), "
+        f"{len(osm_roads)} OSM ways: {dict(sorted(road_types.items()))}, "
+        f"{len(buildings)} settlement cells, {len(world['trees'])} land vegetation placements "
+        f"across provinces: {dict(sorted(tree_provinces.items()))}."
     )
 
 
