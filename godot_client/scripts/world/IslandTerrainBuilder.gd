@@ -805,7 +805,7 @@ func apply_quality_settings() -> void:
 		return
 	var q := clampi(GameConfig.graphics_quality, 0, 3)
 	# Browser and mobile defaults keep the nearest province detailed while
-	# preventing all 52 landmark scenes from rendering at once.
+	# preventing all 61 landmark scenes from rendering at once.
 	var chunk_dists := [300.0, 500.0, 850.0, 1450.0]
 	var fol_dists := [90.0, 140.0, 230.0, 380.0]
 	var lm_dists := [220.0, 400.0, 700.0, 1200.0]

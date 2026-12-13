@@ -249,6 +249,7 @@ LANDMARKS = [
     _lm("nelum_pokuna", "basnahira", "Nelum Pokuna Theatre", "නෙළුම් පොකුණ රඟහල", "நெலும் பொகுண அரங்கம்", 6.910, 79.940, "nelum_pokuna", 65.0, False),
     _lm("town_hall", "basnahira", "Colombo Town Hall", "කොළඹ නගර ශාලාව", "கொழும்பு நகர மண்டபம்", 6.920, 79.915, "town_hall", 65.0, False),
     _lm("red_mosque", "basnahira", "Jami Ul-Alfar Red Mosque", "ජාමි උල් අල්ෆර් රතු පල්ලිය", "ஜாமி உல் அல்ஃபர் சிவப்பு பள்ளிவாசல்", 6.9385, 79.8518, "red_mosque", 60.0, False),
+    _lm("sri_lanka_parliament", "basnahira", "Parliament of Sri Lanka", "ශ්‍රී ලංකා පාර්ලිමේන්තුව", "இலங்கை பாராளுமன்றம்", 6.8868008, 79.9186098, "sri_lanka_parliament", 90.0, True),
 
     # Southern Province (Dakuna)
     _lm("galle_fort", "dakuna", "Galle Dutch Fort", "ගාල්ල කොටුව", "காலி கோட்டை", 6.038, 80.220, "galle_fort_bastion", 95.0, True),
@@ -257,6 +258,7 @@ LANDMARKS = [
     _lm("hambantota_port", "dakuna", "Hambantota Harbor", "හම්බන්තොට වරාය", "அம்பாந்தோட்டை துறைமுகம்", 6.135, 81.120, "hambantota_port", 90.0, True),
     _lm("yala_base", "dakuna", "Yala Frontier Camp", "යාල කඳවුර", "யால முகாம்", 6.365, 81.460, "yala_frontier_camp", 80.0, True),
     _lm("dondra_lighthouse", "dakuna", "Dondra Head Lighthouse", "දෙවුන්දර ප්‍රදීපාගාරය", "தெவுந்தர கலங்கரை விளக்கம்", 5.9213083, 80.5940917, "dondra_lighthouse", 65.0, False),
+    _lm("weherahena_viharaya", "dakuna", "Weherahena Rajamaha Viharaya", "වෙහෙරහේන රජමහා විහාරය", "வெஹெரஹேன ராஜமகா விகாரை", 5.9528924, 80.5753886, "weherahena_viharaya", 80.0, True),
 
     # Northern Province (Uthura)
     _lm("jaffna_fort", "uthura", "Jaffna Dutch Fort", "යාපනය කොටුව", "யாழ்ப்பாணம் கோட்டை", 9.665, 80.015, "jaffna_dutch_star_fort", 90.0, True),
@@ -266,6 +268,7 @@ LANDMARKS = [
     _lm("mannar_fort", "uthura", "Mannar Island Fort", "මන්නාරම බලකොටුව", "மன்னார் கோட்டை", 8.980, 79.920, "mannar_star_fort", 80.0, True),
     _lm("vavuniya_tank", "uthura", "Vavuniya Tank", "වවුනියාව වැව", "வவுனியா குளம்", 8.765, 80.495, "vavuniya_tank_complex", 80.0, True),
     _lm("keerimalai_temple", "uthura", "Keerimalai Naguleswaram Temple", "කීරிமලේ නාගුලේශ්වරම් කෝවිල", "கீரிமலை நகுலேஸ்வரம் கோயில்", 9.8134984, 80.0125066, "keerimalai_temple", 65.0, False),
+    _lm("nagadeepa_viharaya", "uthura", "Nagadeepa Rajamaha Viharaya", "නාගදීප රජමහා විහාරය", "நயினாதீவு நாகதீப ராஜமகா விகாரை", 9.6191654, 79.7741327, "nagadeepa_viharaya", 75.0, False),
 
     # Central Province (Madhyama)
     # Keep the landmark at the temple; place its home spawn beyond the south
@@ -275,18 +278,21 @@ LANDMARKS = [
     _lm("nuwara_eliya_ridge", "madhyama", "Pedro Tea Factory & Estate", "පේදුරු තේ කර්මාන්තශාලාව හා වත්ත", "பேதுரு தேயிலைத் தொழிற்சாலை மற்றும் தோட்டம்", 6.96996, 80.79562, "tea_factory_tower", 85.0, True),
     _lm("sigiriya_rock", "madhyama", "Sigiriya Lion Rock", "සීගිරිය පර්වතය", "சிகிரியா சிங்கக் குன்று", 7.95694, 80.75972, "sigiriya_rock", 110.0, True),
     _lm("dambulla_cave_temple", "madhyama", "Dambulla Cave Temple", "දඹුල්ල රජමහා විහාරය", "தம்புள்ளை குகைக் கோயில்", 7.8565844, 80.6484247, "dambulla_cave_temple", 85.0, True),
+    _lm("ambuluwawa_tower", "madhyama", "Ambuluwawa Biodiversity Complex", "අම්බුළුවාව ජෛව විවිධත්ව සංකීර්ණය", "அம்புலுவாவ பல்லுயிர் மையம்", 7.1615218, 80.5473552, "ambuluwawa_tower", 85.0, True),
 
     # North Western Province (Wayamba)
     _lm("athugala_rock", "wayamba", "Athugala Elephant Rock", "ඇතුගල පර්වතය", "அத்துகல யானைக் குன்று", 7.486, 80.375, "athugala_elephant_rock", 85.0, True),
     _lm("kurunegala_clock", "wayamba", "Kurunegala Tower", "කුරුණෑගල නගරය", "குருநாகல் நகரம்", 7.485, 80.340, "kurunegala_war_memorial_tower", 75.0, True),
     _lm("puttalam_wind", "wayamba", "Kalpitiya & Puttalam Wind", "පුත්තලම සුළං බලාගාරය", "புத்தளம் காற்றாலை", 8.035, 79.845, "kalpitiya_wind_farm", 90.0, True),
     _lm("yapahuwa_rock", "wayamba", "Yapahuwa Rock Fortress", "යාපහුව පර්වත බලකොටුව", "யாப்பஹுவா பாறைக் கோட்டை", 7.8162582, 80.3109526, "yapahuwa_fortress", 90.0, True),
+    _lm("munneswaram_kovil", "wayamba", "Munneswaram Kovil", "මුන්නේශ්වරම් කෝවිල", "முன்னேஸ்வரம் கோயில்", 7.5809187, 79.8167601, "munneswaram_kovil", 80.0, True),
 
     # North Central Province (Uthuru Mada)
     _lm("ruwanwelisaya", "uthuru_mada", "Anuradhapura Great Stupa", "රුවන්වැලිසෑය චතුරශ්‍රය", "ருவான்வெலிசாயா", 8.350, 80.396, "ruwanwelisaya_great_stupa", 100.0, True),
     _lm("tissa_wewa", "uthuru_mada", "Tissa Wewa Bund", "තිසා වැව් බැම්ම", "திச வாவி", 8.338, 80.352, "tissa_wewa_complex", 80.0, True),
     _lm("polonnaruwa_ruins", "uthuru_mada", "Polonnaruwa Citadel", "පොළොන්නරුව බලකොටුව", "பொலன்னறுவை கோட்டை", 7.940, 81.000, "polonnaruwa_royal_citadel", 90.0, True),
     _lm("jetavanaramaya", "uthuru_mada", "Jetavanaramaya Stupa", "ජේතවනාරාම ස්තූපය", "ஜேதவனாராம தூபி", 8.351575, 80.403589, "jetavanaramaya", 90.0, True),
+    _lm("mihintale_sacred_city", "uthuru_mada", "Mihintale Sacred City", "මිහින්තලේ පූජා නගරය", "மிஹிந்தலை புனித நகரம்", 8.3544581, 80.5160353, "mihintale_sacred_city", 95.0, True),
 
     # Eastern Province (Nagenahira)
     _lm("fort_frederick", "nagenahira", "Trinco Fort Frederick", "ත්‍රිකුණාමලය කොටුව", "திருகோணமலை கோட்டை", 8.57894, 81.24276, "fort_frederick", 85.0, True),
@@ -294,6 +300,7 @@ LANDMARKS = [
     _lm("batticaloa_bridge", "nagenahira", "Batticaloa Lagoon Bridge", "මඩකලපුව පාලම", "மட்டக்களப்பு பாலம்", 7.719444, 81.706944, "kallady_lady_manning_bridge", 85.0, True),
     _lm("arugam_bay", "nagenahira", "Arugam Bay Outpost", "ආරුගම්බේ කඳවුර", "அறுகம் பே தளம்", 6.8404, 81.8368, "arugam_bay_scene", 75.0, True),
     _lm("koneswaram_temple", "nagenahira", "Koneswaram Temple", "කෝනේශ්වරම් කෝවිල", "கோணேஸ்வரம் கோயில்", 8.58250, 81.24556, "koneswaram_temple", 75.0, False),
+    _lm("seruwawila_viharaya", "nagenahira", "Seruwawila Mangala Rajamaha Viharaya", "සේරුවාවිල මංගල රජමහා විහාරය", "சேருவாவில மங்கள ராஜமகா விகாரை", 8.370656, 81.3191751, "seruwawila_viharaya", 90.0, True),
 
     # Uva Province
     _lm("nine_arch", "uva", "Ella Nine Arch Viaduct", "ආරුක්කු නවය පාලම", "ஒன்பது வளைவு பாலம்", 6.876, 81.060, "nine_arch_bridge", 85.0, True, 48.0),
@@ -301,12 +308,14 @@ LANDMARKS = [
     _lm("dunhinda_falls", "uva", "Dunhinda Waterfall Gorge", "දුන්හිඳ දියඇල්ල", "துன்ஹிந்த நீர்வீழ்ச்சி", 7.018, 81.062, "waterfall_outpost", 75.0, True),
     _lm("kataragama_shrine", "uva", "Kataragama Sacred City", "කතරගම පූජා නගරය", "கதிர்காமம்", 6.422, 81.335, "kataragama_sacred_city", 80.0, True),
     _lm("muthiyangana_vihara", "uva", "Muthiyangana Raja Maha Viharaya", "මුතියංගණ රජමහා විහාරය", "முத்தியங்கனை ராஜமகா விகாரை", 6.9840698, 81.0611542, "muthiyangana_vihara", 75.0, True),
+    _lm("buduruwagala_rock_carvings", "uva", "Buduruwagala Rock Carvings", "බුදුරුවගල ගල් කැටයම්", "புதுருவகல பாறைச் சிற்பங்கள்", 6.687014, 81.0783616, "buduruwagala_rock_carvings", 90.0, True),
 
     # Sabaragamuwa Province
     _lm("ratnapura_clock", "sabaragamuwa", "Ratnapura Clock Tower", "රත්නපුර ඔරලෝසු කණුව", "இரத்தினபுரி கடிகார கோபுரம்", 6.682, 80.399, "ratnapura_memorial_clock", 90.0, True),
     _lm("gem_pits", "sabaragamuwa", "Ratnapura Gem Pits", "රත්නපුර මැණික් පතල්", "இரத்தினபுரி இரத்தின குழிகள்", 6.665, 80.435, "ratnapura_gem_mine", 85.0, True),
     _lm("sinharaja_gate", "sabaragamuwa", "Sinharaja Canopy Base", "සිංහරාජ කඳවුර", "சிங்கராஜா முகாம்", 6.415, 80.420, "sinharaja_kudawa_gate", 85.0, True),
     _lm("saman_dewalaya", "sabaragamuwa", "Sabaragamuwa Maha Saman Dewalaya", "සබරගමුව මහ සමන් දේවාලය", "சபரகமுவ மகா சமன் தேவாலயம்", 6.6904943, 80.379852, "saman_dewalaya", 80.0, True),
+    _lm("sri_pada_sacred_peak", "sabaragamuwa", "Sri Pada Sacred Peak", "ශ්‍රී පාද පූජනීය කන්ද", "ஸ்ரீ பாத புனித மலை", 6.8095306, 80.4994213, "sri_pada_sacred_peak", 100.0, True),
 ]
 
 # On-land Sri Lankan Highway Network (routed cleanly via Elephant Pass, Dambulla, Kandy, Ratnapura, Ella, etc.)

@@ -162,8 +162,8 @@ func get_height_at(x: float, z: float) -> float:
 func get_province_index_at(x: float, z: float) -> int:
 	if prov_lookup.is_empty():
 		return -1
-	# Landmark coordinates are authoritative where the coarse 120x200 province
-	# raster falls across a border cell, especially around Sigiriya and Kataragama.
+	# Landmark coordinates are authoritative when an anchor lies on a province
+	# raster boundary cell, such as Dondra Head Lighthouse.
 	for lm in landmarks:
 		if absf(x - float(lm["x"])) < 2.0 and absf(z - float(lm["z"])) < 2.0:
 			for idx in range(provinces.size()):

@@ -1,4 +1,4 @@
-"""Build nine additional Sri Lankan landmark silhouettes for the map accuracy pass."""
+"""Build reference-guided Sri Lankan landmark silhouettes for the map accuracy pass."""
 import bpy, math, os
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'godot_client', 'assets', 'models'))
 
@@ -7,6 +7,7 @@ def mat(name, color, rough=.78):
     bs=m.node_tree.nodes.get('Principled BSDF'); bs.inputs['Base Color'].default_value=(*color,1); bs.inputs['Roughness'].default_value=rough
     return m
 stone=mat('aged limestone',(.53,.48,.39)); white=mat('lime plaster',(.82,.78,.67)); roof=mat('terracotta',(.42,.12,.055)); dark=mat('deep openings',(.035,.028,.022)); gold=mat('temple gold',(.83,.56,.12),.34); red=mat('mosque brick red',(.62,.055,.035)); cream=mat('mosque ivory',(.93,.78,.55)); blue=mat('painted temple blue',(.09,.30,.68)); green=mat('tropical green',(.13,.30,.10));
+granite=mat('weathered granite',(.37,.35,.30)); wood=mat('dark temple timber',(.24,.12,.055)); sand=mat('island sand',(.67,.58,.40));
 
 def clear():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o,do_unlink=True)
@@ -77,6 +78,72 @@ def saman():
     for x in (-10,10): cone('Temple flag staff',(x,0,9),.25,.04,17,gold,12)
     export('saman_dewalaya')
 
+def sri_lanka_parliament():
+    clear(); cube('Waterfront island podium',(0,0,.7),(48,38,1.4),stone)
+    for z,dims in [(3,(36,27,3)),(5.1,(31,23,1.4)),(6.7,(26,19,1.4)),(8.3,(21,15,1.4))]: cube('Stepped parliament roof',(0,0,z),dims,roof if z==3 else white)
+    cube('Central chamber',(0,0,6),(15,12,7),white)
+    for y in (-10,10):
+        for x in range(-14,15,4): cube('Colonnade pier',(x,y,4.2),(.75,.75,5.3),gold)
+    for x in (-20,20): cube('Long office wing',(x,0,3.8),(6,24,5.2),white)
+    export('sri_lanka_parliament')
+
+def weherahena():
+    clear(); cube('Temple courtyard',(0,0,.5),(34,30,1),stone); cone('Large shrine dome',(0,1,11),12,2,21,roof,40); cone('Dome spire',(0,1,23),2,.05,7,gold,20)
+    cube('Image house entrance',(0,-12,5),(14,5,9),white); cone('Entrance tiled roof',(0,-12,10),10,0,3,roof,4)
+    for x in (-5,5): cube('Entrance pillar',(x,-15,4),(.6,.6,7),gold)
+    export('weherahena_viharaya')
+
+def nagadeepa():
+    clear(); cube('Island vihara grounds',(0,0,.5),(32,26,1),sand); cone('White Nagadeepa dagoba',(0,1,8),9,2,15,white,40); cone('Stupa spire',(0,1,16),1.6,.05,8,gold,20)
+    cube('Image house',(0,-10,4),(12,5,7),white); cone('Tiled shrine roof',(0,-10,8),8,0,3,roof,4)
+    for x in (-8,8): cone('Sacred lamps',(x,1,3),.4,.15,4,gold,12)
+    export('nagadeepa_viharaya')
+
+def ambuluwawa():
+    clear(); cone('Mountain summit',(0,0,14),28,5,28,green,48); cone('Tapered white tower',(0,0,40),4.4,2.4,48,white,32)
+    for z in range(19,63,4):
+        radius=4.5-(z-16)*.045; bpy.ops.mesh.primitive_torus_add(major_radius=radius,minor_radius=.22,major_segments=32,minor_segments=8,location=(0,0,z)); bpy.context.object.name='Spiral exterior stair'; bpy.context.object.data.materials.append(roof)
+    for z in (22,31,40,49,58): cone('Tower viewing gallery',(0,0,z),4.8-z*.025,4.8-z*.025,.45,gold,24)
+    cone('Tower pinnacle',(0,0,67),1.2,0,5,gold,16); export('ambuluwawa_tower')
+
+def munneswaram():
+    clear(); cube('Kovil courtyard',(0,0,.5),(34,28,1),stone); cube('Sanctum hall',(0,1,5),(17,14,8),white); cube('Entrance gopuram base',(0,-8,8),(11,5,14),blue)
+    for lev in range(7):
+        z=15+lev*1.6; w=10-lev*1.12; cube('Sculpted gopuram tier',(0,-8,z),(w,5,1.2),[blue,white,roof,gold][lev%4])
+        for x in (-w*.32,0,w*.32): sphere('Tier deity figure',(x,-10.65,z),(.55,.35,.72),gold)
+    cone('Gopuram crown',(0,-8,27),2,.05,3,gold,4); export('munneswaram_kovil')
+
+def mihintale():
+    clear(); cube('Sacred rock base',(0,0,1),(40,34,2),granite); cone('Mihintale Maha Seya',(0,4,13),12,2,24,white,40); cone('Stupa spire',(0,4,27),1.5,.04,8,gold,20)
+    for i in range(9):
+        y=-15+i*2.15; z=2+i*.8; width=9+i*1.5; cube('Stone pilgrimage stair',(0,y,z),(width,2.4,.7),stone)
+        for x in (-width*.54,width*.54): cube('Carved stair balustrade',(x,y,z+1),(.5,2.2,1.2),white)
+    for x in (-12,12): cube('Monastic pillar',(x,-3,6),(.6,.6,10),stone)
+    export('mihintale_sacred_city')
+
+def seruwawila():
+    clear(); cube('Monastery terrace',(0,0,.5),(36,34,1),stone); cone('Mangala Maha Seya',(0,2,15),13,2,28,white,44); cone('Stupa spire',(0,2,31),1.7,.04,9,gold,20)
+    for r in (14,18):
+        for i in range(32):
+            a=math.tau*i/32; cube('Stupa terrace post',(r*math.cos(a),r*math.sin(a),1.8),(.35,.35,2.4),white)
+    cube('Vihara image house',(0,-15,4),(12,5,7),white); cone('Tiled roof',(0,-15,8),8,0,3,roof,4); export('seruwawila_viharaya')
+
+def buduruwagala():
+    clear(); cube('Rock and temple ground',(0,0,.5),(38,24,1),stone); cube('Vertical rock face',(0,5,14),(34,3,27),granite)
+    sphere('Central Buddha head',(0,2.5,23),(2.3,.75,2.4),white); cube('Central Buddha body',(0,2.5,14),(4.5,1.4,13),white)
+    for z in (10,18):
+        for x in (-1.6,1.6): sphere('Central robe relief',(x,1.7,z),(1.2,.22,1.5),stone)
+    for side in (-1,1):
+        for xoff,z in ((7,12),(12,10),(7,19)):
+            x=side*xoff; sphere('Bodhisattva head',(x,2.4,z+2),(1,.5,1.1),white); cube('Bodhisattva standing relief',(x,2.4,z-1),(1.9,.8,4.5),white); sphere('Relief halo',(x,3.1,z+2),(1.4,.2,1.5),gold)
+    export('buduruwagala_rock_carvings')
+
+def sri_pada():
+    clear(); cone('Samanala mountain peak',(0,0,42),40,3,84,granite,48)
+    for i in range(7):
+        z=5+i*7; radius=34-i*4; bpy.ops.mesh.primitive_torus_add(major_radius=radius,minor_radius=1.0,major_segments=48,minor_segments=8,location=(0,0,z)); bpy.context.object.name='Forest pilgrimage contour'; bpy.context.object.data.materials.append(green)
+    cube('Summit shrine',(0,0,84),(9,8,6),white); cone('Summit shrine roof',(0,0,89),7,0,4,roof,4); cone('Sacred summit pinnacle',(0,0,95),1,.02,8,gold,16); export('sri_pada_sacred_peak')
+
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
-    for build in (red_mosque,dondra,keerimalai,dambulla,yapahuwa,jetavanaramaya,koneswaram,muthiyangana,saman): build()
+    for build in (red_mosque,dondra,keerimalai,dambulla,yapahuwa,jetavanaramaya,koneswaram,muthiyangana,saman,sri_lanka_parliament,weherahena,nagadeepa,ambuluwawa,munneswaram,mihintale,seruwawila,buduruwagala,sri_pada): build()
