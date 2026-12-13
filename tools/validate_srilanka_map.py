@@ -18,6 +18,15 @@ EXPECTED_PROVINCES = {
     "uthura", "wayamba", "uthuru_mada", "nagenahira", "madhyama",
     "basnahira", "sabaragamuwa", "uva", "dakuna",
 }
+SETTLEMENT_MODELS = (
+    "settlement_residential", "settlement_commercial", "settlement_industrial",
+    "settlement_civic", "settlement_religious", "settlement_transport",
+    "settlement_residential_north", "settlement_residential_highland",
+    "settlement_residential_urban", "settlement_residential_south",
+    "settlement_residential_wayamba", "settlement_residential_dryzone",
+    "settlement_residential_eastern", "settlement_residential_sabaragamuwa",
+    "settlement_residential_uva",
+)
 
 
 def fail(message: str) -> None:
@@ -41,6 +50,22 @@ def sample_grid(array: np.ndarray, x: float, z: float, world_w: float, world_h: 
     px = int(round((x + world_w * 0.5) / world_w * (array.shape[1] - 1)))
     pz = int(round((z + world_h * 0.5) / world_h * (array.shape[0] - 1)))
     return array[max(0, pz - 2):pz + 3, max(0, px - 2):px + 3]
+
+
+def validate_pbr_model(path: Path, label: str) -> None:
+    if not path.is_file():
+        fail(f"{label}: missing model {path.name}")
+    glb = read_glb(path)
+    primitives = [primitive for mesh in glb.get("meshes", []) for primitive in mesh.get("primitives", [])]
+    if not primitives or not glb.get("materials"):
+        fail(f"{label}: model has no mesh primitives or materials")
+    if any("TEXCOORD_0" not in primitive.get("attributes", {}) for primitive in primitives):
+        fail(f"{label}: model mesh is missing UV coordinates")
+    for material in glb["materials"]:
+        pbr = material.get("pbrMetallicRoughness", {})
+        if not (pbr.get("baseColorTexture") and material.get("normalTexture")
+                and pbr.get("metallicRoughnessTexture")):
+            fail(f"{label}: material {material.get('name', '<unnamed>')} lacks a PBR texture channel")
 
 
 def main() -> None:
@@ -73,20 +98,7 @@ def main() -> None:
         province_value = next(i + 1 for i, p in enumerate(world["provinces"]) if p["id"] == landmark["province"])
         if not np.any(sample_grid(boundary, x, z, world_w, world_h) == province_value):
             fail(f"{landmark_id}: province raster mismatch")
-        asset = MODELS / f"{landmark['model']}.glb"
-        if not asset.is_file():
-            fail(f"{landmark_id}: missing model {asset.name}")
-        glb = read_glb(asset)
-        primitives = [primitive for mesh in glb.get("meshes", []) for primitive in mesh.get("primitives", [])]
-        if not primitives or not glb.get("materials"):
-            fail(f"{landmark_id}: model has no mesh primitives or materials")
-        if any("TEXCOORD_0" not in primitive.get("attributes", {}) for primitive in primitives):
-            fail(f"{landmark_id}: model mesh is missing UV coordinates")
-        for material in glb["materials"]:
-            pbr = material.get("pbrMetallicRoughness", {})
-            if not (pbr.get("baseColorTexture") and material.get("normalTexture")
-                    and pbr.get("metallicRoughnessTexture")):
-                fail(f"{landmark_id}: material {material.get('name', '<unnamed>')} lacks a PBR texture channel")
+        validate_pbr_model(MODELS / f"{landmark['model']}.glb", landmark_id)
 
     roads = world["roads"]
     for route_index, route in enumerate(roads):
@@ -107,6 +119,8 @@ def main() -> None:
     residential_provinces = {row[7] for row in buildings if row[4] == 0 and row[7] >= 0}
     if residential_provinces != set(range(9)):
         fail(f"residential regional styles are missing provinces: {sorted(set(range(9)) - residential_provinces)}")
+    for model_name in SETTLEMENT_MODELS:
+        validate_pbr_model(MODELS / f"{model_name}.glb", model_name)
 
     expected_trees = 7000
     if len(world["trees"]) != expected_trees:
@@ -116,7 +130,8 @@ def main() -> None:
 
     print(
         "Sri Lanka map integrity OK: "
-        f"{len(province_ids)} provinces, {len(world['landmarks'])} UV-mapped PBR landmark GLBs, "
+        f"{len(province_ids)} provinces, {len(world['landmarks'])} PBR landmark GLBs, "
+        f"{len(SETTLEMENT_MODELS)} PBR settlement GLBs, "
         f"{len(roads)} road routes ({len(osm_roads)} OSM classes: {dict(sorted(road_types.items()))}), "
         f"{len(buildings)} settlement cells, {len(world['trees'])} vegetation placements."
     )
