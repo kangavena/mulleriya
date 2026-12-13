@@ -44,30 +44,32 @@ class Cover(osmium.SimpleHandler):
         self.priority = np.zeros((HEIGHT, WIDTH), dtype=np.uint8)
         self.counts = {i: 0 for i in range(1, 6)}
 
-    def way(self, way):
-        kind = class_for(way.tags)
+    def area(self, area):
+        kind = class_for(area.tags)
         if not kind:
             return
-        points = []
-        for node in way.nodes:
-            if not node.location.valid():
-                continue
-            lon, lat = node.lon, node.lat
-            if not (LON_MIN <= lon <= LON_MAX and LAT_MIN <= lat <= LAT_MAX):
-                continue
-            px = round((lon - LON_MIN) / (LON_MAX - LON_MIN) * (WIDTH - 1))
-            py = round((LAT_MAX - lat) / (LAT_MAX - LAT_MIN) * (HEIGHT - 1))
-            points.append((px, py))
-        if len(points) < 3:
+        source_outers = list(area.outer_rings())
+        outers = [self.project_ring(ring) for ring in source_outers]
+        inners = [self.project_ring(inner) for outer in source_outers for inner in area.inner_rings(outer)]
+        outers = [ring for ring in outers if len(ring) >= 3]
+        inners = [ring for ring in inners if len(ring) >= 3]
+        all_points = [point for ring in outers + inners for point in ring]
+        if not outers or not all_points:
             return
-        # Rasterize each polygon into its local bounding rectangle rather than
-        # clearing a full-island image for every way.
-        x0 = max(0, min(p[0] for p in points))
-        y0 = max(0, min(p[1] for p in points))
-        x1 = min(WIDTH - 1, max(p[0] for p in points))
-        y1 = min(HEIGHT - 1, max(p[1] for p in points))
+        # Area callbacks include closed ways and assembled multipolygon
+        # relations. Rasterize each feature into its clipped local bounding box.
+        x0 = max(0, min(p[0] for p in all_points))
+        y0 = max(0, min(p[1] for p in all_points))
+        x1 = min(WIDTH - 1, max(p[0] for p in all_points))
+        y1 = min(HEIGHT - 1, max(p[1] for p in all_points))
+        if x1 < x0 or y1 < y0:
+            return
         local = Image.new("L", (x1 - x0 + 1, y1 - y0 + 1), 0)
-        ImageDraw.Draw(local).polygon([(x - x0, y - y0) for x, y in points], fill=1)
+        drawer = ImageDraw.Draw(local)
+        for ring in outers:
+            drawer.polygon([(x - x0, y - y0) for x, y in ring], fill=1)
+        for ring in inners:
+            drawer.polygon([(x - x0, y - y0) for x, y in ring], fill=0)
         pixels = np.asarray(local, dtype=np.uint8) > 0
         rank = PRIORITY[kind]
         current_priority = self.priority[y0:y1 + 1, x0:x1 + 1]
@@ -78,6 +80,17 @@ class Cover(osmium.SimpleHandler):
         current[take] = kind
         current_priority[take] = rank
         self.counts[kind] += 1
+
+    @staticmethod
+    def project_ring(ring):
+        points = []
+        for node in ring:
+            if not node.location.valid():
+                continue
+            px = round((node.lon - LON_MIN) / (LON_MAX - LON_MIN) * (WIDTH - 1))
+            py = round((LAT_MAX - node.lat) / (LAT_MAX - LAT_MIN) * (HEIGHT - 1))
+            points.append((px, py))
+        return points
 
 
 def main(pbf_path, output_path):
