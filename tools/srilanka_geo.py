@@ -627,8 +627,11 @@ def generate_all(out_dir: str):
     Image.fromarray(mm_arr, mode="RGB").save(os.path.join(out_dir, "srilanka_minimap.png"))
     Image.fromarray(wm_arr, mode="RGB").save(os.path.join(out_dir, "srilanka_warmap.png"))
 
-    px_xs = np.linspace(-WORLD_W * 0.5, WORLD_W * 0.5, 120, dtype=np.float32)
-    px_zs = np.linspace(-WORLD_H * 0.5, WORLD_H * 0.5, 200, dtype=np.float32)
+    # Use a 480x800 province lookup so border towns are assigned from the
+    # geoBoundaries mask at the source raster's native resolution.
+    lookup_w, lookup_h = 480, 800
+    px_xs = np.linspace(-WORLD_W * 0.5, WORLD_W * 0.5, lookup_w, dtype=np.float32)
+    px_zs = np.linspace(-WORLD_H * 0.5, WORLD_H * 0.5, lookup_h, dtype=np.float32)
     pgx, pgz = np.meshgrid(px_xs, px_zs)
     sy = np.clip(((pgz + WORLD_H * 0.5) / WORLD_H * (MZ - 1)).astype(int), 0, MZ - 1)
     sx = np.clip(((pgx + WORLD_W * 0.5) / WORLD_W * (MX - 1)).astype(int), 0, MX - 1)
@@ -709,9 +712,13 @@ def generate_all(out_dir: str):
         "landmarks": LANDMARKS,
         "trees": trees,
         "vehicles": vehicles,
-        # GPS-derived road centerlines are kept in world coordinates so the 3D client
-        # can render the same A-road network used by the splatmap and minimap.
-        "roads": [[{"x": round(float(x), 1), "z": round(float(z), 1)} for x, z in route] for route in HIGHWAYS],
+        # Keep the named national corridors first, then include every imported
+        # OSM centerline in the same schema so routes/minimap/runtime share data.
+        "roads": (
+            [[{"x": round(float(x), 1), "z": round(float(z), 1)} for x, z in route] for route in HIGHWAYS]
+            + [[{"x": float(point["x"]), "z": float(point["z"])} for point in route.get("points", [])]
+               for route in OSM_ROADS if len(route.get("points", [])) >= 2]
+        ),
         "osm_roads_file": "srilanka_osm_roads.json",
         "rivers": [[{"x": round(float(x), 1), "z": round(float(z), 1)} for x, z in route] for route in RIVERS],
         "lakes": [
@@ -720,8 +727,8 @@ def generate_all(out_dir: str):
              "rx": lake["radius"][0], "rz": lake["radius"][1]}
             for lake in LAKES
         ],
-        "prov_lookup_w": 120,
-        "prov_lookup_h": 200,
+        "prov_lookup_w": lookup_w,
+        "prov_lookup_h": lookup_h,
         "prov_lookup": prov_lookup.ravel().tolist(),
     }
     with open(os.path.join(out_dir, "srilanka_world.json"), "w", encoding="utf-8") as f:

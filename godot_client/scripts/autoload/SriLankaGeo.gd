@@ -57,16 +57,19 @@ func _load_world_data() -> void:
 			roads = parsed.get("roads", [])
 			road_widths.resize(roads.size())
 			road_widths.fill(5.0)
+			# OSM routes are already merged into world.json by tools/srilanka_geo.py.
+			# Preserve their class widths from the sidecar without appending duplicates.
 			var osm_path := "res://assets/data/srilanka_osm_roads.json"
 			if FileAccess.file_exists(osm_path):
 				var osm_file := FileAccess.open(osm_path, FileAccess.READ)
 				var osm_data: Variant = JSON.parse_string(osm_file.get_as_text())
 				if osm_data is Array:
-					for route in osm_data:
+					var route_offset: int = roads.size() - osm_data.size()
+					for route_index in range(osm_data.size()):
+						var route: Dictionary = osm_data[route_index]
 						var points: Array = route.get("points", [])
-						if points.size() >= 2:
-							roads.append(points)
-							road_widths.append(_road_width_for_type(str(route.get("type", "residential"))))
+						if points.size() >= 2 and route_offset + route_index < road_widths.size():
+							road_widths[route_offset + route_index] = _road_width_for_type(str(route.get("type", "residential")))
 			var buildings_path := "res://assets/data/srilanka_buildings.json"
 			if FileAccess.file_exists(buildings_path):
 				var buildings_file := FileAccess.open(buildings_path, FileAccess.READ)
