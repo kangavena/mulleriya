@@ -1,5 +1,6 @@
 """Import routable Sri Lankan OSM roads into the game's local GPS projection."""
 import json, math, osmium, sys
+from PIL import Image, ImageDraw
 
 # Road geometries derive from © OpenStreetMap contributors, ODbL 1.0.
 
@@ -32,4 +33,11 @@ class Roads(osmium.SimpleHandler):
 handler=Roads()
 handler.apply_file(PBF, locations=True, idx="flex_mem")
 with open(OUT,"w") as f: json.dump(handler.items,f,separators=(",",":"))
-print("OSM roads exported",len(handler.items),"to",OUT)
+width,height=1024,1536
+mask=Image.new("L",(width,height),0); draw=ImageDraw.Draw(mask)
+pixels={"motorway":5,"trunk":4,"primary":3,"secondary":3,"tertiary":2,"residential":1,"unclassified":1,"living_street":1}
+for way in handler.items:
+ coords=[(int((p["x"]+1200)/2400*(width-1)),int((p["z"]+2000)/4000*(height-1))) for p in way["points"]]
+ if len(coords)>1: draw.line(coords,fill=255,width=pixels[way["type"]])
+mask.save(OUT.replace('.json','_mask.png'))
+print("OSM roads exported",len(handler.items),"to",OUT,"and mask",mask.size)

@@ -103,6 +103,8 @@ func _ready() -> void:
 		GameConfig.my_location_id = _selected_id
 		GameConfig.my_location_x = _selected_x
 		GameConfig.my_location_z = _selected_z
+		GameConfig.my_location_spawn_x = _selected_x
+		GameConfig.my_location_spawn_z = _selected_z + (22.0 if _selected_id != "custom_pin" else 0.0)
 		GameConfig.save_config()
 		AudioManager.play_sfx("outpost_capture", 0.6, 1.2)
 		location_saved.emit()

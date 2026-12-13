@@ -25,7 +25,8 @@ func _ready() -> void:
 
 	if DisplayServer.get_name() != "headless" and not NetworkManager.is_dedicated_server:
 		_spawn_local_player_and_hud()
-		_spawn_tactical_bots()
+		if GameConfig.graphics_quality >= 1:
+			_spawn_tactical_bots()
 		AudioManager.start_ambience()
 	else:
 		print("[MULLERIYA SERVER] Dedicated 3D Sri Lanka World ready with %d landmarks." % SriLankaGeo.landmarks.size())
@@ -49,9 +50,9 @@ func _setup_environment() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.ambient_light_energy = 0.85
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.glow_enabled = true
-	env.glow_intensity = 0.45
-	env.glow_bloom = 0.12
+	env.glow_enabled = GameConfig.graphics_quality >= 2
+	env.glow_intensity = 0.25
+	env.glow_bloom = 0.08
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.84, 0.52, 0.28)
 	env.fog_density = 0.00046

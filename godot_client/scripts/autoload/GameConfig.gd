@@ -12,8 +12,10 @@ var language: String = "en"  # "en", "si", "ta"
 var home_province: String = "uthura"
 var target_province: String = "dakuna"
 var my_location_id: String = "jaffna_fort"
-var my_location_x: float = -705.0
-var my_location_z: float = -1635.0
+var my_location_x: float = -837.2
+var my_location_z: float = -1648.0
+var my_location_spawn_x: float = -837.2
+var my_location_spawn_z: float = -1648.0
 var play_role: String = "raid"    # "raid" or "defend"
 var squad_mode: String = "squad"  # "solo" or "squad"
 
@@ -124,6 +126,8 @@ func load_config() -> void:
 	my_location_id = str(cfg.get_value("profile", "my_location_id", my_location_id))
 	my_location_x = float(cfg.get_value("profile", "my_location_x", my_location_x))
 	my_location_z = float(cfg.get_value("profile", "my_location_z", my_location_z))
+	my_location_spawn_x = float(cfg.get_value("profile", "my_location_spawn_x", my_location_x))
+	my_location_spawn_z = float(cfg.get_value("profile", "my_location_spawn_z", my_location_z))
 	play_role = str(cfg.get_value("profile", "play_role", play_role))
 	squad_mode = str(cfg.get_value("profile", "squad_mode", squad_mode))
 	vps_host = str(cfg.get_value("network", "vps_host", vps_host))
@@ -178,6 +182,8 @@ func save_config() -> void:
 	cfg.set_value("profile", "my_location_id", my_location_id)
 	cfg.set_value("profile", "my_location_x", my_location_x)
 	cfg.set_value("profile", "my_location_z", my_location_z)
+	cfg.set_value("profile", "my_location_spawn_x", my_location_spawn_x)
+	cfg.set_value("profile", "my_location_spawn_z", my_location_spawn_z)
 	cfg.set_value("profile", "play_role", play_role)
 	cfg.set_value("profile", "squad_mode", squad_mode)
 	cfg.set_value("network", "vps_host", vps_host)

@@ -223,8 +223,8 @@ func start_match_spawn(c130_plane: Node3D) -> void:
 	plane_node = c130_plane
 
 	if GameConfig.play_role == "defend":
-		var sx := GameConfig.my_location_x
-		var sz := GameConfig.my_location_z + (22.0 if GameConfig.my_location_id != "custom_pin" else 0.0)
+		var sx := GameConfig.my_location_spawn_x
+		var sz := GameConfig.my_location_spawn_z
 		global_position = SriLankaGeo.ground_spawn(sx, sz, 0.4)
 		state = PlayState.ON_FOOT
 		spawn_shield = 4.0
@@ -254,7 +254,9 @@ func _setup_plane_flight(from_prov: String, to_prov: String) -> void:
 		dir = Vector2(0.2, 1.0)
 	dir = dir.normalized()
 	plane_start = Vector3(fx - dir.x * 220.0, 340.0, fz - dir.y * 220.0)
-	plane_end = Vector3(tx + dir.x * 480.0, 340.0, tz + dir.y * 480.0)
+	# End the transport route inside the selected province. Extending several
+	# hundred metres beyond a coastal seed was dropping players into the sea.
+	plane_end = Vector3(tx, 340.0, tz)
 	plane_t = 0.0
 	plane_duration = clampf(plane_start.distance_to(plane_end) / 150.0, 14.0, 26.0)
 	if state == PlayState.IN_PLANE:
@@ -915,8 +917,8 @@ func _respawn_at_my_location() -> void:
 	hp = 100.0
 	armor = 50.0
 	spawn_shield = 4.0
-	var rx := GameConfig.my_location_x
-	var rz := GameConfig.my_location_z + (22.0 if GameConfig.my_location_id != "custom_pin" else 0.0)
+	var rx := GameConfig.my_location_spawn_x
+	var rz := GameConfig.my_location_spawn_z
 	global_position = SriLankaGeo.ground_spawn(rx, rz, 0.6)
 	state = PlayState.ON_FOOT
 

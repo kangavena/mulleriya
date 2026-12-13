@@ -29,9 +29,13 @@ func _build_real_road_network() -> void:
 		for i in range(route.size() - 1):
 			var a := Vector2(float(route[i]["x"]), float(route[i]["z"]))
 			var b := Vector2(float(route[i + 1]["x"]), float(route[i + 1]["z"]))
+			if a.distance_squared_to(b) < 1.0:
+				continue
 			var d := (b - a).normalized()
 			var n := Vector2(-d.y, d.x) * road_width * 0.5
-			var key := "%d_%d" % [floori((a.x + b.x) * .5 / 200.0), floori((a.y + b.y) * .5 / 200.0)]
+			# Group the national road network into a small number of spatial batches.
+			# 200 m buckets created thousands of WebGL mesh submissions from OSM data.
+			var key := "%d_%d" % [floori((a.x + b.x) * .5 / 800.0), floori((a.y + b.y) * .5 / 800.0)]
 			if not road_chunks.has(key):
 				road_chunks[key] = PackedVector3Array()
 			var verts: PackedVector3Array = road_chunks[key]
@@ -62,7 +66,7 @@ func _build_real_road_network() -> void:
 		road.mesh = chunk_mesh
 		road.material_override = material
 		road.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		road.visibility_range_end = 1800.0
+		road.visibility_range_end = 2200.0
 		add_child(road)
 	_build_lakes_and_rivers()
 
@@ -113,6 +117,9 @@ func _build_chunked_terrain() -> void:
 	var hs: PackedFloat32Array = SriLankaGeo.heights
 	if hs.is_empty():
 		return
+	# Clip terrain geometry and collision to the source coastline. Without this
+	# mask the rectangular height grid looks like one enormous flat mainland.
+	var coast_image: Image = (load("res://assets/data/srilanka_coastline.png") as Texture2D).get_image()
 
 	var shared_mat: ShaderMaterial = null
 	if DisplayServer.get_name() != "headless":
@@ -151,10 +158,12 @@ func _build_chunked_terrain() -> void:
 			var uvs := PackedVector2Array()
 			var cols := PackedColorArray()
 			var norms := PackedVector3Array()
+			var land_vertices := PackedByteArray()
 			verts.resize(cw * cd)
 			uvs.resize(cw * cd)
 			cols.resize(cw * cd)
 			norms.resize(cw * cd)
+			land_vertices.resize(cw * cd)
 
 			for lz in range(cd):
 				var gz := z0 + lz
@@ -166,7 +175,11 @@ func _build_chunked_terrain() -> void:
 					var wx := u * ww - ww * 0.5
 					var h := hs[gz * nx + gx]
 					var idx := lz * cw + lx
-					verts[idx] = Vector3(wx, h, wz)
+					var coast_x := clampi(roundi(u * float(coast_image.get_width() - 1)), 0, coast_image.get_width() - 1)
+					var coast_y := clampi(roundi(v * float(coast_image.get_height() - 1)), 0, coast_image.get_height() - 1)
+					var on_land := coast_image.get_pixel(coast_x, coast_y).r > 0.5
+					land_vertices[idx] = 1 if on_land else 0
+					verts[idx] = Vector3(wx, h if on_land else -24.0, wz)
 					uvs[idx] = Vector2(u, v)
 
 					# Compute exact central-difference normal & sun-baked biome tint!
@@ -189,6 +202,10 @@ func _build_chunked_terrain() -> void:
 					var i10 := i00 + 1
 					var i01 := (lz + 1) * cw + lx
 					var i11 := i01 + 1
+					# Retain a face only when its three corners are land. The resulting
+					# 5 m coastline edge is also used for player collision.
+					if land_vertices[i00] == 0 or land_vertices[i10] == 0 or land_vertices[i01] == 0 or land_vertices[i11] == 0:
+						continue
 					indices[p] = i00
 					indices[p + 1] = i10
 					indices[p + 2] = i11
@@ -266,11 +283,19 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 		if pscene:
 			var inst := pscene.instantiate()
 			inst.name = "LM_" + str(lm["id"])
+			if western:
+				# Preserve actual GPS spacing inside dense Colombo while keeping its
+				# landmark silhouettes recognizable in the compressed island world.
+				inst.scale = Vector3.ONE * (0.34 if model_name == "lotus_tower" else 0.46)
 			inst.position = Vector3(lx, ly - (0.01 if western else 1.2), lz)
 			add_child(inst)
 			if western:
 				SriLankaGeo.register_site(inst)
-			_add_trimesh_colliders(inst)
+			# Decorative landmark GLBs contain high-detail meshes and are costly as
+			# convex triangle colliders in mobile/WebGL. Keep collision on nearby
+			# combat geometry only; landmarks remain fully visible and interactive.
+			if western:
+				_add_trimesh_colliders(inst)
 			_landmark_nodes.append(inst)
 
 		# Tactical sandbags & crates
@@ -323,7 +348,7 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 
 		var lm_id := str(lm["id"])
 		if lm_id == "lotus_tower" and skyline_scene:
-			var site := SriLankaGeo.SKYLINE
+			var site := Vector2(lx - 34.0, lz - 52.0)
 			var sk := skyline_scene.instantiate()
 			sk.position = Vector3(site.x, SriLankaGeo.get_height_at(site.x, site.y), site.y)
 			add_child(sk)
@@ -344,7 +369,6 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 					rk.rotation.y = ang * 1.3
 					rk.scale = Vector3.ONE * (0.95 + float(r_idx) * 0.22)
 					add_child(rk)
-					_add_trimesh_colliders(rk)
 					_landmark_nodes.append(rk)
 
 		# Coastal highway guardrails + warm golden street lamps
@@ -358,7 +382,6 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 					rl.position = Vector3(gx, gy - 0.08, gz)
 					rl.rotation.y = 0.25 if g_idx == 0 else -0.6
 					add_child(rl)
-					_add_trimesh_colliders(rl)
 					_landmark_nodes.append(rl)
 
 
@@ -400,7 +423,10 @@ func _spawn_chunked_foliage() -> void:
 
 	# Partition trees into 6 x 10 spatial grid sectors for aggressive frustum & distance culling!
 	var sectors: Dictionary = {}
-	for t in SriLankaGeo.trees:
+	var quality := clampi(GameConfig.graphics_quality, 0, 3)
+	var stride: int = [4, 2, 1, 1][quality]
+	for tree_index in range(0, SriLankaGeo.trees.size(), stride):
+		var t: Dictionary = SriLankaGeo.trees[tree_index]
 		var tx := float(t["x"])
 		var tz := float(t["z"])
 		var k := str(t.get("k", "tropical_tree"))
@@ -440,9 +466,9 @@ func apply_quality_settings() -> void:
 	var q := clampi(GameConfig.graphics_quality, 0, 3)
 	# Browser and mobile defaults keep the nearest province detailed while
 	# preventing all 43 landmark scenes from rendering at once.
-	var chunk_dists := [520.0, 760.0, 1150.0, 1900.0]
-	var fol_dists := [120.0, 190.0, 300.0, 480.0]
-	var lm_dists := [340.0, 540.0, 850.0, 1400.0]
+	var chunk_dists := [300.0, 500.0, 850.0, 1450.0]
+	var fol_dists := [90.0, 140.0, 230.0, 380.0]
+	var lm_dists := [220.0, 400.0, 700.0, 1200.0]
 
 	for c in _terrain_chunks:
 		if is_instance_valid(c):

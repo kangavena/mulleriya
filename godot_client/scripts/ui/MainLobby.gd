@@ -354,6 +354,8 @@ func _build_lobby_ui() -> void:
 			GameConfig.my_location_id = str(lms[0]["id"])
 			GameConfig.my_location_x = float(lms[0]["x"])
 			GameConfig.my_location_z = float(lms[0]["z"])
+			GameConfig.my_location_spawn_x = float(lms[0].get("spawn_x", lms[0]["x"]))
+			GameConfig.my_location_spawn_z = float(lms[0].get("spawn_z", float(lms[0]["z"]) + 22.0))
 		GameConfig.save_config()
 		_refresh_map_pins()
 	)

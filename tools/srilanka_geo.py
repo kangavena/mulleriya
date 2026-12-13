@@ -225,12 +225,13 @@ PROVINCES = [
 ]
 
 
-def _lm(lid, prov, en, si, ta, lat, lon, model, pad=75.0, outpost=True):
+def _lm(lid, prov, en, si, ta, lat, lon, model, pad=75.0, outpost=True, spawn_offset_z=0.0):
     x, z = latlon_to_xz(lat, lon)
     return {
         "id": lid, "province": prov, "name_en": en, "name_si": si, "name_ta": ta,
         "x": round(x, 1), "z": round(z, 1), "pad_r": pad, "model": model,
         "is_outpost": outpost, "my_loc": True,
+        "spawn_x": round(x, 1), "spawn_z": round(z + spawn_offset_z, 1),
     }
 
 
@@ -256,45 +257,47 @@ LANDMARKS = [
     _lm("yala_base", "dakuna", "Yala Frontier Camp", "යාල කඳවුර", "யால முகாம்", 6.365, 81.460, "yala_frontier_camp", 80.0, True),
 
     # Northern Province (Uthura)
-    _lm("jaffna_fort", "uthura", "Jaffna Dutch Fort", "යාපනය කොටුව", "யாழ்ப்பாணம் கோட்டை", 9.665, 80.015, "jaffna_fort", 90.0, True),
-    _lm("nallur_temple", "uthura", "Nallur Gopuram Plaza", "නල්ලූර් මන්දිරය", "நல்லூர் கோபுரம்", 9.674, 80.058, "nallur_gopuram", 80.0, True),
-    _lm("jaffna_library", "uthura", "Jaffna Library Dome", "යාපනය පුස්තකාලය", "யாழ்ப்பாணம் நூலகம்", 9.662, 80.038, "jaffna_library", 65.0, False),
-    _lm("elephant_pass", "uthura", "Elephant Pass Causeway", "අලිමංකඩ පාලම", "ஆனையிறவு பாலம்", 9.505, 80.415, "bridge_checkpoint", 80.0, True),
-    _lm("mannar_fort", "uthura", "Mannar Island Fort", "මන්නාරම කොටුව", "மன்னார் கோட்டை", 8.980, 79.920, "jaffna_fort", 80.0, True),
-    _lm("vavuniya_tank", "uthura", "Vavuniya Frontier Base", "වවුනියාව කඳවුර", "வவுனியா தளம்", 8.765, 80.495, "wewa_bund", 80.0, True),
+    _lm("jaffna_fort", "uthura", "Jaffna Dutch Fort", "යාපනය කොටුව", "யாழ்ப்பாணம் கோட்டை", 9.665, 80.015, "jaffna_dutch_star_fort", 90.0, True),
+    _lm("nallur_temple", "uthura", "Nallur Gopuram Plaza", "නල්ලූර් මන්දිරය", "நல்லூர் கோபுரம்", 9.674, 80.058, "nallur_kandaswamy_complex", 80.0, True),
+    _lm("jaffna_library", "uthura", "Jaffna Library Dome", "යාපනය පුස්තකාලය", "யாழ்ப்பாணம் நூலகம்", 9.662, 80.038, "jaffna_public_library", 65.0, False),
+    _lm("elephant_pass", "uthura", "Elephant Pass Causeway", "අලිමංකඩ පාලම", "ஆனையிறவு பாலம்", 9.505, 80.415, "elephant_pass_causeway", 80.0, True),
+    _lm("mannar_fort", "uthura", "Mannar Island Fort", "මන්නාරම බලකොටුව", "மன்னார் கோட்டை", 8.980, 79.920, "mannar_star_fort", 80.0, True),
+    _lm("vavuniya_tank", "uthura", "Vavuniya Tank", "වවුනියාව වැව", "வவுனியா குளம்", 8.765, 80.495, "vavuniya_tank_complex", 80.0, True),
 
     # Central Province (Madhyama)
-    _lm("kandy_maligawa", "madhyama", "Kandy Maligawa & Lake", "මහනුවර මාලිගාව", "கண்டி தலதா மாளிகை", 7.293, 80.642, "kandy_maligawa", 95.0, True),
+    # Keep the landmark at the temple; place its home spawn beyond the south
+    # entrance approach so players do not begin inside the precinct walls.
+    _lm("kandy_maligawa", "madhyama", "Kandy Maligawa & Lake", "මහනුවර මාලිගාව", "கண்டி தலதா மாளிகை", 7.293632, 80.641387, "kandy_maligawa", 95.0, True, 44.0),
     _lm("kandy_clock", "madhyama", "Kandy Town Clock", "මහනුවර ඔරලෝසු කණුව", "கண்டி கடிகார கோபுரம்", 7.290, 80.600, "clock_tower_plaza", 70.0, False),
-    _lm("nuwara_eliya_ridge", "madhyama", "Nuwara Eliya Tea Ridge", "නුවරඑළිය තේ කන්ද", "நுவரெலியா தேயிலை மலை", 6.970, 80.785, "tea_factory_tower", 85.0, True),
-    _lm("sigiriya_rock", "madhyama", "Sigiriya Lion Rock", "සීගිරිය පර්වතය", "சிகிரியா சிங்கக் குன்று", 7.890, 80.755, "sigiriya_rock", 90.0, True),
+    _lm("nuwara_eliya_ridge", "madhyama", "Pedro Tea Factory & Estate", "පේදුරු තේ කර්මාන්තශාලාව හා වත්ත", "பேதுரு தேயிலைத் தொழிற்சாலை மற்றும் தோட்டம்", 6.96996, 80.79562, "tea_factory_tower", 85.0, True),
+    _lm("sigiriya_rock", "madhyama", "Sigiriya Lion Rock", "සීගිරිය පර්වතය", "சிகிரியா சிங்கக் குன்று", 7.95694, 80.75972, "sigiriya_rock", 110.0, True),
 
     # North Western Province (Wayamba)
-    _lm("athugala_rock", "wayamba", "Athugala Elephant Rock", "ඇතුගල පර්වතය", "அத்துகல யானைக் குன்று", 7.486, 80.375, "athugala_monolith", 85.0, True),
-    _lm("kurunegala_clock", "wayamba", "Kurunegala Tower", "කුරුණෑගල නගරය", "குருநாகல் நகரம்", 7.485, 80.340, "clock_tower_plaza", 75.0, True),
-    _lm("puttalam_wind", "wayamba", "Kalpitiya & Puttalam Wind", "පුත්තලම සුළං බලාගාරය", "புத்தளம் காற்றாலை", 8.035, 79.845, "wind_turbine_farm", 90.0, True),
+    _lm("athugala_rock", "wayamba", "Athugala Elephant Rock", "ඇතුගල පර්වතය", "அத்துகல யானைக் குன்று", 7.486, 80.375, "athugala_elephant_rock", 85.0, True),
+    _lm("kurunegala_clock", "wayamba", "Kurunegala Tower", "කුරුණෑගල නගරය", "குருநாகல் நகரம்", 7.485, 80.340, "kurunegala_war_memorial_tower", 75.0, True),
+    _lm("puttalam_wind", "wayamba", "Kalpitiya & Puttalam Wind", "පුත්තලම සුළං බලාගාරය", "புத்தளம் காற்றாலை", 8.035, 79.845, "kalpitiya_wind_farm", 90.0, True),
 
     # North Central Province (Uthuru Mada)
-    _lm("ruwanwelisaya", "uthuru_mada", "Anuradhapura Great Stupa", "රුවන්වැලිසෑය චතුරශ්‍රය", "ருவான்வெலிசாயா", 8.350, 80.396, "stupa_complex", 100.0, True),
-    _lm("tissa_wewa", "uthuru_mada", "Tissa Wewa Bund", "තිසා වැව් බැම්ම", "திச வாவி", 8.338, 80.352, "wewa_bund", 80.0, True),
-    _lm("polonnaruwa_ruins", "uthuru_mada", "Polonnaruwa Citadel", "පොළොන්නරුව බලකොටුව", "பொலன்னறுவை கோட்டை", 7.940, 81.000, "ancient_citadel", 90.0, True),
+    _lm("ruwanwelisaya", "uthuru_mada", "Anuradhapura Great Stupa", "රුවන්වැලිසෑය චතුරශ්‍රය", "ருவான்வெலிசாயா", 8.350, 80.396, "ruwanwelisaya_great_stupa", 100.0, True),
+    _lm("tissa_wewa", "uthuru_mada", "Tissa Wewa Bund", "තිසා වැව් බැම්ම", "திச வாவி", 8.338, 80.352, "tissa_wewa_complex", 80.0, True),
+    _lm("polonnaruwa_ruins", "uthuru_mada", "Polonnaruwa Citadel", "පොළොන්නරුව බලකොටුව", "பொலன்னறுவை கோட்டை", 7.940, 81.000, "polonnaruwa_royal_citadel", 90.0, True),
 
     # Eastern Province (Nagenahira)
-    _lm("fort_frederick", "nagenahira", "Trinco Fort Frederick", "ත්‍රිකුණාමලය කොටුව", "திருகோணமலை கோட்டை", 8.582, 81.205, "galle_fort_bastion", 85.0, True),
-    _lm("trinco_tanks", "nagenahira", "Trinco Oil Tank Farm", "තෙල් ටැංකි සංකීර්ණය", "எண்ணெய் தாங்கி தளம்", 8.568, 81.155, "oil_tank_farm", 90.0, True),
-    _lm("batticaloa_bridge", "nagenahira", "Batticaloa Lagoon Bridge", "මඩකලපුව පාලම", "மட்டக்களப்பு பாலம்", 7.715, 81.685, "bridge_checkpoint", 85.0, True),
-    _lm("arugam_bay", "nagenahira", "Arugam Bay Outpost", "ආරුගම්බේ කඳවුර", "அறுகம் பே தளம்", 6.845, 81.790, "galle_face_promenade", 75.0, True),
+    _lm("fort_frederick", "nagenahira", "Trinco Fort Frederick", "ත්‍රිකුණාමලය කොටුව", "திருகோணமலை கோட்டை", 8.57894, 81.24276, "fort_frederick", 85.0, True),
+    _lm("trinco_tanks", "nagenahira", "Trinco Oil Tank Farm", "තෙල් ටැංකි සංකීර්ණය", "எண்ணெய் தளம்", 8.5360, 81.1830, "oil_tank_farm", 90.0, True),
+    _lm("batticaloa_bridge", "nagenahira", "Batticaloa Lagoon Bridge", "මඩකලපුව පාලම", "மட்டக்களப்பு பாலம்", 7.719444, 81.706944, "kallady_lady_manning_bridge", 85.0, True),
+    _lm("arugam_bay", "nagenahira", "Arugam Bay Outpost", "ආරුගම්බේ කඳවුර", "அறுகம் பே தளம்", 6.8404, 81.8368, "arugam_bay_scene", 75.0, True),
 
     # Uva Province
-    _lm("nine_arch", "uva", "Ella Nine Arch Viaduct", "ආරුක්කු නවය පාලම", "ஒன்பது வளைவு பாலம்", 6.876, 81.060, "nine_arch_bridge", 85.0, True),
+    _lm("nine_arch", "uva", "Ella Nine Arch Viaduct", "ආරුක්කු නවය පාලම", "ஒன்பது வளைவு பாலம்", 6.876, 81.060, "nine_arch_bridge", 85.0, True, 48.0),
     _lm("badulla_clock", "uva", "Badulla Town Clock", "බදුල්ල නගරය", "பதுளை நகரம்", 6.989, 81.055, "clock_tower_plaza", 80.0, True),
     _lm("dunhinda_falls", "uva", "Dunhinda Waterfall Gorge", "දුන්හිඳ දියඇල්ල", "துன்ஹிந்த நீர்வீழ்ச்சி", 7.018, 81.062, "waterfall_outpost", 75.0, True),
-    _lm("kataragama_shrine", "uva", "Kataragama Sacred City", "කතරගම පූජා නගරය", "கதிர்காமம்", 6.422, 81.335, "stupa_complex", 80.0, True),
+    _lm("kataragama_shrine", "uva", "Kataragama Sacred City", "කතරගම පූජා නගරය", "கதிர்காமம்", 6.422, 81.335, "kataragama_sacred_city", 80.0, True),
 
     # Sabaragamuwa Province
-    _lm("ratnapura_clock", "sabaragamuwa", "Ratnapura Clock Tower", "රත්නපුර ඔරලෝසු කණුව", "இரத்தினபுரி கடிகார கோபுரம்", 6.682, 80.399, "ratnapura_clock_tower", 90.0, True),
-    _lm("gem_pits", "sabaragamuwa", "Ratnapura Gem Pits", "රත්නපුර මැණික් පතල්", "இரத்தினபுரி இரத்தின குழிகள்", 6.665, 80.435, "gem_pit_camp", 85.0, True),
-    _lm("sinharaja_gate", "sabaragamuwa", "Sinharaja Canopy Base", "සිංහරාජ කඳවුර", "சிங்கராஜா முகாம்", 6.415, 80.420, "jungle_watchtower", 85.0, True),
+    _lm("ratnapura_clock", "sabaragamuwa", "Ratnapura Clock Tower", "රත්නපුර ඔරලෝසු කණුව", "இரத்தினபுரி கடிகார கோபுரம்", 6.682, 80.399, "ratnapura_memorial_clock", 90.0, True),
+    _lm("gem_pits", "sabaragamuwa", "Ratnapura Gem Pits", "රත්නපුර මැණික් පතල්", "இரத்தினபுரி இரத்தின குழிகள்", 6.665, 80.435, "ratnapura_gem_mine", 85.0, True),
+    _lm("sinharaja_gate", "sabaragamuwa", "Sinharaja Canopy Base", "සිංහරාජ කඳවුර", "சிங்கராஜா முகாம்", 6.415, 80.420, "sinharaja_kudawa_gate", 85.0, True),
 ]
 
 # On-land Sri Lankan Highway Network (routed cleanly via Elephant Pass, Dambulla, Kandy, Ratnapura, Ella, etc.)
@@ -304,17 +307,17 @@ HIGHWAYS = [
     # A1 Colombo - Kandy Highway
     [pt(6.935, 79.855), pt(6.952, 79.935), pt(7.160, 80.190), pt(7.290, 80.600), pt(7.293, 80.642)],
     # A9 Kandy - Dambulla - Anuradhapura - Vavuniya - Elephant Pass - Jaffna
-    [pt(7.293, 80.642), pt(7.650, 80.640), pt(7.890, 80.755), pt(8.180, 80.540), pt(8.350, 80.396), pt(8.765, 80.495), pt(9.250, 80.440), pt(9.505, 80.415), pt(9.665, 80.015), pt(9.674, 80.058)],
+    [pt(7.293, 80.642), pt(7.650, 80.640), pt(7.95694, 80.75972), pt(8.180, 80.540), pt(8.350, 80.396), pt(8.765, 80.495), pt(9.250, 80.440), pt(9.505, 80.415), pt(9.665, 80.015), pt(9.674, 80.058)],
     # A4 High-Level Road: Colombo -> Independence Sq -> Ratnapura -> Ella -> Badulla -> Batticaloa
     [pt(6.915, 79.895), pt(6.903, 79.920), pt(6.780, 80.160), pt(6.682, 80.399), pt(6.665, 80.680), pt(6.876, 81.060), pt(6.989, 81.055), pt(7.350, 81.350), pt(7.715, 81.685)],
     # West-North Highway: Negombo -> Chilaw -> Puttalam -> Anuradhapura & Kurunegala Link
     [pt(7.180, 79.885), pt(7.575, 79.815), pt(8.035, 79.845), pt(8.220, 80.150), pt(8.350, 80.396)],
     [pt(7.160, 80.190), pt(7.485, 80.340), pt(7.920, 80.380), pt(8.350, 80.396)],
     # Polonnaruwa - Trincomalee & Batticaloa Links
-    [pt(7.890, 80.755), pt(7.940, 81.000), pt(8.320, 81.100), pt(8.568, 81.155), pt(8.582, 81.205)],
+    [pt(7.860, 80.650), pt(7.940, 81.000), pt(8.320, 81.100), pt(8.568, 81.155), pt(8.582, 81.205)],
     [pt(7.940, 81.000), pt(7.820, 81.360), pt(7.715, 81.685)],
     # Highland Link: Kandy -> Nuwara Eliya -> Ella & Southern Link: Hambantota -> Kataragama
-    [pt(7.293, 80.642), pt(6.970, 80.785), pt(6.876, 81.060)],
+    [pt(7.293, 80.642), pt(6.96996, 80.79562), pt(6.876, 81.060)],
     [pt(6.135, 81.120), pt(6.422, 81.335)],
     # Mannar Causeway Road
     [pt(8.765, 80.495), pt(8.880, 80.180), pt(8.980, 79.920)],
@@ -408,12 +411,27 @@ def generate_all(out_dir: str):
     coast_raw = [latlon_to_xz(lat, lon) for lat, lon in MAIN_COAST_LATLON]
     coast_xz = chaikin_subdivide(coast_raw, iterations=1)
 
-    NX, NZ = 241, 401
+    # 5 m horizontal sampling avoids flattening Colombo and other dense areas
+    # where GPS landmarks are only tens of metres apart.
+    NX, NZ = 481, 801
     xs = np.linspace(-WORLD_W * 0.5, WORLD_W * 0.5, NX, dtype=np.float32)
     zs = np.linspace(-WORLD_H * 0.5, WORLD_H * 0.5, NZ, dtype=np.float32)
-    sd, gx, gz = signed_distance_polygon_grid(xs, zs, coast_xz)
+    gx, gz = np.meshgrid(xs, zs)
+    coastline_file = os.path.join(out_dir, "srilanka_coastline.png")
+    has_external_coastline = os.path.exists(coastline_file)
+    if has_external_coastline:
+        coast_high = np.asarray(Image.open(coastline_file).convert("L"), dtype=np.uint8) > 0
+        dx = WORLD_W / max(1, coast_high.shape[1] - 1)
+        dz = WORLD_H / max(1, coast_high.shape[0] - 1)
+        sd_high = (distance_transform_edt(coast_high) - distance_transform_edt(~coast_high)) * (dx + dz) * 0.5
+        cy = np.linspace(0, coast_high.shape[0] - 1, NZ, dtype=np.float32)
+        cx = np.linspace(0, coast_high.shape[1] - 1, NX, dtype=np.float32)
+        cgy, cgx = np.meshgrid(cy, cx, indexing="ij")
+        sd = map_coordinates(sd_high.astype(np.float32), [cgy, cgx], order=1, mode="nearest")
+    else:
+        sd, _, _ = signed_distance_polygon_grid(xs, zs, coast_xz)
     noise = fbm_noise(gx, gz, seed=2026)
-    sd_org = sd + noise * 11.0
+    sd_org = sd if has_external_coastline else sd + noise * 11.0
 
     land_mask = np.clip((sd_org + 6.0) / 32.0, 0.0, 1.0)
     sea_depth = np.where(sd_org < 0.0, np.maximum(-18.0, sd_org * 0.25), 0.0)
@@ -427,11 +445,22 @@ def generate_all(out_dir: str):
         (latlon_to_xz(6.87, 81.05)[0], latlon_to_xz(6.87, 81.05)[1], 185.0, 70.0),   # Ella Highlands
         (latlon_to_xz(6.42, 80.42)[0], latlon_to_xz(6.42, 80.42)[1], 175.0, 28.0),   # Sinharaja
         (latlon_to_xz(7.48, 80.38)[0], latlon_to_xz(7.48, 80.38)[1], 58.0, 24.0),    # Athugala
-        (latlon_to_xz(7.89, 80.75)[0], latlon_to_xz(7.89, 80.75)[1], 52.0, 26.0),    # Sigiriya
+        (latlon_to_xz(7.95694, 80.75972)[0], latlon_to_xz(7.95694, 80.75972)[1], 52.0, 26.0),  # Sigiriya
     ]
     for px, pz, rad, ph in peaks:
         d2 = (gx - px) ** 2 + (gz - pz) ** 2
         base_h += ph * np.exp(-d2 / (2.0 * rad * rad)) * land_mask
+
+    # SRTM 1 arc-second elevations replace synthetic relief when the public
+    # elevation sample is present. A 0.1 vertical scale retains playable relief
+    # in the compressed island world while preserving the real terrain profile.
+    srtm_file = os.path.join(out_dir, "srilanka_srtm_heightmap.bin")
+    if os.path.exists(srtm_file):
+        dem = np.fromfile(srtm_file, dtype="<f4")
+        if dem.size == NX * NZ:
+            dem = dem.reshape(NZ, NX)
+            dem_land = np.clip(sd / 18.0, 0.0, 1.0)
+            base_h = np.where(dem_land > 0.45, 5.0 + dem * 0.1, base_h)
 
     interior = np.clip(sd_org / 95.0, 0.0, 1.0)
     base_h += interior * (noise * 4.0)
@@ -458,8 +487,10 @@ def generate_all(out_dir: str):
     mxs = np.linspace(-WORLD_W * 0.5, WORLD_W * 0.5, MX, dtype=np.float32)
     mzs = np.linspace(-WORLD_H * 0.5, WORLD_H * 0.5, MZ, dtype=np.float32)
     msd, mgx, mgz = signed_distance_polygon_grid(mxs, mzs, coast_xz)
+    if has_external_coastline:
+        msd = sd_high.astype(np.float32)
     mnoise = fbm_noise(mgx, mgz, seed=2026)
-    msd_org = msd + mnoise * 11.0
+    msd_org = msd if has_external_coastline else msd + mnoise * 11.0
 
     iy = (mzs[:, None] + WORLD_H * 0.5) / WORLD_H * (NZ - 1)
     ix = (mxs[None, :] + WORLD_W * 0.5) / WORLD_W * (NX - 1)
@@ -467,7 +498,12 @@ def generate_all(out_dir: str):
     mh = map_coordinates(height_f32, coords, order=1, mode="nearest")
     mh_smooth = gaussian_filter(mh, sigma=3.5)
 
-    mroad_dist = dist_to_segments_grid(mgx, mgz, HIGHWAYS)
+    road_mask_file = os.path.join(out_dir, "srilanka_osm_roads_mask.png")
+    if os.path.exists(road_mask_file):
+        road_mask = np.asarray(Image.open(road_mask_file).convert("L"), dtype=np.uint8) > 0
+        mroad_dist = distance_transform_edt(~road_mask, sampling=(WORLD_H / (MZ - 1), WORLD_W / (MX - 1))).astype(np.float32)
+    else:
+        mroad_dist = dist_to_segments_grid(mgx, mgz, HIGHWAYS)
     mriver_dist = dist_to_segments_grid(mgx, mgz, RIVERS)
 
     splat = np.zeros((MZ, MX, 4), dtype=np.uint8)
@@ -484,7 +520,7 @@ def generate_all(out_dir: str):
         ld = np.sqrt((mgx - lm["x"]) ** 2 + (mgz - lm["z"]) ** 2)
         urban_w = np.maximum(urban_w, np.clip(1.0 - (ld - lm["pad_r"] * 0.35) / 22.0, 0.0, 1.0))
 
-    road_w = np.clip(1.0 - (mroad_dist - 4.5) / 3.5, 0.0, 1.0) * (msd_org > 3.0)
+    road_w = np.clip(1.0 - mroad_dist / 3.5, 0.0, 1.0) * (msd_org > 3.0)
     asphalt_w = np.maximum(road_w, urban_w * 0.65)
     forest_w = np.clip(0.55 + mnoise * 0.6 + (mh_smooth - 14.0) / 35.0, 0.0, 1.0) * (msd_org > 16.0) * (1.0 - sand_w * 0.55)
 
@@ -536,30 +572,32 @@ def generate_all(out_dir: str):
     urban_px = (urban_w > 0.48) & land
     minimap_rgb[urban_px] = [156, 162, 170]
 
-    # Airtight 9-province assignment (no floating-point border slivers)
-    prov_id_map = np.full((MZ, MX), -1, dtype=np.int16)
-    flat_x = (mgx + mnoise * 14.0).ravel()
-    flat_z = (mgz + fbm_noise(mgx + 111.0, mgz - 77.0, seed=313) * 14.0).ravel()
-    for p_idx, p in enumerate(PROVINCES):
-        poly = [latlon_to_xz(lat, lon) for lat, lon in p["poly_latlon"]]
-        n = len(poly)
-        inside = np.zeros(len(flat_x), dtype=bool)
-        j = n - 1
-        for i in range(n):
-            xi, zi = poly[i]
-            xj, zj = poly[j]
-            cond = (zi > flat_z) != (zj > flat_z)
-            x_int = (xj - xi) * (flat_z - zi) / (zj - zi + 1e-12) + xi
-            inside ^= cond & (flat_x < x_int)
-            j = i
-        mask2d = inside.reshape(MZ, MX) & land
-        prov_id_map[mask2d] = p_idx
-
-    # Fill any 1px seam cleanly via nearest assigned province neighbor (never via distant centroids!)
-    unassigned = land & (prov_id_map < 0)
-    if np.any(unassigned):
-        _, nearest_idx = distance_transform_edt(prov_id_map < 0, return_indices=True)
-        prov_id_map[unassigned] = prov_id_map[nearest_idx[0][unassigned], nearest_idx[1][unassigned]]
+    # Prefer the externally sourced, actual ADM1 boundary raster over the old
+    # hand-drawn polygons. The raster stores province indices 1..9 and sea as 0.
+    boundary_path = os.path.join(out_dir, "srilanka_province_boundary.png")
+    if os.path.exists(boundary_path):
+        boundary = np.asarray(Image.open(boundary_path).convert("L"), dtype=np.float32)
+        by = np.linspace(0, boundary.shape[0] - 1, MZ, dtype=np.float32)
+        bx = np.linspace(0, boundary.shape[1] - 1, MX, dtype=np.float32)
+        bgy, bgx = np.meshgrid(by, bx, indexing="ij")
+        prov_id_map = map_coordinates(boundary, [bgy, bgx], order=0, mode="nearest").astype(np.int16) - 1
+        prov_id_map[prov_id_map < 0] = -1
+        prov_id_map[~land] = -1
+    else:
+        # Fallback keeps offline regeneration possible when boundary source is absent.
+        prov_id_map = np.full((MZ, MX), -1, dtype=np.int16)
+        flat_x = (mgx + mnoise * 14.0).ravel()
+        flat_z = (mgz + fbm_noise(mgx + 111.0, mgz - 77.0, seed=313) * 14.0).ravel()
+        for p_idx, p in enumerate(PROVINCES):
+            poly = [latlon_to_xz(lat, lon) for lat, lon in p["poly_latlon"]]
+            inside = np.zeros(len(flat_x), dtype=bool)
+            j = len(poly) - 1
+            for i in range(len(poly)):
+                xi, zi = poly[i]; xj, zj = poly[j]
+                cond = (zi > flat_z) != (zj > flat_z)
+                x_int = (xj - xi) * (flat_z - zi) / (zj - zi + 1e-12) + xi
+                inside ^= cond & (flat_x < x_int); j = i
+            prov_id_map[inside.reshape(MZ, MX) & land] = p_idx
 
     border = np.zeros((MZ, MX), dtype=bool)
     border[:-1, :] |= (prov_id_map[:-1, :] != prov_id_map[1:, :]) & land[:-1, :] & land[1:, :]
