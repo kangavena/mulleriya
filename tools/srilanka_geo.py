@@ -500,6 +500,12 @@ def generate_all(out_dir: str):
         w = w * w * (3.0 - 2.0 * w)
         base_h = base_h * (1.0 - w) + target_h * w
 
+    # Landmark pads must not raise the ocean. Blend beaches into a continuous
+    # submerged seabed so rendering and physics share the same shoreline.
+    beach_blend = np.clip(sd / 18.0, 0.0, 1.0)
+    beach_blend = beach_blend * beach_blend * (3.0 - 2.0 * beach_blend)
+    base_h = np.where(sd > 0, 0.25 + (np.maximum(base_h, 0.25) - 0.25) * beach_blend,
+                      0.25 + np.maximum(-18.25, sd * 0.3))
     height_f32 = base_h.astype(np.float32)
     with open(os.path.join(out_dir, "srilanka_heightmap.bin"), "wb") as f:
         f.write(struct.pack("<IIff", NX, NZ, WORLD_W, WORLD_H))

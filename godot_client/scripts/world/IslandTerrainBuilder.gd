@@ -507,9 +507,7 @@ func _build_chunked_terrain() -> void:
 	var hs: PackedFloat32Array = SriLankaGeo.heights
 	if hs.is_empty():
 		return
-	# Clip terrain geometry and collision to the source coastline. Without this
-	# mask the rectangular height grid looks like one enormous flat mainland.
-	var coast_image: Image = (load("res://assets/data/srilanka_coastline.png") as Texture2D).get_image()
+	# Render the continuous heightfield, including its submerged shore.
 
 	var shared_mat: ShaderMaterial = null
 	if DisplayServer.get_name() != "headless":
@@ -548,12 +546,10 @@ func _build_chunked_terrain() -> void:
 			var uvs := PackedVector2Array()
 			var cols := PackedColorArray()
 			var norms := PackedVector3Array()
-			var land_vertices := PackedByteArray()
 			verts.resize(cw * cd)
 			uvs.resize(cw * cd)
 			cols.resize(cw * cd)
 			norms.resize(cw * cd)
-			land_vertices.resize(cw * cd)
 
 			for lz in range(cd):
 				var gz := z0 + lz
@@ -565,11 +561,7 @@ func _build_chunked_terrain() -> void:
 					var wx := u * ww - ww * 0.5
 					var h := hs[gz * nx + gx]
 					var idx := lz * cw + lx
-					var coast_x := clampi(roundi(u * float(coast_image.get_width() - 1)), 0, coast_image.get_width() - 1)
-					var coast_y := clampi(roundi(v * float(coast_image.get_height() - 1)), 0, coast_image.get_height() - 1)
-					var on_land := coast_image.get_pixel(coast_x, coast_y).r > 0.5
-					land_vertices[idx] = 1 if on_land else 0
-					verts[idx] = Vector3(wx, h if on_land else -24.0, wz)
+					verts[idx] = Vector3(wx, h, wz)
 					uvs[idx] = Vector2(u, v)
 
 					# Compute exact central-difference normal & sun-baked biome tint!
@@ -592,10 +584,7 @@ func _build_chunked_terrain() -> void:
 					var i10 := i00 + 1
 					var i01 := (lz + 1) * cw + lx
 					var i11 := i01 + 1
-					# Retain a face only when its three corners are land. The resulting
-					# 5 m coastline edge is also used for player collision.
-					if land_vertices[i00] == 0 or land_vertices[i10] == 0 or land_vertices[i01] == 0 or land_vertices[i11] == 0:
-						continue
+					# Include shore and seabed faces to close coastline holes.
 					indices[p] = i00
 					indices[p + 1] = i10
 					indices[p + 2] = i11
@@ -749,8 +738,11 @@ func _spawn_landmarks_outposts_and_loot() -> void:
 
 		var lm_id := str(lm["id"])
 		if lm_id == "lotus_tower" and skyline_scene:
-			var site := Vector2(lx - 34.0, lz - 52.0)
+			var site := _find_skyline_site(Vector2(lx, lz))
+			if not is_finite(site.x):
+				continue
 			var sk := skyline_scene.instantiate()
+			sk.scale = Vector3.ONE * 0.46
 			sk.position = Vector3(site.x, SriLankaGeo.get_height_at(site.x, site.y), site.y)
 			add_child(sk)
 			SriLankaGeo.register_site(sk)
@@ -899,3 +891,26 @@ func _find_first_mesh_instance(node: Node) -> MeshInstance3D:
 		if found:
 			return found
 	return null
+
+
+func _find_skyline_site(anchor: Vector2) -> Vector2:
+	# Decorative skyline needs its entire footprint on dry, near-level land.
+	for radius in [24.0, 40.0, 64.0, 88.0]:
+		for step in range(24):
+			var angle := TAU * float(step) / 24.0
+			var site := anchor + Vector2(cos(angle), sin(angle)) * radius
+			var low := INF
+			var high := -INF
+			var valid := true
+			for dx in range(-16, 17, 4):
+				for dz in range(-8, 9, 4):
+					var x := site.x + dx
+					var z := site.y + dz
+					if not SriLankaGeo._is_land_at(x, z):
+						valid = false
+					var h := SriLankaGeo.get_height_at(x, z)
+					low = minf(low, h)
+					high = maxf(high, h)
+			if valid and low > 2.0 and high - low < 0.6:
+				return site
+	return Vector2(INF, INF)
