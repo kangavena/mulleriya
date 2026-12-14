@@ -225,7 +225,7 @@ func start_match_spawn(c130_plane: Node3D) -> void:
 	if GameConfig.play_role == "defend":
 		var sx := GameConfig.my_location_spawn_x
 		var sz := GameConfig.my_location_spawn_z
-		global_position = SriLankaGeo.ground_spawn(sx, sz, 0.4)
+		global_position = _find_clear_ground_spawn(sx, sz)
 		state = PlayState.ON_FOOT
 		spawn_shield = 4.0
 		if plane_node:
@@ -240,6 +240,59 @@ func start_match_spawn(c130_plane: Node3D) -> void:
 			plane_node.visible = true
 			global_position = plane_start
 		AudioManager.set_loop_sound("plane_engine", 0.55)
+
+
+func _find_clear_ground_spawn(x: float, z: float) -> Vector3:
+	var fallback := SriLankaGeo.ground_spawn(x, z, 0.02)
+	var space := get_world_3d().direct_space_state
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.42
+	capsule.height = 1.78
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = capsule
+	query.collision_mask = 1 | 4
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+	for radius in [0.0, 3.0, 6.0, 9.0, 12.0, 16.0, 24.0, 32.0]:
+		var directions := 1 if radius == 0.0 else 24
+		for step in range(directions):
+			var angle := TAU * float(step) / float(directions)
+			var candidate := SriLankaGeo.ground_spawn(x + cos(angle) * radius, z + sin(angle) * radius, 0.02)
+			query.transform = Transform3D(Basis.IDENTITY, candidate + Vector3(0, 0.90, 0))
+			var hits := space.intersect_shape(query, 1)
+			# A capsule entirely inside a hollow triangle shell misses its walls.
+			var roof := PhysicsRayQueryParameters3D.create(candidate + Vector3.UP * 16.0, candidate + Vector3.UP * 0.1, 1)
+			if hits.is_empty() and space.intersect_ray(roof).is_empty():
+				var ray_origin := candidate + Vector3(0.45, 1.58, 0.0)
+				var best_yaw := cam_yaw
+				var best_camera_clearance := 0.0
+				for yaw_step in range(16):
+					var candidate_yaw := TAU * float(yaw_step) / 16.0
+					var camera_direction := Basis.from_euler(Vector3(cam_pitch, candidate_yaw, 0)) * Vector3.BACK
+					var ray := PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + camera_direction * 4.2, 1)
+					var ray_hit := space.intersect_ray(ray)
+					var clearance := 4.2 if ray_hit.is_empty() else ray_origin.distance_to(ray_hit["position"])
+					if clearance > best_camera_clearance:
+						best_camera_clearance = clearance
+						best_yaw = candidate_yaw
+				if best_camera_clearance >= 2.5:
+					cam_yaw = best_yaw
+					return candidate
+	# If the saved pin has no nearby clear camera lane, use the province spawn.
+	# The province seed is deliberately kept away from dense building clusters.
+	var province := GameConfig.home_province
+	var info := SriLankaGeo.get_province_info(province)
+	var seed_x := float(info.get("seed_x", x))
+	var seed_z := float(info.get("seed_z", z))
+	for radius in [24.0, 40.0, 64.0, 96.0, 128.0, 180.0, 240.0]:
+		for step in range(32):
+			var angle := TAU * float(step) / 32.0
+			var candidate := SriLankaGeo.ground_spawn(seed_x + cos(angle) * radius, seed_z + sin(angle) * radius, 0.02)
+			query.transform = Transform3D(Basis.IDENTITY, candidate + Vector3.UP * 0.90)
+			if space.intersect_shape(query, 1).is_empty():
+				cam_yaw = atan2(-cos(angle), -sin(angle))
+				return candidate
+	return fallback
 
 
 func _setup_plane_flight(from_prov: String, to_prov: String) -> void:
@@ -320,9 +373,10 @@ func _physics_process(delta: float) -> void:
 	if GameConfig.gyro_mode == 2 or (GameConfig.gyro_mode == 1 and is_ads):
 		var gyro := Input.get_gyroscope()
 		if gyro.length() > 0.002:
-			cam_yaw += gyro.y * delta * 1.35
+			var gyro_scale := GameConfig.sens_general / 100.0 if not is_ads else (GameConfig.sens_awm_scope if active_weapon == 2 else GameConfig.sens_red_dot) / 100.0
+			cam_yaw += gyro.y * delta * 1.35 * gyro_scale
 			var y_sign := -1.0 if GameConfig.invert_y else 1.0
-			cam_pitch = clampf(cam_pitch + gyro.x * delta * 1.15 * y_sign, -1.25, 1.15)
+			cam_pitch = clampf(cam_pitch + gyro.x * delta * 1.15 * y_sign * gyro_scale, -1.25, 1.15)
 
 	# Update C-130 plane
 	if plane_node and plane_node.visible:

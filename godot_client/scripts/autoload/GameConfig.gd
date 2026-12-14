@@ -259,6 +259,19 @@ func reset_account_data() -> void:
 
 
 func apply_runtime_settings() -> void:
+	sens_general = clampf(sens_general, 10.0, 200.0)
+	sens_red_dot = clampf(sens_red_dot, 10.0, 200.0)
+	sens_awm_scope = clampf(sens_awm_scope, 10.0, 200.0)
+	sens_free_look = clampf(sens_free_look, 10.0, 200.0)
+	gyro_mode = clampi(gyro_mode, 0, 2)
+	control_preset = clampi(control_preset, 0, 1)
+	vehicle_ctrl_mode = clampi(vehicle_ctrl_mode, 0, 1)
+	left_fire_mode = clampi(left_fire_mode, 0, 2)
+	aim_assist_mode = clampi(aim_assist_mode, 0, 2)
+	fps_limit = 60 if fps_limit >= 60 else 30
+	graphics_quality = clampi(graphics_quality, 0, 3)
+	render_scale = clampf(render_scale, 0.65, 1.0)
+	save_config()
 	if DisplayServer.get_name() == "headless":
 		return
 	Engine.max_fps = fps_limit

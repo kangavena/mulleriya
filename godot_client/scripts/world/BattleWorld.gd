@@ -42,8 +42,10 @@ func _setup_environment() -> void:
 	var env_node := WorldEnvironment.new()
 	var env := Environment.new()
 	var sky := Sky.new()
-	var sky_mat := PanoramaSkyMaterial.new()
-	sky_mat.panorama = load("res://assets/textures/sunset_skybox.png")
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color("#76b8e3")
+	sky_mat.sky_horizon_color = Color("#d2e7ef")
+	sky_mat.ground_horizon_color = Color("#d2e7ef")
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.background_mode = Environment.BG_SKY
@@ -54,15 +56,15 @@ func _setup_environment() -> void:
 	env.glow_intensity = 0.25
 	env.glow_bloom = 0.08
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.84, 0.52, 0.28)
+	env.fog_light_color = Color(0.72, 0.84, 0.91)
 	env.fog_density = 0.00046
 	env_node.environment = env
 	add_child(env_node)
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "TropicalSun"
-	sun.rotation_degrees = Vector3(-15.0, -105.0, 0.0)
-	sun.light_color = Color(1.0, 0.75, 0.44)
+	sun.rotation_degrees = Vector3(-48.0, -105.0, 0.0)
+	sun.light_color = Color(1.0, 0.97, 0.91)
 	sun.light_energy = 1.15
 	sun.shadow_enabled = GameConfig.shadows_enabled
 	sun.directional_shadow_max_distance = 130.0
@@ -126,6 +128,9 @@ func _spawn_local_player_and_hud() -> void:
 	local_player.set_script(pscript)
 	local_player.name = "LocalPlayer"
 	add_child(local_player)
+	# Let newly-created terrain/building shapes enter the physics space before
+	# resolving a custom defend spawn against nearby buildings.
+	await get_tree().physics_frame
 	local_player.start_match_spawn(c130_plane)
 
 	var hud_script := load("res://scripts/ui/GameHUD.gd")

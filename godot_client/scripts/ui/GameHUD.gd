@@ -784,7 +784,7 @@ func _input(event: InputEvent) -> void:
 
 	elif event is InputEventScreenDrag:
 		if event.index == _fire_touch_idx:
-			player.add_look_delta(event.relative.x * 1.4, event.relative.y * 1.4)
+			player.add_look_delta(event.relative.x, event.relative.y)
 		elif event.index == _joy_touch_idx:
 			var delta_v: Vector2 = (event.position - _joy_origin) / 52.0
 			if delta_v.length() > 1.0:
@@ -792,7 +792,7 @@ func _input(event: InputEvent) -> void:
 			player.touch_move = delta_v
 			_joy_knob.position = Vector2(42, 42) + delta_v * 34.0
 		elif event.index == _look_touch_idx:
-			player.add_look_delta(event.relative.x * 1.4, event.relative.y * 1.4)
+			player.add_look_delta(event.relative.x, event.relative.y)
 
 	elif event is InputEventMouseMotion and _mouse_captured:
 		player.add_look_delta(event.relative.x, event.relative.y)

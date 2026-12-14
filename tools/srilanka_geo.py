@@ -327,12 +327,12 @@ HIGHWAYS = [
     # A9 Kandy - Dambulla - Anuradhapura - Vavuniya - Elephant Pass - Jaffna
     [pt(7.293, 80.642), pt(7.650, 80.640), pt(7.95694, 80.75972), pt(8.180, 80.540), pt(8.350, 80.396), pt(8.765, 80.495), pt(9.250, 80.440), pt(9.505, 80.415), pt(9.665, 80.015), pt(9.674, 80.058)],
     # A4 High-Level Road: Colombo -> Independence Sq -> Ratnapura -> Ella -> Badulla -> Batticaloa
-    [pt(6.915, 79.895), pt(6.903, 79.920), pt(6.780, 80.160), pt(6.682, 80.399), pt(6.665, 80.680), pt(6.876, 81.060), pt(6.989, 81.055), pt(7.350, 81.350), pt(7.715, 81.685)],
+    [pt(6.935, 79.855), pt(6.915, 79.895), pt(6.903, 79.920), pt(6.780, 80.160), pt(6.682, 80.399), pt(6.665, 80.680), pt(6.876, 81.060), pt(6.989, 81.055), pt(7.350, 81.350), pt(7.715, 81.685)],
     # West-North Highway: Negombo -> Chilaw -> Puttalam -> Anuradhapura & Kurunegala Link
     [pt(7.180, 79.885), pt(7.575, 79.815), pt(8.035, 79.845), pt(8.220, 80.150), pt(8.350, 80.396)],
     [pt(7.160, 80.190), pt(7.485, 80.340), pt(7.920, 80.380), pt(8.350, 80.396)],
     # Polonnaruwa - Trincomalee & Batticaloa Links
-    [pt(7.860, 80.650), pt(7.940, 81.000), pt(8.320, 81.100), pt(8.568, 81.155), pt(8.582, 81.205)],
+    [pt(7.650, 80.640), pt(7.860, 80.650), pt(7.940, 81.000), pt(8.320, 81.100), pt(8.568, 81.155), pt(8.582, 81.205)],
     [pt(7.940, 81.000), pt(7.820, 81.360), pt(7.715, 81.685)],
     # Highland Link: Kandy -> Nuwara Eliya -> Ella & Southern Link: Hambantota -> Kataragama
     [pt(7.293, 80.642), pt(6.96996, 80.79562), pt(6.876, 81.060)],
@@ -457,11 +457,11 @@ def generate_all(out_dir: str):
 
     # Central Highlands (Pidurutalagala, Knuckles, Ella Rock, Horton Plains, Sinharaja, Sigiriya, Athugala)
     peaks = [
-        (latlon_to_xz(7.00, 80.77)[0], latlon_to_xz(7.00, 80.77)[1], 255.0, 112.0),  # Pidurutalagala
-        (latlon_to_xz(6.80, 80.50)[0], latlon_to_xz(6.80, 80.50)[1], 175.0, 88.0),   # Sri Pada
-        (latlon_to_xz(7.45, 80.78)[0], latlon_to_xz(7.45, 80.78)[1], 185.0, 74.0),   # Knuckles
-        (latlon_to_xz(6.87, 81.05)[0], latlon_to_xz(6.87, 81.05)[1], 185.0, 70.0),   # Ella Highlands
-        (latlon_to_xz(6.42, 80.42)[0], latlon_to_xz(6.42, 80.42)[1], 175.0, 28.0),   # Sinharaja
+        (latlon_to_xz(7.00, 80.77)[0], latlon_to_xz(7.00, 80.77)[1], 255.0, 48.0),  # Pidurutalagala
+        (latlon_to_xz(6.80, 80.50)[0], latlon_to_xz(6.80, 80.50)[1], 175.0, 38.0),   # Sri Pada
+        (latlon_to_xz(7.45, 80.78)[0], latlon_to_xz(7.45, 80.78)[1], 185.0, 34.0),   # Knuckles
+        (latlon_to_xz(6.87, 81.05)[0], latlon_to_xz(6.87, 81.05)[1], 185.0, 32.0),   # Ella Highlands
+        (latlon_to_xz(6.42, 80.42)[0], latlon_to_xz(6.42, 80.42)[1], 175.0, 20.0),   # Sinharaja
         (latlon_to_xz(7.48, 80.38)[0], latlon_to_xz(7.48, 80.38)[1], 58.0, 24.0),    # Athugala
         (latlon_to_xz(7.95694, 80.75972)[0], latlon_to_xz(7.95694, 80.75972)[1], 52.0, 26.0),  # Sigiriya
     ]
@@ -476,12 +476,16 @@ def generate_all(out_dir: str):
     if os.path.exists(srtm_file):
         dem = np.fromfile(srtm_file, dtype="<f4")
         if dem.size == NX * NZ:
-            dem = dem.reshape(NZ, NX)
+            dem = gaussian_filter(np.nan_to_num(dem.reshape(NZ, NX), nan=0.0).clip(0, 2600), sigma=5.0)
             dem_land = np.clip(sd / 18.0, 0.0, 1.0)
             base_h = np.where(dem_land > 0.45, 5.0 + dem * 0.1, base_h)
 
     interior = np.clip(sd_org / 95.0, 0.0, 1.0)
-    base_h += interior * (noise * 4.0)
+    base_h += interior * (noise * 1.2)
+    # Compress relief into gently rolling, driveable game terrain.
+    base_h = np.where(base_h > 0.0, 5.0 + np.maximum(0.0, base_h - 5.0) * 0.52, base_h)
+
+    base_h = gaussian_filter(base_h, sigma=2.0)
 
     # Landmark pad flattening + guaranteed dry land check
     for lm in LANDMARKS:
@@ -538,6 +542,7 @@ def generate_all(out_dir: str):
         ld = np.sqrt((mgx - lm["x"]) ** 2 + (mgz - lm["z"]) ** 2)
         urban_w = np.maximum(urban_w, np.clip(1.0 - (ld - lm["pad_r"] * 0.35) / 22.0, 0.0, 1.0))
 
+    # Visually blend a drivable national corridor into terrain and keep settlements clear.
     road_w = np.clip(1.0 - mroad_dist / 3.5, 0.0, 1.0) * (msd_org > 3.0)
     asphalt_w = np.maximum(road_w, urban_w * 0.65)
     forest_w = np.clip(0.55 + mnoise * 0.6 + (mh_smooth - 14.0) / 35.0, 0.0, 1.0) * (msd_org > 16.0) * (1.0 - sand_w * 0.55)
@@ -667,7 +672,7 @@ def generate_all(out_dir: str):
     else:
         landcover_map = np.zeros((MZ, MX), dtype=np.uint8)
     tree_target = 7000
-    eligible = (msd_org >= 14.0) & (mroad_dist >= 8.0) & (urban_w <= 0.15) & (prov_id_map >= 0)
+    eligible = (msd_org >= 14.0) & (mroad_dist >= 20.0) & (urban_w <= 0.15) & (prov_id_map >= 0)
     province_area = np.bincount(prov_id_map[prov_id_map >= 0], minlength=len(PROVINCES)).astype(np.float64)
     exact_quotas = province_area / max(1.0, province_area.sum()) * tree_target
     tree_quotas = np.floor(exact_quotas).astype(np.int32)

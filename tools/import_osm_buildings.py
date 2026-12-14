@@ -17,7 +17,8 @@ import numpy as np
 from PIL import Image
 
 WORLD_W, WORLD_H = 2400.0, 4000.0
-CELL = float(os.environ.get("MULLERIYA_BUILDING_CELL", "5"))
+# 10 m cells retain town silhouettes while opening playable space between homes.
+CELL = float(os.environ.get("MULLERIYA_BUILDING_CELL", "10"))
 LON_MIN, LON_MAX = 79.64, 81.89
 LAT_MIN, LAT_MAX = 5.91, 9.84
 LON_CENTER = (LON_MIN + LON_MAX) * 0.5

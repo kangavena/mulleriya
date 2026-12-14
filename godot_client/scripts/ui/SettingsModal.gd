@@ -46,6 +46,10 @@ func _ready() -> void:
 		closed.emit()
 		queue_free()
 	)
+	GameConfig.settings_changed.connect(func():
+		if is_instance_valid(self):
+			GameConfig.save_config()
+	)
 	header.add_child(close_btn)
 
 	# Split body: Left Free Fire Tabs + Right Scrollable Settings

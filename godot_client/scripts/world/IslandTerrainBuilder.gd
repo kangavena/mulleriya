@@ -30,6 +30,7 @@ func _build_osm_settlements() -> void:
 	var collision_chunks: Dictionary = {}
 	var visual_batches: Dictionary = {}
 	var model_meshes: Array[Mesh] = []
+	var model_bounds: Array[AABB] = []
 	var model_names := [
 		"settlement_residential", "settlement_commercial", "settlement_industrial",
 		"settlement_civic", "settlement_religious", "settlement_transport",
@@ -39,8 +40,6 @@ func _build_osm_settlements() -> void:
 		"settlement_residential_eastern", "settlement_residential_sabaragamuwa",
 		"settlement_residential_uva",
 	]
-	var model_sizes := [Vector2(8.35, 7.3), Vector2(8.2, 6.5), Vector2(8.2, 8.0), Vector2(8.2, 7.1), Vector2(8.0, 7.2), Vector2(8.2, 7.0), Vector2(8.3, 7.4), Vector2(8.4, 7.5), Vector2(7.7, 6.4), Vector2(8.3, 7.4), Vector2(8.5, 6.7), Vector2(8.5, 7.2), Vector2(8.4, 6.8), Vector2(8.3, 7.1), Vector2(8.4, 7.0)]
-	var model_heights := [5.3, 6.7, 6.5, 4.9, 7.2, 4.2, 5.3, 6.5, 7.8, 5.0, 4.9, 5.1, 4.8, 5.2, 5.5]
 	for model_name in model_names:
 		var packed := _load_model_scene(model_name)
 		var source_mesh: Mesh = null
@@ -49,6 +48,7 @@ func _build_osm_settlements() -> void:
 			source_mesh = _find_first_mesh(model_root)
 			model_root.free()
 		model_meshes.append(source_mesh)
+		model_bounds.append(source_mesh.get_aabb() if source_mesh else AABB(Vector3.ZERO, Vector3.ONE))
 	var rendered_buildings := 0
 	var palette := [
 		Color("#a9977d"), Color("#a7a5a0"), Color("#888d8b"),
@@ -98,8 +98,6 @@ func _build_osm_settlements() -> void:
 		if not collision_chunks.has(collision_key):
 			collision_chunks[collision_key] = {
 				"vertices": PackedVector3Array(),
-				"normals": PackedVector3Array(),
-				"colors": PackedColorArray(),
 				"indices": PackedInt32Array(),
 			}
 		var chunk: Dictionary = collision_chunks[collision_key]
@@ -115,21 +113,27 @@ func _build_osm_settlements() -> void:
 		var center_z := z
 		var base_y := SriLankaGeo.get_height_at(center_x, center_z)
 		var rotation := float(record[6])
-		_append_building_box(chunk, Vector3(center_x, base_y, center_z), width, depth, height, rotation, palette[kind], kind)
+		_append_building_box(chunk, Vector3(center_x, base_y, center_z), width, depth, height, rotation)
 		collision_chunks[collision_key] = chunk
 		if model_index < model_meshes.size() and model_meshes[model_index]:
 			var batch_key := "%s_%d" % [sector_key, model_index]
 			if not visual_batches.has(batch_key):
 				visual_batches[batch_key] = {"mesh": model_meshes[model_index], "transforms": [], "sector_x": bucket_x, "sector_z": bucket_z}
-			var source_size: Vector2 = model_sizes[model_index]
-			var sx := width / source_size.x
-			var sz := depth / source_size.y
-			var sy: float = height / float(model_heights[model_index])
+			var source_bounds: AABB = model_bounds[model_index]
+			var sx := width / maxf(source_bounds.size.x, 0.01)
+			var sz := depth / maxf(source_bounds.size.z, 0.01)
+			var sy := height / maxf(source_bounds.size.y, 0.01)
 			var sector_origin := Vector3((float(bucket_x) + 0.5) * 400.0, 0.0, (float(bucket_z) + 0.5) * 400.0)
-			var basis := Basis(Vector3.UP, rotation).scaled(Vector3(sx, sy, sz))
+			var basis := Basis(Vector3.UP, -rotation) * Basis.from_scale(Vector3(sx, sy, sz))
+			var source_anchor := Vector3(
+				source_bounds.position.x + source_bounds.size.x * 0.5,
+				source_bounds.position.y,
+				source_bounds.position.z + source_bounds.size.z * 0.5
+			)
+			var transform_origin := Vector3(center_x, base_y, center_z) - basis * source_anchor
 			var batch: Dictionary = visual_batches[batch_key]
 			var transforms: Array = batch["transforms"]
-			transforms.append(Transform3D(basis, Vector3(center_x, base_y, center_z) - sector_origin))
+			transforms.append(Transform3D(basis, transform_origin - sector_origin))
 			batch["transforms"] = transforms
 			visual_batches[batch_key] = batch
 		rendered_buildings += 1
@@ -156,8 +160,6 @@ func _build_osm_settlements() -> void:
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = chunk["vertices"]
-		arrays[Mesh.ARRAY_NORMAL] = chunk["normals"]
-		arrays[Mesh.ARRAY_COLOR] = chunk["colors"]
 		arrays[Mesh.ARRAY_INDEX] = chunk["indices"]
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
@@ -182,116 +184,33 @@ func _find_first_mesh(node: Node) -> Mesh:
 	return null
 
 
-func _append_building_box(chunk: Dictionary, origin: Vector3, width: float, depth: float, height: float, angle: float, color: Color, kind: int) -> void:
+func _append_building_box(chunk: Dictionary, origin: Vector3, width: float, depth: float, height: float, angle: float) -> void:
+	# Collisions use closed, plain box shells. Visible doors, windows, roofs, and
+	# regional detailing come from the PBR GLB MultiMeshes above.
 	var hx := width * 0.5
 	var hz := depth * 0.5
-	var local := [
+	var local_points := [
 		Vector3(-hx, 0, -hz), Vector3(hx, 0, -hz), Vector3(hx, 0, hz), Vector3(-hx, 0, hz),
 		Vector3(-hx, height, -hz), Vector3(hx, height, -hz), Vector3(hx, height, hz), Vector3(-hx, height, hz),
 	]
-	var face_indices := [
-		[0, 4, 5, 1], [3, 2, 6, 7], [0, 3, 7, 4], [1, 5, 6, 2], [4, 7, 6, 5],
-	]
-	var face_normals := [Vector3.FORWARD, Vector3.BACK, Vector3.LEFT, Vector3.RIGHT, Vector3.UP]
 	var verts: PackedVector3Array = chunk["vertices"]
-	var normals: PackedVector3Array = chunk["normals"]
-	var colors: PackedColorArray = chunk["colors"]
-	var indices: PackedInt32Array = chunk["indices"]
-	var cosine := cos(angle)
-	var sine := sin(angle)
-	for face in range(face_indices.size()):
-		var base := verts.size()
-		var side_color := color.lightened(0.13) if face == 4 else color.darkened(0.12 + float(face % 2) * 0.08)
-		var normal: Vector3 = face_normals[face]
-		var turned_normal := Vector3(normal.x * cosine - normal.z * sine, normal.y, normal.x * sine + normal.z * cosine)
-		for vertex_idx in face_indices[face]:
-			var p: Vector3 = local[vertex_idx]
-			var turned := Vector3(p.x * cosine - p.z * sine, p.y, p.x * sine + p.z * cosine)
-			verts.append(origin + turned)
-			normals.append(turned_normal)
-			colors.append(side_color)
-		indices.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
-	chunk["vertices"] = verts
-	chunk["normals"] = normals
-	chunk["colors"] = colors
-	chunk["indices"] = indices
-	if kind != 4:
-		var window_w := minf(0.8, width * 0.14)
-		var window_h := minf(0.9, height * 0.17)
-		var window_color := Color("#38515a")
-		for window_y in [height * 0.48, height * 0.76]:
-			for window_x in [-width * 0.23, width * 0.23]:
-				var window_points := [
-					Vector3(window_x - window_w * 0.5, window_y - window_h * 0.5, -hz - 0.025),
-					Vector3(window_x + window_w * 0.5, window_y - window_h * 0.5, -hz - 0.025),
-					Vector3(window_x + window_w * 0.5, window_y + window_h * 0.5, -hz - 0.025),
-					Vector3(window_x - window_w * 0.5, window_y + window_h * 0.5, -hz - 0.025),
-				]
-				_append_detail_quad(chunk, origin, window_points, angle, window_color, Vector3.FORWARD)
-		var door_height := minf(1.7, height * 0.45)
-		var door_points := [
-			Vector3(-0.4, 0.03, -hz - 0.03), Vector3(0.4, 0.03, -hz - 0.03),
-			Vector3(0.4, door_height, -hz - 0.03), Vector3(-0.4, door_height, -hz - 0.03),
-		]
-		_append_detail_quad(chunk, origin, door_points, angle, Color("#594536"), Vector3.FORWARD)
-	if kind == 0:
-		# Small pitched roofs preserve the common low-rise house silhouette found
-		# throughout Sri Lankan towns; civic and high-rise masses keep flat roofs.
-		var ridge := minf(1.35, hz * 0.38)
-		var roof_color := color.darkened(0.18)
-		var roof_front := [
-			Vector3(-hx, height, -hz), Vector3(hx, height, -hz),
-			Vector3(hx, height + ridge, 0), Vector3(-hx, height + ridge, 0),
-		]
-		var roof_back := [
-			Vector3(-hx, height, hz), Vector3(hx, height, hz),
-			Vector3(hx, height + ridge, 0), Vector3(-hx, height + ridge, 0),
-		]
-		_append_detail_quad(chunk, origin, roof_front, angle, roof_color, Vector3(0, hz, -ridge).normalized())
-		_append_detail_quad(chunk, origin, roof_back, angle, roof_color, Vector3(0, hz, ridge).normalized())
-		_append_detail_triangle(chunk, origin, [Vector3(-hx, height, -hz), Vector3(-hx, height, hz), Vector3(-hx, height + ridge, 0)], angle, roof_color, Vector3.LEFT)
-		_append_detail_triangle(chunk, origin, [Vector3(hx, height, -hz), Vector3(hx, height + ridge, 0), Vector3(hx, height, hz)], angle, roof_color, Vector3.RIGHT)
-
-
-func _append_detail_quad(chunk: Dictionary, origin: Vector3, points: Array, angle: float, color: Color, normal: Vector3) -> void:
-	var verts: PackedVector3Array = chunk["vertices"]
-	var normals: PackedVector3Array = chunk["normals"]
-	var colors: PackedColorArray = chunk["colors"]
 	var indices: PackedInt32Array = chunk["indices"]
 	var base := verts.size()
 	var cosine := cos(angle)
 	var sine := sin(angle)
-	var turned_normal := Vector3(normal.x * cosine - normal.z * sine, normal.y, normal.x * sine + normal.z * cosine)
-	for point in points:
+	for point in local_points:
 		var turned := Vector3(point.x * cosine - point.z * sine, point.y, point.x * sine + point.z * cosine)
 		verts.append(origin + turned)
-		normals.append(turned_normal)
-		colors.append(color)
-	indices.append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+	# Clockwise faces when seen from outside, including the roof.
+	indices.append_array(PackedInt32Array([
+		base, base + 5, base + 4, base, base + 1, base + 5,
+		base + 3, base + 6, base + 2, base + 3, base + 7, base + 6,
+		base, base + 7, base + 3, base, base + 4, base + 7,
+		base + 1, base + 6, base + 5, base + 1, base + 2, base + 6,
+		base + 4, base + 6, base + 7, base + 4, base + 5, base + 6,
+		base, base + 2, base + 1, base, base + 3, base + 2,
+	]))
 	chunk["vertices"] = verts
-	chunk["normals"] = normals
-	chunk["colors"] = colors
-	chunk["indices"] = indices
-
-
-func _append_detail_triangle(chunk: Dictionary, origin: Vector3, points: Array, angle: float, color: Color, normal: Vector3) -> void:
-	var verts: PackedVector3Array = chunk["vertices"]
-	var normals: PackedVector3Array = chunk["normals"]
-	var colors: PackedColorArray = chunk["colors"]
-	var indices: PackedInt32Array = chunk["indices"]
-	var base := verts.size()
-	var cosine := cos(angle)
-	var sine := sin(angle)
-	var turned_normal := Vector3(normal.x * cosine - normal.z * sine, normal.y, normal.x * sine + normal.z * cosine)
-	for point in points:
-		var turned := Vector3(point.x * cosine - point.z * sine, point.y, point.x * sine + point.z * cosine)
-		verts.append(origin + turned)
-		normals.append(turned_normal)
-		colors.append(color)
-	indices.append_array(PackedInt32Array([base, base + 1, base + 2]))
-	chunk["vertices"] = verts
-	chunk["normals"] = normals
-	chunk["colors"] = colors
 	chunk["indices"] = indices
 
 
@@ -301,7 +220,19 @@ func _build_real_road_network() -> void:
 	var road_chunks: Dictionary = {}
 	var bridge_chunks: Dictionary = {}
 	for route_index in range(SriLankaGeo.roads.size()):
-		var route: Array = SriLankaGeo.roads[route_index]
+		# Sample long national segments at terrain-grid spacing so asphalt
+		# follows hills instead of cutting through or floating above them.
+		var source_route: Array = SriLankaGeo.roads[route_index]
+		var route: Array = []
+		for segment in range(source_route.size() - 1):
+			var start := Vector2(float(source_route[segment]["x"]), float(source_route[segment]["z"]))
+			var finish := Vector2(float(source_route[segment + 1]["x"]), float(source_route[segment + 1]["z"]))
+			var steps := maxi(1, ceili(start.distance_to(finish) / 5.0))
+			for sample in range(steps):
+				var point := start.lerp(finish, float(sample) / float(steps))
+				route.append({"x": point.x, "z": point.y})
+		if not source_route.is_empty():
+			route.append(source_route.back())
 		var road_width := float(SriLankaGeo.road_widths[route_index]) if route_index < SriLankaGeo.road_widths.size() else 5.0
 		var road_class := SriLankaGeo.road_surface_classes[route_index] if route_index < SriLankaGeo.road_surface_classes.size() else "paved"
 		var is_bridge := route_index < SriLankaGeo.road_bridge_flags.size() and SriLankaGeo.road_bridge_flags[route_index]
@@ -319,7 +250,7 @@ func _build_real_road_network() -> void:
 			if not road_chunks.has(key):
 				road_chunks[key] = PackedVector3Array()
 			var verts: PackedVector3Array = road_chunks[key]
-			var surface_offset := 0.12 + (0.8 if is_bridge else 0.0) - (0.5 if is_tunnel else 0.0)
+			var surface_offset := 0.12 + (0.8 if is_bridge else 0.0)
 			var bridge_clearance := 1.1 if is_bridge else -10000.0
 			var ya_left := maxf(SriLankaGeo.get_height_at(a.x + n.x, a.y + n.y) + surface_offset, bridge_clearance)
 			var ya_right := maxf(SriLankaGeo.get_height_at(a.x - n.x, a.y - n.y) + surface_offset, bridge_clearance)
@@ -673,6 +604,9 @@ func _build_chunked_terrain() -> void:
 					indices[p + 5] = i01
 					p += 6
 
+			if p == 0:
+				continue
+			indices.resize(p)
 			var arrays := []
 			arrays.resize(Mesh.ARRAY_MAX)
 			arrays[Mesh.ARRAY_VERTEX] = verts
