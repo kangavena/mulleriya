@@ -16,3 +16,11 @@ godot_client/.godot/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Studio dependencies, temp previews, & large third-party/user uploads
+control_plane/node_modules/
+control_plane/tmp_previews/
+*.blend1
+tools/third_party/
+uploads/
+.codex-attachments/

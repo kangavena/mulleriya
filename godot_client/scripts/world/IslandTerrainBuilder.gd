@@ -632,7 +632,9 @@ func _build_ocean_and_lakes() -> void:
 	var ocean := MeshInstance3D.new()
 	ocean.name = "IndianOcean"
 	ocean.mesh = plane
-	ocean.position = Vector3(0.0, 0.25, 0.0)
+	# Keep the sea plane below the lowest dry beach terrain to prevent ocean
+	# material from covering land due to coplanar depth fighting.
+	ocean.position = Vector3(0.0, -1.5, 0.0)
 	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var sh := load("res://assets/shaders/tropical_ocean.gdshader") as Shader
 	var sm := ShaderMaterial.new()
@@ -898,7 +900,7 @@ func _find_skyline_site(anchor: Vector2) -> Vector2:
 	for radius in [24.0, 40.0, 64.0, 88.0]:
 		for step in range(24):
 			var angle := TAU * float(step) / 24.0
-			var site := anchor + Vector2(cos(angle), sin(angle)) * radius
+			var site: Vector2 = anchor + Vector2(cos(angle), sin(angle)) * float(radius)
 			var low := INF
 			var high := -INF
 			var valid := true

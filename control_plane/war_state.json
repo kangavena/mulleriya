@@ -1,6 +1,6 @@
 {
   "season": 1,
-  "updated_at": "2026-12-07T18:24:23.437Z",
+  "updated_at": "2026-12-14T16:43:14.859Z",
   "provinces": [
     {
       "id": "basnahira",
@@ -8,7 +8,7 @@
       "faction": "Metro Vipers",
       "color": "#1E90FF",
       "underdog_mult": 1,
-      "raw_points": 580,
+      "raw_points": 16710,
       "active_players": 28
     },
     {
@@ -17,7 +17,7 @@
       "faction": "Ruhuna Raiders",
       "color": "#DC2626",
       "underdog_mult": 1.08,
-      "raw_points": 485,
+      "raw_points": 515,
       "active_players": 20
     },
     {
@@ -26,7 +26,7 @@
       "faction": "Uthura Chargers",
       "color": "#F97316",
       "underdog_mult": 1.45,
-      "raw_points": 780,
+      "raw_points": 1135,
       "active_players": 10
     },
     {
@@ -53,7 +53,7 @@
       "faction": "Rajarata Sentinels",
       "color": "#D97706",
       "underdog_mult": 1.31,
-      "raw_points": 245,
+      "raw_points": 305,
       "active_players": 11
     },
     {

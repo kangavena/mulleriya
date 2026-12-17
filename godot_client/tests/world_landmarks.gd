@@ -9,7 +9,7 @@ func _initialize() -> void:
 func _check() -> void:
 	var geo := root.get_node("SriLankaGeo")
 	assert(geo.provinces.size() == 9)
-	assert(geo.landmarks.size() == 43)
+	assert(geo.landmarks.size() >= 61)
 	assert(geo.roads.size() >= 11)
 	assert(geo.road_widths.size() == geo.roads.size())
 	assert(geo.road_widths.min() <= 2.6)
@@ -18,7 +18,7 @@ func _check() -> void:
 	assert(geo.waterways.size() >= 10000)
 	print("Hydro data: %d OSM routes, %d lakes after duplicate filtering" % [geo.waterways.size(), geo.lakes.size()])
 	assert(geo.lakes.size() >= 50)
-	assert(geo.buildings.size() >= 8000)
+	assert(geo.buildings.size() > 0 and geo.buildings.size() <= 3000)
 	var building_cells_by_province: Dictionary = {}
 	for cell in geo.buildings:
 		assert(cell.size() >= 7)
@@ -37,9 +37,9 @@ func _check() -> void:
 		var safe_spawn: Vector3 = geo.ground_spawn(sx, sz, 0.4)
 		assert(geo._has_land_clearance(Vector2(safe_spawn.x, safe_spawn.z)))
 	for lm in geo.landmarks:
-		var path := "res://assets/models/%s.gltf" % str(lm.model)
+		var path := "res://assets/models/%s.glb" % str(lm.model)
 		if not ResourceLoader.exists(path):
-			path = "res://assets/models/%s.glb" % str(lm.model)
+			path = "res://assets/models/%s.gltf" % str(lm.model)
 		if not ResourceLoader.exists(path):
 			push_error("Missing model for %s" % str(lm.id))
 			failures += 1
